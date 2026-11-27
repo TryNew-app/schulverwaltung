@@ -116,7 +116,9 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 /* Einstellungen */
 .slot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
 .slot:last-child{border-bottom:0}
-.slot .st{flex:1 1 110px;min-width:0;font-weight:600}
+.slot .st{flex:1 1 140px;min-width:0;font-weight:600}
+.slot input.st{padding:8px 10px}
+.pg .tm b.sm{font-size:12px;overflow-wrap:anywhere;text-align:center;line-height:1.15}
 .slot.break .st{color:var(--mute);font-weight:500}
 .slot .w{flex:1 1 100%;color:var(--danger);font-size:14px}
 .hol{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -167,7 +169,7 @@ function normDb(d){
   const s=d.settings||{};
   b.settings.school=String(s.school||'');b.settings.teacher=String(s.teacher||'');b.settings.ab=!!s.ab;
   if(s.abAnchor&&validDate(s.abAnchor.monday))b.settings.abAnchor={monday:s.abAnchor.monday,type:s.abAnchor.type==='B'?'B':'A'};
-  b.settings.slots=(Array.isArray(s.slots)?s.slots:[]).map(x=>({id:x.id||uid(),type:x.type==='break'?'break':'lesson',from:x.from||'',to:x.to||''}));
+  b.settings.slots=(Array.isArray(s.slots)?s.slots:[]).map(x=>({id:x.id||uid(),type:x.type==='break'?'break':'lesson',name:String(x.name||''),from:x.from||'',to:x.to||''}));
   b.years=(Array.isArray(d.years)?d.years:[]).map(y=>({
     id:y.id||uid(),name:String(y.name||''),start:y.start||'',h2:y.h2||'',end:y.end||'',
     holidays:(Array.isArray(y.holidays)?y.holidays:[]).map(h=>({id:h.id||uid(),name:String(h.name||''),from:h.from||'',to:h.to||''})),
@@ -197,6 +199,8 @@ function curYear(){
 }
 const hjOf=(y,d)=>(validDate(y.h2)&&d>=y.h2)?2:1;
 const active=(c,hj)=>hj===2?c.h2:c.h1;
+const slotLabel=(s,no)=>(s.name||'').trim()||(s.type==='lesson'?no+'. Stunde':'Pause');
+const shortLabel=l=>{const m=/^(\d+)\.?(\s*Stunde)?$/i.exec(l.trim());return m?m[1]:l};
 const slotsSorted=()=>[...db.settings.slots].sort((a,b)=>(tmin(a.from)||0)-(tmin(b.from)||0));
 function planFor(y,d){let r=null;[...y.plans].sort((a,b)=>a.from<b.from?-1:1).forEach(p=>{if(p.from<=d)r=p});return r}
 function weekType(d){
@@ -227,8 +231,9 @@ function liveStatus(){
   const cur=all.find(s=>tmin(s.from)*60<=sec&&sec<tmin(s.to)*60);
   if(cur&&cur.type==='lesson'){
     const rem=Math.ceil((tmin(cur.to)*60-sec)/60),no=lessons.indexOf(cur)+1,c=cls(cur);
-    if(c)return{k:'lesson',rem,no,c,from:cur.from,to:cur.to};
-    return{k:'free',rem,no};
+    const lab=slotLabel(cur,no);
+    if(c)return{k:'lesson',rem,lab,c,from:cur.from,to:cur.to};
+    return{k:'free',rem,lab};
   }
   if(sec<firstStart*60)return{k:'before',at:mt(firstStart)};
   return{k:'pause'};
@@ -237,8 +242,8 @@ function liveHtml(){
   const s=liveStatus();
   if(s.k==='none')return `<div class="lb fit">Willkommen</div><div class="ls">Lege zuerst in den Einstellungen ein Schuljahr an.</div>`;
   if(s.k==='end')return `<div class="lb fit">Feierabend</div>`;
-  if(s.k==='lesson')return `<div class="lb fit">noch ${s.rem} Min.</div><div class="ls">${s.no}. Stunde · ${esc(s.c.name)} · ${s.from}–${s.to}</div>`;
-  if(s.k==='free')return `<div class="lb fit">noch ${s.rem} Min.</div><div class="ls">${s.no}. Stunde · Freistunde</div>`;
+  if(s.k==='lesson')return `<div class="lb fit">noch ${s.rem} Min.</div><div class="ls">${esc(s.lab)} · ${esc(s.c.name)} · ${s.from}–${s.to}</div>`;
+  if(s.k==='free')return `<div class="lb fit">noch ${s.rem} Min.</div><div class="ls">${esc(s.lab)} · Freistunde</div>`;
   if(s.k==='before')return `<div class="lb fit">Noch kein Unterricht</div><div class="ls">Beginn um ${s.at} Uhr</div>`;
   return `<div class="lb fit">Pause</div>`;
 }
@@ -352,9 +357,10 @@ function viewPl(){
   const n=now(),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),dow=n.getDay();
   let lno=0,body='';
   slots.forEach(s=>{
-    if(s.type==='break'){body+=`<div class="pb">Pause ${esc(s.from)}–${esc(s.to)}</div>`;return}
+    if(s.type==='break'){body+=`<div class="pb">${esc(slotLabel(s,0))} ${esc(s.from)}–${esc(s.to)}</div>`;return}
     lno++;
-    body+=`<div class="tm"><b>${lno}</b>${esc(s.from)}</div>`;
+    const sh=shortLabel(slotLabel(s,lno));
+    body+=`<div class="tm"><b${sh.length>3?' class="sm"':''}>${esc(sh)}</b>${esc(s.from)}</div>`;
     for(let wd=1;wd<=5;wd++){
       const c=classById(y,v.cells[cellKey(wt,wd,s.id)]);
       const cur=isNow&&dow===wd&&tmin(s.from)*60<=sec&&sec<tmin(s.to)*60;
@@ -380,7 +386,7 @@ function viewSet(){
     else if(e<=f)w='Das Ende muss nach dem Beginn liegen.';
     else if(i>0&&!isNaN(tmin(slots[i-1].to))&&f<tmin(slots[i-1].to))w='Überschneidet sich mit dem Eintrag davor.';
     const name=sl.type==='lesson'?(++lno)+'. Stunde':'Pause';
-    return `<div class="slot ${sl.type}"><span class="st">${name}</span><input type="time" data-f="slot.from" data-id="${sl.id}" value="${esc(sl.from)}" aria-label="Beginn"> – <input type="time" data-f="slot.to" data-id="${sl.id}" value="${esc(sl.to)}" aria-label="Ende"><button class="btn danger small" data-a="delslot" data-id="${sl.id}" aria-label="Entfernen">✕</button>${w?`<div class="w">${w}</div>`:''}</div>`;
+    return `<div class="slot ${sl.type}"><input class="st" data-f="slot.name" data-id="${sl.id}" value="${esc(sl.name)}" placeholder="${esc(name)}" aria-label="Bezeichnung" autocomplete="off"><input type="time" data-f="slot.from" data-id="${sl.id}" value="${esc(sl.from)}" aria-label="Beginn"> – <input type="time" data-f="slot.to" data-id="${sl.id}" value="${esc(sl.to)}" aria-label="Ende"><button class="btn danger small" data-a="delslot" data-id="${sl.id}" aria-label="Entfernen">✕</button>${w?`<div class="w">${w}</div>`:''}</div>`;
   }).join('');
   const sorted=[...db.years].sort((a,b)=>a.start<b.start?-1:1);
   const cur=sorted.filter(x=>!x.end||x.end>=t),old=sorted.filter(x=>x.end&&x.end<t);
@@ -397,6 +403,7 @@ function viewSet(){
     <div class="muted" style="margin-top:6px">Alle anderen Wochen werden daraus abwechselnd berechnet. Ändere es hier, wenn der Wechsel nach Ferien verschoben ist.</div>`:''}</div>
   <div class="sect">Zeiten der Stunden und Pausen</div>
   <div class="card">${slotRows||`<div class="muted">Noch keine Zeiten. Füge die Stunden und Pausen deines Schultags hinzu. Die Zeiten gelten für alle Wochentage.</div>`}
+    ${slotRows?`<div class="muted" style="margin-top:8px">Die Bezeichnung kannst du ändern. Zählt bei dir zum Beispiel die Mittagspause als 5. Stunde, nenne die Stunde danach „6. Stunde“.</div>`:''}
     <div class="row" style="margin-top:12px"><button class="btn sec small" data-a="addslot" data-v="lesson">+ Stunde hinzufügen</button><button class="btn sec small" data-a="addslot" data-v="break">+ Pause hinzufügen</button></div></div>
   <div class="sect">Schuljahre</div>
   ${db.years.length?`<div class="card"><div class="muted">Schuljahr zum Anzeigen und Bearbeiten wählen:</div>
@@ -437,7 +444,7 @@ function modalHtml(){
     const sl=db.settings.slots.find(s=>s.id===m.sid),no=slotsSorted().filter(s=>s.type==='lesson').findIndex(s=>s.id===m.sid)+1;
     const cur=v.cells[cellKey(wt,m.wd,m.sid)],hj=hjOf(y,v.from);
     const list=y.classes.filter(c=>active(c,hj)||c.id===cur).sort(byName);
-    h=`<h2>${WDL[m.wd-1]} · ${no}. Stunde</h2><div class="muted">${esc(sl.from)}–${esc(sl.to)}${db.settings.ab?' · Woche '+wt:''}</div>
+    h=`<h2>${WDL[m.wd-1]} · ${esc(slotLabel(sl,no))}</h2><div class="muted">${esc(sl.from)}–${esc(sl.to)}${db.settings.ab?' · Woche '+wt:''}</div>
     <div class="cls-pick">${list.map(c=>`<button class="chip ${c.id===cur?'on':''}" data-a="setcell" data-cid="${c.id}">${esc(c.name)}</button>`).join('')}</div>
     ${list.length?'':`<div class="muted">Keine Klassen vorhanden. Lege sie unter „Klassen“ an.</div>`}
     <div class="row" style="margin-top:8px"><button class="btn sec" data-a="setcell" data-cid="">Freistunde (leer)</button><div class="sp"></div><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
@@ -514,6 +521,7 @@ function applyField(el,commit){
   else if(f==='set.teacher'){db.settings.teacher=el.value;save()}
   else if(f==='set.ab'&&commit){db.settings.ab=el.checked;if(el.checked&&!validDate(db.settings.abAnchor.monday))db.settings.abAnchor={monday:ds(mondayOf(now())),type:'A'};save();render()}
   else if((f==='slot.from'||f==='slot.to')&&commit){const s=db.settings.slots.find(x=>x.id===id);if(s){s[f==='slot.from'?'from':'to']=el.value;save();later=true}}
+  else if(f==='slot.name'){const sl=db.settings.slots.find(x=>x.id===id);if(sl){sl.name=el.value;save()}}
   else if(f==='yr.name'&&y){y.name=el.value;save()}
   else if((f==='yr.start'||f==='yr.h2'||f==='yr.end')&&y&&commit){y[f.slice(3)]=el.value;save();later=true}
   else if(f.startsWith('hol.')&&y){const h=y.holidays.find(x=>x.id===id);if(h){h[f.slice(4)]=el.value;save();if(commit&&f!=='hol.name')later=true}}
@@ -681,7 +689,7 @@ function act(a,b){
   else if(a==='addslot'){
     const ss=slotsSorted(),lastTo=ss.length?Math.max(...ss.map(s=>tmin(s.to)).filter(x=>!isNaN(x)),0):0;
     const f=lastTo>0?lastTo:8*60,len=v==='lesson'?45:15;
-    db.settings.slots.push({id:uid(),type:v,from:mt(f),to:mt(Math.min(f+len,23*60+59))});save();render();
+    db.settings.slots.push({id:uid(),type:v,name:'',from:mt(f),to:mt(Math.min(f+len,23*60+59))});save();render();
   }
   else if(a==='delslot'){
     if(!confirm('Diesen Eintrag löschen? Zugeordnete Klassen im Stundenplan gehen für diese Stunde verloren.'))return;
