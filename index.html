@@ -496,16 +496,27 @@ setInterval(()=>{
 },1000);
 
 /* ---------- Eingaben ---------- */
+/* Zeit- und Datumsfelder: Die Seite wird erst neu aufgebaut, wenn die Auswahl geschlossen ist,
+   sonst verschwindet das Auswahlfenster nach jeder Änderung. */
+let later=false;
+document.addEventListener('focusout',e=>{
+  if(!later||!e.target.matches||!e.target.matches('input[type=time],input[type=date]'))return;
+  setTimeout(()=>{
+    const a=document.activeElement;
+    if(a&&a.matches&&a.matches('input[type=time],input[type=date]'))return;
+    if(later){later=false;render()}
+  },300);
+});
 function applyField(el,commit){
   const f=el.dataset.f;if(!f)return;
   const y=curYear(),id=el.dataset.id;
   if(f==='set.school'){db.settings.school=el.value;save()}
   else if(f==='set.teacher'){db.settings.teacher=el.value;save()}
   else if(f==='set.ab'&&commit){db.settings.ab=el.checked;if(el.checked&&!validDate(db.settings.abAnchor.monday))db.settings.abAnchor={monday:ds(mondayOf(now())),type:'A'};save();render()}
-  else if((f==='slot.from'||f==='slot.to')&&commit){const s=db.settings.slots.find(x=>x.id===id);if(s){s[f==='slot.from'?'from':'to']=el.value;save();render()}}
+  else if((f==='slot.from'||f==='slot.to')&&commit){const s=db.settings.slots.find(x=>x.id===id);if(s){s[f==='slot.from'?'from':'to']=el.value;save();later=true}}
   else if(f==='yr.name'&&y){y.name=el.value;save()}
-  else if((f==='yr.start'||f==='yr.h2'||f==='yr.end')&&y&&commit){y[f.slice(3)]=el.value;save();render()}
-  else if(f.startsWith('hol.')&&y){const h=y.holidays.find(x=>x.id===id);if(h){h[f.slice(4)]=el.value;save();if(commit&&f!=='hol.name')render()}}
+  else if((f==='yr.start'||f==='yr.h2'||f==='yr.end')&&y&&commit){y[f.slice(3)]=el.value;save();later=true}
+  else if(f.startsWith('hol.')&&y){const h=y.holidays.find(x=>x.id===id);if(h){h[f.slice(4)]=el.value;save();if(commit&&f!=='hol.name')later=true}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
   else if(f==='cls.name'&&y){const c=classById(y,ui.classId);if(c){c.name=el.value;save()}}
   else if(f==='hdr.year'&&commit){db.prefs.year=el.value;ui.classId=null;ui.planVer=null;render()}
