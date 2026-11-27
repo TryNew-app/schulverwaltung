@@ -83,7 +83,8 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
 .two .card{margin:0}
 .res{font-size:64px;font-weight:700;color:var(--acc);text-align:center;line-height:1.15;min-height:74px;margin-top:6px}
-.res.s{font-size:40px;min-height:56px}
+.res.s{font-size:40px;min-height:64px;border:1.5px solid var(--acc);border-radius:14px;padding:6px 12px;margin-top:10px}
+.res.s.n{border-color:var(--line)}
 .res.n{color:var(--line)}
 .hr{display:flex;align-items:center;gap:10px;min-height:46px;margin:0 0 4px;flex-wrap:nowrap}
 .hr input{width:96px;flex:none;text-align:center;font-size:19px;font-weight:600;padding:6px 8px}
@@ -304,7 +305,7 @@ function viewFunk(){
     stud=`<select data-f="rnd.class" style="width:100%;height:var(--fh)">${list.map(c=>`<option value="${c.id}"${c.id===sel.id?' selected':''}>${esc(classLabel(c))} (${c.students.length})</option>`).join('')}</select>
     <div class="seg full" style="margin-top:10px"><button data-a="mode" data-v="weg" class="${mode==='weg'?'on':''}">Mit Weglegen</button><button data-a="mode" data-v="ohne" class="${mode==='ohne'?'on':''}">Ohne Weglegen</button></div>
     <div class="muted" style="margin-top:6px">${mode==='weg'?'Wer gezogen wurde, kommt nicht noch einmal dran, bis alle dran waren.':'Alle Lernenden können immer wieder gezogen werden.'}</div>
-    <div class="res s fit ${ui.rS&&ui.rS.cid===sel.id?'':'n'}" id="rS">${ui.rS&&ui.rS.cid===sel.id?esc(ui.rS.name):'–'}</div>
+    <div data-wrap class="res s fit ${ui.rS&&ui.rS.cid===sel.id?'':'n'}" id="rS">${ui.rS&&ui.rS.cid===sel.id?'😄 '+esc(ui.rS.name)+' 😢':'–'}</div>
     ${ui.rndNote?`<div class="muted" style="text-align:center">${esc(ui.rndNote)}</div>`:''}
     <button class="btn big" data-a="drawS"${sel.students.length?'':' disabled'}>Jemanden ziehen</button>
     ${!sel.students.length?`<div class="muted" style="margin-top:8px">In dieser Klasse sind noch keine Lernenden eingetragen.</div>`:''}
@@ -500,8 +501,11 @@ function modalHtml(){
 /* ---------- Render ---------- */
 function fit(){
   document.querySelectorAll('.fit').forEach(el=>{
-    el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);
-    while(el.scrollWidth>el.clientWidth+1&&fs>11){fs-=1;el.style.fontSize=fs+'px'}
+    el.style.fontSize='';el.style.whiteSpace='';el.style.overflowWrap='';
+    const wrap=el.hasAttribute('data-wrap'),min=wrap?26:11;
+    let fs=parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth>el.clientWidth+1&&fs>min){fs-=1;el.style.fontSize=fs+'px'}
+    if(wrap&&el.scrollWidth>el.clientWidth+1){el.style.whiteSpace='normal';el.style.overflowWrap='anywhere'}
   });
 }
 function render(){
