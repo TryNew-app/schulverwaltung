@@ -96,7 +96,9 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
 .tile{font:inherit;color:var(--fg);text-align:left;background:var(--card);border:0;border-radius:14px;padding:14px;min-height:84px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;border-left:6px solid var(--acc)}
 .tile .tn{font-size:26px;font-weight:700;color:var(--acc)}
-.tile .muted{font-size:14px}
+.tile .muted{font-size:14px;overflow-wrap:anywhere}
+.tile .ci{color:var(--fg);font-weight:500}
+.pc small{display:block;font-size:11px;font-weight:500;line-height:1.1;margin-top:2px}
 .srow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;min-height:48px}
 .srow:last-child{border-bottom:0}
 .srow .no{flex:none;width:28px;color:var(--mute);font-size:14px;text-align:right}
@@ -166,17 +168,18 @@ function addYears(s,n){const d=pd(s);d.setFullYear(d.getFullYear()+n);return ds(
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 
 /* ---------- Daten ---------- */
-function emptyDb(){return{v:1,settings:{school:'',teacher:'',ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,drawn:{},mode:'weg'}}}
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,drawn:{},mode:'weg'}}}
 function normDb(d){
   const b=emptyDb();if(!d||typeof d!=='object')return b;
   const s=d.settings||{};
+  b.settings.subjects=(Array.isArray(s.subjects)?s.subjects:[]).map(x=>({id:x.id||uid(),name:String(x.name||'')}));
   b.settings.school=String(s.school||'');b.settings.teacher=String(s.teacher||'');b.settings.ab=!!s.ab;
   if(s.abAnchor&&validDate(s.abAnchor.monday))b.settings.abAnchor={monday:s.abAnchor.monday,type:s.abAnchor.type==='B'?'B':'A'};
   b.settings.slots=(Array.isArray(s.slots)?s.slots:[]).map(x=>({id:x.id||uid(),type:x.type==='break'?'break':'lesson',name:String(x.name||''),from:x.from||'',to:x.to||''}));
   b.years=(Array.isArray(d.years)?d.years:[]).map(y=>({
     id:y.id||uid(),name:String(y.name||''),start:y.start||'',h2:y.h2||'',end:y.end||'',
     holidays:(Array.isArray(y.holidays)?y.holidays:[]).map(h=>({id:h.id||uid(),name:String(h.name||''),from:h.from||'',to:h.to||''})),
-    classes:(Array.isArray(y.classes)?y.classes:[]).map(c=>({id:c.id||uid(),name:String(c.name||''),h1:c.h1!==false,h2:c.h2!==false,
+    classes:(Array.isArray(y.classes)?y.classes:[]).map(c=>({id:c.id||uid(),name:String(c.name||''),subject:String(c.subject||''),room:String(c.room||''),h1:c.h1!==false,h2:c.h2!==false,
       students:(Array.isArray(c.students)?c.students:[]).map(t=>({id:t.id||uid(),last:String(t.last||''),first:String(t.first||''),note:String(t.note||'')}))})),
     plans:(Array.isArray(y.plans)&&y.plans.length?y.plans:[{from:y.start,cells:{}}]).map(p=>({id:p.id||uid(),from:p.from||y.start||'',cells:(p.cells&&typeof p.cells==='object')?p.cells:{}}))
   }));
@@ -214,6 +217,9 @@ function weekType(d){
 }
 const cellKey=(wt,wd,sid)=>wt+wd+':'+sid;
 function inHoliday(y,d){return y.holidays.some(h=>validDate(h.from)&&validDate(h.to)&&h.from<=d&&d<=h.to)}
+const subjName=id=>{const x=db.settings.subjects.find(s=>s.id===id);return x?x.name:''};
+const classLabel=c=>c.name+(subjName(c.subject)?' · '+subjName(c.subject):'');
+const classInfo=c=>[subjName(c.subject),(c.room||'').trim()].filter(Boolean).join(' · ');
 function classById(y,id){return y.classes.find(c=>c.id===id)||null}
 
 /* ---------- Anzeige „Jetzt“ ---------- */
@@ -294,7 +300,7 @@ function viewFunk(){
   else{
     const dr=(db.prefs.drawn[sel.id]||[]).filter(id=>sel.students.some(s=>s.id===id));
     const left=sel.students.length-dr.length;
-    stud=`<select data-f="rnd.class" style="width:100%;height:var(--fh)">${list.map(c=>`<option value="${c.id}"${c.id===sel.id?' selected':''}>${esc(c.name)} (${c.students.length})</option>`).join('')}</select>
+    stud=`<select data-f="rnd.class" style="width:100%;height:var(--fh)">${list.map(c=>`<option value="${c.id}"${c.id===sel.id?' selected':''}>${esc(classLabel(c))} (${c.students.length})</option>`).join('')}</select>
     <div class="seg full" style="margin-top:10px"><button data-a="mode" data-v="weg" class="${mode==='weg'?'on':''}">Mit Weglegen</button><button data-a="mode" data-v="ohne" class="${mode==='ohne'?'on':''}">Ohne Weglegen</button></div>
     <div class="muted" style="margin-top:6px">${mode==='weg'?'Wer gezogen wurde, kommt nicht noch einmal dran, bis alle dran waren.':'Alle Lernenden können immer wieder gezogen werden.'}</div>
     <div class="res s fit ${ui.rS&&ui.rS.cid===sel.id?'':'n'}" id="rS">${ui.rS&&ui.rS.cid===sel.id?esc(ui.rS.name):'–'}</div>
@@ -322,15 +328,19 @@ function viewKl(){
   const hj=db.prefs.hj;
   const act=y.classes.filter(c=>active(c,hj)).sort(byName),inact=y.classes.filter(c=>!active(c,hj)).sort(byName);
   return `<div class="muted">Klassen im ${hj}. Halbjahr, Schuljahr ${esc(y.name)}. Tippe auf eine Klasse, um Lernende einzutragen.</div>
-  ${act.length?`<div class="tiles">${act.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span><span class="muted">${c.students.length} Lernende${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`:`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
+  ${act.length?`<div class="tiles">${act.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span>${classInfo(c)?`<span class="muted ci">${esc(classInfo(c))}</span>`:''}<span class="muted">${c.students.length} Lernende${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`:`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
   <div class="card"><h2>Klasse hinzufügen</h2><div class="row" style="margin-top:8px"><input id="newcls" class="sp" placeholder="z. B. 5a, EF, Q1" autocomplete="off" autocapitalize="off"><button class="btn" data-a="addcls">Hinzufügen</button></div>
   ${hj===2?`<div class="muted" style="margin-top:6px">Eine neue Klasse gilt dann nur im 2. Halbjahr.</div>`:''}</div>
-  ${inact.length?`<div class="sect">In diesem Halbjahr nicht aktiv</div><div class="card">${inact.map(c=>`<div class="row" style="padding:6px 0"><span class="sp"><b>${esc(c.name)}</b> <span class="muted">${c.students.length} Lernende</span></span><button class="btn sec small" data-a="actcls" data-id="${c.id}">Hier aktivieren</button></div>`).join('')}</div>`:''}`;
+  ${inact.length?`<div class="sect">In diesem Halbjahr nicht aktiv</div><div class="card">${inact.map(c=>`<div class="row" style="padding:6px 0"><span class="sp"><b>${esc(classLabel(c))}</b> <span class="muted">${c.students.length} Lernende</span></span><button class="btn sec small" data-a="actcls" data-id="${c.id}">Hier aktivieren</button></div>`).join('')}</div>`:''}`;
 }
 function viewClass(y,c){
   const st=[...c.students].sort(byStud);
   return `<div class="row"><button class="btn sec small" data-a="back">‹ Alle Klassen</button></div>
-  <div class="card"><label class="muted">Name der Klasse<input data-f="cls.name" value="${esc(c.name)}" autocomplete="off" style="margin-top:4px"></label>
+  <div class="card"><div class="fgrid">
+    <label class="full">Name der Klasse<input data-f="cls.name" value="${esc(c.name)}" autocomplete="off"></label>
+    <label>Fach<select data-f="cls.subject"><option value="">– kein Fach –</option>${db.settings.subjects.map(x=>`<option value="${x.id}"${x.id===c.subject?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <label>Raum<input data-f="cls.room" value="${esc(c.room)}" autocomplete="off"></label></div>
+    ${db.settings.subjects.length?'':`<div class="muted">Es sind noch keine Fächer angelegt. <button class="btn sec small" data-a="goset">Fächer in den Einstellungen anlegen</button></div>`}
     <div class="muted" style="margin-top:12px">Diese Klasse gibt es im:</div>
     <div class="chips"><button class="chip ${c.h1?'on':''}" data-a="tgh" data-v="1">1. Halbjahr</button><button class="chip ${c.h2?'on':''}" data-a="tgh" data-v="2">2. Halbjahr</button></div></div>
   <div class="sect">Lernende (${st.length})</div>
@@ -357,6 +367,7 @@ function viewPl(){
   const hj=hjOf(y,v.from);
   const isNow=curV&&v.id===curV.id&&yearOn(t)===y&&wt===weekType(t);
   const n=now(),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),dow=n.getDay();
+  const dupN={};y.classes.forEach(c=>{dupN[c.name]=(dupN[c.name]||0)+1});
   let lno=0,body='';
   slots.forEach(s=>{
     if(s.type==='break'){body+=`<div class="pb">${esc(slotLabel(s,0))} ${esc(s.from)}–${esc(s.to)}</div>`;return}
@@ -366,7 +377,8 @@ function viewPl(){
     for(let wd=1;wd<=5;wd++){
       const c=classById(y,v.cells[cellKey(wt,wd,s.id)]);
       const cur=isNow&&dow===wd&&tmin(s.from)*60<=sec&&sec<tmin(s.to)*60;
-      body+=`<button class="pc${c?' f':''}${c&&c.name.length>5?' s':''}${cur?' now':''}" data-a="cell" data-wd="${wd}" data-id="${s.id}">${c?esc(c.name):''}</button>`;
+      const sub=c&&dupN[c.name]>1&&subjName(c.subject);
+      body+=`<button class="pc${c?' f':''}${c&&c.name.length>5?' s':''}${cur?' now':''}" data-a="cell" data-wd="${wd}" data-id="${s.id}">${c?esc(c.name):''}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
     }
   });
   return `<div class="chips">${vers.map(p=>`<button class="chip ${p.id===v.id?'on':''}" data-a="selver" data-id="${p.id}">ab ${fmt(p.from)}${curV&&p.id===curV.id?' · aktuell':''}</button>`).join('')}</div>
@@ -399,6 +411,10 @@ function viewSet(){
   <div class="card"><div class="fgrid">
     <label class="full">Name der Schule<input data-f="set.school" value="${esc(s.school)}" autocomplete="off"></label>
     <label class="full">Name der Lehrkraft<input data-f="set.teacher" value="${esc(s.teacher)}" autocomplete="off"></label></div></div>
+  <div class="sect">Fächer</div>
+  <div class="card"><div class="muted" style="margin-bottom:6px">Alle Fächer, die du unterrichtest. Bei jeder Klasse kannst du daraus eines auswählen.</div>
+    ${s.subjects.map(x=>`<div class="row" style="padding:4px 0;flex-wrap:nowrap"><input data-f="subj.name" data-id="${x.id}" value="${esc(x.name)}" autocomplete="off" aria-label="Fach"><button class="btn danger small" data-a="delsubj" data-id="${x.id}" aria-label="Entfernen">✕</button></div>`).join('')}
+    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="newsubj" placeholder="Fach hinzufügen, z. B. Mathematik" autocomplete="off"><button class="btn" data-a="addsubj">Hinzufügen</button></div></div>
   <div class="sect">Wochenmodell</div>
   <div class="card"><label class="cb"><input type="checkbox" data-f="set.ab" ${s.ab?'checked':''}><span>A/B-Wochen verwenden (zwei verschiedene Wochenpläne im Wechsel)</span></label>
     ${s.ab?`<div class="muted" style="margin-top:8px">Diese Woche ist:</div><div class="seg" style="margin-top:6px"><button data-a="abtype" data-v="A" class="${wtNow==='A'?'on':''}">Woche A</button><button data-a="abtype" data-v="B" class="${wtNow==='B'?'on':''}">Woche B</button></div>
@@ -447,7 +463,7 @@ function modalHtml(){
     const cur=v.cells[cellKey(wt,m.wd,m.sid)],hj=hjOf(y,v.from);
     const list=y.classes.filter(c=>active(c,hj)||c.id===cur).sort(byName);
     h=`<h2>${WDL[m.wd-1]} · ${esc(slotLabel(sl,no))}</h2><div class="muted">${esc(sl.from)}–${esc(sl.to)}${db.settings.ab?' · Woche '+wt:''}</div>
-    <div class="cls-pick">${list.map(c=>`<button class="chip ${c.id===cur?'on':''}" data-a="setcell" data-cid="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+    <div class="cls-pick">${list.map(c=>`<button class="chip ${c.id===cur?'on':''}" data-a="setcell" data-cid="${c.id}">${esc(classLabel(c))}</button>`).join('')}</div>
     ${list.length?'':`<div class="muted">Keine Klassen vorhanden. Lege sie unter „Klassen“ an.</div>`}
     <div class="row" style="margin-top:8px"><button class="btn sec" data-a="setcell" data-cid="">Freistunde (leer)</button><div class="sp"></div><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='student'){
@@ -528,6 +544,9 @@ function applyField(el,commit){
   else if((f==='yr.start'||f==='yr.h2'||f==='yr.end')&&y&&commit){y[f.slice(3)]=el.value;save();later=true}
   else if(f.startsWith('hol.')&&y){const h=y.holidays.find(x=>x.id===id);if(h){h[f.slice(4)]=el.value;save();if(commit&&f!=='hol.name')later=true}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
+  else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;save();render()}}
+  else if(f==='cls.room'&&y){const c=classById(y,ui.classId);if(c){c.room=el.value;save()}}
+  else if(f==='subj.name'){const x=db.settings.subjects.find(z=>z.id===id);if(x){x.name=el.value;save()}}
   else if(f==='cls.name'&&y){const c=classById(y,ui.classId);if(c){c.name=el.value;save()}}
   else if(f==='hdr.year'&&commit){db.prefs.year=el.value;ui.classId=null;ui.planVer=null;render()}
   else if(f==='rnd.class'&&commit){ui.rndClass=el.value;ui.rndNote='';render()}
@@ -555,6 +574,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   if(['nl','nf','nn'].includes(e.target.id)){e.preventDefault();act('addst')}
   else if(e.target.id==='newcls'){e.preventDefault();act('addcls')}
+  else if(e.target.id==='newsubj'){e.preventDefault();act('addsubj')}
 });
 
 /* ---------- Aktionen ---------- */
@@ -610,8 +630,8 @@ function act(a,b){
   else if(a==='hj'){db.prefs.hj=+v;save();render()}
   else if(a==='addcls'){
     const inp=$('#newcls'),name=inp.value.trim();if(!name||!y)return;
-    if(y.classes.some(c=>c.name.toLowerCase()===name.toLowerCase()&&active(c,db.prefs.hj))){alert('Diese Klasse gibt es schon.');return}
-    y.classes.push({id:uid(),name,h1:db.prefs.hj===1,h2:true,students:[]});save();ui.focus='#newcls';render();
+    if(y.classes.some(c=>c.name.toLowerCase()===name.toLowerCase()&&active(c,db.prefs.hj))&&!confirm(`Es gibt schon eine Klasse ${name}. Trotzdem hinzufügen, zum Beispiel für ein anderes Fach?`))return;
+    y.classes.push({id:uid(),name,subject:'',room:'',h1:db.prefs.hj===1,h2:true,students:[]});save();ui.focus='#newcls';render();
   }
   else if(a==='opencls'){ui.classId=id;render();window.scrollTo(0,0)}
   else if(a==='back'){ui.classId=null;render()}
@@ -688,6 +708,18 @@ function act(a,b){
     if(y.plans.length>1&&confirm(`Den Plan ab ${fmt(pv.from)} löschen? Der vorherige Plan gilt dann bis zum nächsten Wechsel weiter.`)){y.plans=y.plans.filter(p=>p!==pv);ui.planVer=null;save();render()}
   }
   /* Einstellungen */
+  else if(a==='addsubj'){
+    const inp=$('#newsubj'),name=inp.value.trim();if(!name)return;
+    if(db.settings.subjects.some(x=>x.name.toLowerCase()===name.toLowerCase())){alert('Dieses Fach gibt es schon.');return}
+    db.settings.subjects.push({id:uid(),name});save();ui.focus='#newsubj';render();
+  }
+  else if(a==='delsubj'){
+    const x=db.settings.subjects.find(z=>z.id===id);if(!x)return;
+    const n=db.years.reduce((k,yy)=>k+yy.classes.filter(c=>c.subject===id).length,0);
+    if(!confirm(`Fach ${x.name} löschen?`+(n?` Es ist ${n} Klasse(n) zugeordnet, dort wird das Fach entfernt.`:'')))return;
+    db.settings.subjects=db.settings.subjects.filter(z=>z.id!==id);
+    db.years.forEach(yy=>yy.classes.forEach(c=>{if(c.subject===id)c.subject=''}));save();render();
+  }
   else if(a==='abtype'){db.settings.abAnchor={monday:ds(mondayOf(now())),type:v};save();render()}
   else if(a==='addslot'){
     const ss=slotsSorted(),lastTo=ss.length?Math.max(...ss.map(s=>tmin(s.to)).filter(x=>!isNaN(x)),0):0;
@@ -710,7 +742,7 @@ function act(a,b){
     const src=db.years.find(x=>x.id===m.src);
     if(src)m.rows.filter(r=>r.take&&r.name.trim()).forEach(r=>{
       const oc=classById(src,r.cid);if(!oc)return;
-      ny.classes.push({id:uid(),name:r.name.trim(),h1:true,h2:true,students:oc.students.map(s=>({id:uid(),last:s.last,first:s.first,note:s.note}))});
+      ny.classes.push({id:uid(),name:r.name.trim(),subject:oc.subject||'',room:oc.room||'',h1:true,h2:true,students:oc.students.map(s=>({id:uid(),last:s.last,first:s.first,note:s.note}))});
     });
     db.years.push(ny);db.prefs.year=ny.id;db.prefs.hj=1;ui.planVer=null;ui.classId=null;save();ui.modal=null;render();
   }
