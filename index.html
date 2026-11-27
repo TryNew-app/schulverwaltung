@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schulalltag">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4a2a73">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Schulalltag</title>
+<style>
+:root{--fh:50px;--bg:#f3ecf9;--card:#fff;--fg:#1f1830;--mute:#6f6785;--line:#e0d9ec;--acc:#6a2f9a;--acc2:#f0e6fa;--on:#2f7d4f;--danger:#c0392b;--warn:#fff4d6}
+body.t-funk{--acc:#6a2f9a;--acc2:#f0e6fa;--bg:#f3ecf9}
+body.t-kl{--acc:#4c3a9a;--acc2:#e9e6fa;--bg:#eceaf8}
+body.t-pl{--acc:#86307f;--acc2:#f7e6f4;--bg:#f8edf6}
+body.t-set{--acc:#3d2a5c;--acc2:#ece8f3;--bg:#efedf3}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+#hd{background:var(--acc);color:#fff;padding:max(10px,env(safe-area-inset-top)) 16px 10px}
+.hin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
+.hin h1{font-size:22px;margin:0;font-weight:700}
+.hin .sp{flex:1;min-width:0}
+.hsub{font-size:15px;opacity:.9;overflow-wrap:anywhere;text-align:right;max-width:100%}
+#hd select{font:inherit;font-size:16px;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);border-radius:10px;padding:8px 10px;min-height:44px;max-width:100%}
+#hd select option{color:#1f1830}
+#app{max-width:1100px;margin:0 auto;padding:16px}
+h2{font-size:19px;margin:0 0 4px}
+.muted{color:var(--mute);font-size:15px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1;min-width:0}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin:10px 0}
+.card.warn{background:var(--warn);border:2px solid #e0a030}
+.card.err{border:2px solid var(--danger)}
+input,select,textarea{font:inherit;color:var(--fg);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input[type=text],input[type=number],input:not([type]),textarea{width:100%}
+textarea{margin-top:8px;min-height:160px}
+input[type=time]{min-width:118px}
+select{max-width:100%}
+.btn{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;min-height:44px}
+.btn.sec{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.btn.danger{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+.btn.small{padding:6px 12px;min-height:42px;font-size:15px}
+.btn.big{width:100%;min-height:56px;font-size:19px;font-weight:600;margin-top:10px}
+.btn:disabled{opacity:.35}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;min-width:0;background:none;border:0;border-radius:12px;font:inherit;font-size:12px;color:var(--mute);padding:6px 1px;display:flex;flex-direction:column;align-items:center;min-height:52px}
+nav button span{font-size:22px;line-height:1.2}
+nav button.on{background:var(--acc);color:#fff;font-weight:600}
+.seg{display:inline-flex;border:1.5px solid var(--acc);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-size:16px;background:transparent;color:var(--acc);border:0;padding:8px 14px;min-height:44px}
+.seg button.on{background:var(--acc);color:#fff;font-weight:600}
+#hd .seg{border-color:rgba(255,255,255,.7)}
+#hd .seg button{color:#fff}
+#hd .seg button.on{background:#fff;color:var(--acc)}
+.seg.full{display:flex;width:100%}
+.seg.full button{flex:1;padding:8px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font:inherit;font-size:16px;background:#fff;color:var(--fg);border:1.5px solid var(--line);border-radius:12px;padding:0 14px;min-height:44px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.sect{display:flex;align-items:center;gap:12px;margin:24px 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.sect::after{content:'';flex:1;height:2px;background:var(--line)}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0}
+.fgrid>label{display:block;min-width:0;font-size:15px;color:var(--mute)}
+.fgrid input,.fgrid select{display:block;width:100%;min-width:0;max-width:100%;margin-top:4px}
+.fgrid input:not([type=date]),.fgrid select{height:var(--fh)}
+.fgrid .full{grid-column:1/-1}
+@media(max-width:480px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.dw{position:relative;display:block;height:var(--fh);margin-top:4px;overflow:hidden;border-radius:10px}
+.dw input[type=date]{position:absolute;left:0;top:0;width:100%;height:100%;min-width:0;max-width:100%;margin:0;display:flex;align-items:center;-webkit-appearance:none;appearance:none;padding-top:0;padding-bottom:0;line-height:normal}
+.dw input::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
+.dw input::-webkit-datetime-edit{padding:0}
+.fit{display:block;white-space:nowrap;overflow:hidden}
+/* Funktionen */
+.live{text-align:center;padding:20px 16px;background:var(--acc);color:#fff}
+.live .lb{font-size:44px;font-weight:700;line-height:1.15}
+.live .ls{font-size:18px;opacity:.92;margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.two .card{margin:0}
+.res{font-size:64px;font-weight:700;color:var(--acc);text-align:center;line-height:1.15;min-height:74px;margin-top:6px}
+.res.s{font-size:40px;min-height:56px}
+.res.n{color:var(--line)}
+.rowin{display:flex;align-items:center;gap:10px;margin-top:8px}
+.rowin label{flex:none;color:var(--mute);font-size:15px}
+.rowin input{width:110px;flex:none;text-align:center}
+.drawn{font-size:14px;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
+/* Klassen */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.tile{font:inherit;color:var(--fg);text-align:left;background:var(--card);border:0;border-radius:14px;padding:14px;min-height:84px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;border-left:6px solid var(--acc)}
+.tile .tn{font-size:26px;font-weight:700;color:var(--acc)}
+.tile .muted{font-size:14px}
+.srow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;min-height:48px}
+.srow:last-child{border-bottom:0}
+.srow .no{flex:none;width:28px;color:var(--mute);font-size:14px;text-align:right}
+.srow .sn{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.srow .sb{flex:1 1 0;min-width:0;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+@media(max-width:600px){.srow{flex-wrap:wrap}.srow .sb{flex:1 1 100%;padding-left:38px}}
+.addst{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;align-items:end}
+@media(max-width:700px){.addst{grid-template-columns:1fr 1fr}.addst .btn{grid-column:1/-1}}
+/* Stundenplan */
+.pg{display:grid;grid-template-columns:50px repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;margin-top:12px}
+.pg .hdc{text-align:center;font-weight:700;color:var(--mute);font-size:15px;padding:4px 0}
+.pg .hdc.td{color:var(--acc)}
+.pg .tm{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mute);line-height:1.2}
+.pg .tm b{font-size:18px;color:var(--fg)}
+.pc{font:inherit;font-size:17px;min-height:58px;min-width:0;padding:4px 2px;border-radius:10px;border:1.5px dashed var(--line);background:rgba(255,255,255,.6);color:var(--mute);overflow-wrap:anywhere;line-height:1.15}
+.pc.f{background:var(--card);border:1.5px solid var(--acc);color:var(--acc);font-weight:700}
+.pc.s{font-size:14px}
+.pc.now{outline:3px solid var(--acc);outline-offset:1px}
+.pb{grid-column:1/-1;text-align:center;font-size:13px;color:var(--mute);background:rgba(0,0,0,.05);border-radius:8px;padding:3px}
+/* Einstellungen */
+.slot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.slot .st{flex:1 1 110px;min-width:0;font-weight:600}
+.slot.break .st{color:var(--mute);font-weight:500}
+.slot .w{flex:1 1 100%;color:var(--danger);font-size:14px}
+.hol{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.hol{grid-template-columns:1fr 1fr}.hol .nm{grid-column:1/-1}.hol .btn{grid-column:1/-1}}
+.cb{display:flex;align-items:center;gap:12px;min-height:44px}
+.cb input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)}
+.overlay{position:fixed;inset:0;background:rgba(30,15,50,.6);z-index:50;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
+.sheet{max-width:560px;margin:0 auto;background:var(--card);border-radius:16px;padding:16px}
+.sheet h2{margin-bottom:8px}
+.cls-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
+</style>
+</head>
+<body class="t-funk">
+<div id="hd"></div>
+<div id="app"></div>
+<nav>
+  <button data-t="funk"><span>⏱</span>Funktionen</button>
+  <button data-t="kl"><span>👥</span>Klassen</button>
+  <button data-t="pl"><span>🗓</span>Stundenplan</button>
+  <button data-t="set"><span>⚙️</span>Einstellungen</button>
+</nav>
+<script>
+const KEY='schulalltag-data-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const now=()=>new Date();
+const p2=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>ds(now());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const tmin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):NaN};
+const mt=n=>p2(Math.floor(n/60)%24)+':'+p2(n%60);
+const WD=['Mo','Di','Mi','Do','Fr'];
+const WDL=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag'];
+const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const byName=(a,b)=>String(a.name).localeCompare(String(b.name),'de',{numeric:true});
+const byStud=(a,b)=>(a.last+' '+a.first).localeCompare(b.last+' '+b.first,'de');
+const rnd=n=>Math.floor(Math.random()*n)+1;
+function addYears(s,n){const d=pd(s);d.setFullYear(d.getFullYear()+n);return ds(d)}
+function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+
+/* ---------- Daten ---------- */
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,drawn:{},mode:'weg'}}}
+function normDb(d){
+  const b=emptyDb();if(!d||typeof d!=='object')return b;
+  const s=d.settings||{};
+  b.settings.school=String(s.school||'');b.settings.teacher=String(s.teacher||'');b.settings.ab=!!s.ab;
+  if(s.abAnchor&&validDate(s.abAnchor.monday))b.settings.abAnchor={monday:s.abAnchor.monday,type:s.abAnchor.type==='B'?'B':'A'};
+  b.settings.slots=(Array.isArray(s.slots)?s.slots:[]).map(x=>({id:x.id||uid(),type:x.type==='break'?'break':'lesson',from:x.from||'',to:x.to||''}));
+  b.years=(Array.isArray(d.years)?d.years:[]).map(y=>({
+    id:y.id||uid(),name:String(y.name||''),start:y.start||'',h2:y.h2||'',end:y.end||'',
+    holidays:(Array.isArray(y.holidays)?y.holidays:[]).map(h=>({id:h.id||uid(),name:String(h.name||''),from:h.from||'',to:h.to||''})),
+    classes:(Array.isArray(y.classes)?y.classes:[]).map(c=>({id:c.id||uid(),name:String(c.name||''),h1:c.h1!==false,h2:c.h2!==false,
+      students:(Array.isArray(c.students)?c.students:[]).map(t=>({id:t.id||uid(),last:String(t.last||''),first:String(t.first||''),note:String(t.note||'')}))})),
+    plans:(Array.isArray(y.plans)&&y.plans.length?y.plans:[{from:y.start,cells:{}}]).map(p=>({id:p.id||uid(),from:p.from||y.start||'',cells:(p.cells&&typeof p.cells==='object')?p.cells:{}}))
+  }));
+  const p=d.prefs||{};
+  b.prefs={year:p.year||null,hj:p.hj===2?2:1,lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
+  return b;
+}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normDb(JSON.parse(raw))}catch(e){}return emptyDb()}
+let db=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Speichern ist fehlgeschlagen. Bitte mache eine Sicherung.')}}
+const lastBackup=()=>{try{return localStorage.getItem('schulalltag-backup')}catch(e){return null}};
+function markBackup(){try{localStorage.setItem('schulalltag-backup',today())}catch(e){}}
+
+/* ---------- Zustand ---------- */
+const ui={tab:'funk',classId:null,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null};
+
+/* ---------- Hilfsfunktionen Schuljahr / Plan ---------- */
+function yearOn(d){return db.years.find(y=>validDate(y.start)&&validDate(y.end)&&y.start<=d&&d<=y.end)||null}
+function curYear(){
+  let y=db.years.find(y=>y.id===db.prefs.year);
+  if(!y&&db.years.length){y=yearOn(today())||[...db.years].sort((a,b)=>a.start<b.start?-1:1).slice(-1)[0];db.prefs.year=y.id}
+  return y||null;
+}
+const hjOf=(y,d)=>(validDate(y.h2)&&d>=y.h2)?2:1;
+const active=(c,hj)=>hj===2?c.h2:c.h1;
+const slotsSorted=()=>[...db.settings.slots].sort((a,b)=>(tmin(a.from)||0)-(tmin(b.from)||0));
+function planFor(y,d){let r=null;[...y.plans].sort((a,b)=>a.from<b.from?-1:1).forEach(p=>{if(p.from<=d)r=p});return r}
+function weekType(d){
+  const s=db.settings;if(!s.ab||!validDate(s.abAnchor.monday))return 'A';
+  const w=Math.round((mondayOf(pd(d))-mondayOf(pd(s.abAnchor.monday)))/6048e5);
+  const even=((w%2)+2)%2===0;
+  return even?s.abAnchor.type:(s.abAnchor.type==='A'?'B':'A');
+}
+const cellKey=(wt,wd,sid)=>wt+wd+':'+sid;
+function inHoliday(y,d){return y.holidays.some(h=>validDate(h.from)&&validDate(h.to)&&h.from<=d&&d<=h.to)}
+function classById(y,id){return y.classes.find(c=>c.id===id)||null}
+
+/* ---------- Anzeige „Jetzt“ ---------- */
+function liveStatus(){
+  if(!db.years.length)return{k:'none'};
+  const n=now(),d=ds(n),y=yearOn(d);
+  if(!y||inHoliday(y,d))return{k:'end'};
+  const dow=n.getDay();if(dow===0||dow===6)return{k:'end'};
+  const wd=dow,plan=planFor(y,d);if(!plan)return{k:'end'};
+  const wt=weekType(d),all=slotsSorted(),lessons=all.filter(s=>s.type==='lesson');
+  const cls=s=>classById(y,plan.cells[cellKey(wt,wd,s.id)]);
+  const assigned=lessons.filter(s=>cls(s)&&!isNaN(tmin(s.from))&&!isNaN(tmin(s.to)));
+  if(!assigned.length)return{k:'end'};
+  const sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+  const lastEnd=Math.max(...assigned.map(s=>tmin(s.to)));
+  if(sec>=lastEnd*60)return{k:'end'};
+  const firstStart=Math.min(...assigned.map(s=>tmin(s.from)));
+  const cur=all.find(s=>tmin(s.from)*60<=sec&&sec<tmin(s.to)*60);
+  if(cur&&cur.type==='lesson'){
+    const rem=Math.ceil((tmin(cur.to)*60-sec)/60),no=lessons.indexOf(cur)+1,c=cls(cur);
+    if(c)return{k:'lesson',rem,no,c,from:cur.from,to:cur.to};
+    return{k:'free',rem,no};
+  }
+  if(sec<firstStart*60)return{k:'before',at:mt(firstStart)};
+  return{k:'pause'};
+}
+function liveHtml(){
+  const s=liveStatus();
+  if(s.k==='none')return `<div class="lb fit">Willkommen</div><div class="ls">Lege zuerst in den Einstellungen ein Schuljahr an.</div>`;
+  if(s.k==='end')return `<div class="lb fit">Feierabend</div>`;
+  if(s.k==='lesson')return `<div class="lb fit">noch ${s.rem} Min.</div><div class="ls">${s.no}. Stunde · ${esc(s.c.name)} · ${s.from}–${s.to}</div>`;
+  if(s.k==='free')return `<div class="lb fit">noch ${s.rem} Min.</div><div class="ls">${s.no}. Stunde · Freistunde</div>`;
+  if(s.k==='before')return `<div class="lb fit">Noch kein Unterricht</div><div class="ls">Beginn um ${s.at} Uhr</div>`;
+  return `<div class="lb fit">Pause</div>`;
+}
+function liveClassGuess(y){
+  // Klasse der laufenden Stunde, sonst der nächsten Stunde heute
+  const n=now(),d=ds(n),dow=n.getDay();if(dow===0||dow===6)return null;
+  const plan=planFor(y,d);if(!plan)return null;
+  const wt=weekType(d),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+  const ls=slotsSorted().filter(s=>s.type==='lesson');
+  let next=null;
+  for(const s of ls){
+    const c=classById(y,plan.cells[cellKey(wt,dow,s.id)]);if(!c)continue;
+    if(sec<tmin(s.to)*60){next=c;break}
+  }
+  return next?next.id:null;
+}
+
+/* ---------- Ansichten ---------- */
+function noYear(){return `<div class="card"><h2>Noch kein Schuljahr</h2><div class="muted" style="margin:6px 0 12px">Lege zuerst ein Schuljahr an. Danach kannst du Klassen, Schüler und den Stundenplan eintragen.</div><button class="btn" data-a="goset">Zum Schuljahr anlegen</button></div>`}
+function headerHtml(){
+  const T={funk:'Funktionen',kl:'Klassen',pl:'Stundenplan',set:'Einstellungen'};
+  let right='';
+  if((ui.tab==='kl'||ui.tab==='pl')&&db.years.length){
+    const y=curYear();
+    right=`<select data-f="hdr.year" aria-label="Schuljahr">${[...db.years].sort((a,b)=>a.start<b.start?-1:1).map(x=>`<option value="${x.id}"${y&&x.id===y.id?' selected':''}>${esc(x.name||'Schuljahr')}</option>`).join('')}</select>`;
+    if(ui.tab==='kl'&&!ui.classId)right+=`<div class="seg"><button data-a="hj" data-v="1" class="${db.prefs.hj===1?'on':''}">1. Halbjahr</button><button data-a="hj" data-v="2" class="${db.prefs.hj===2?'on':''}">2. Halbjahr</button></div>`;
+  }
+  if(ui.tab==='funk'){const t=[db.settings.school,db.settings.teacher].filter(Boolean).map(esc).join(' · ');if(t)right=`<span class="hsub">${t}</span>`}
+  return `<div class="hin"><h1>${T[ui.tab]}</h1><div class="sp"></div>${right}</div>`;
+}
+
+/* Funktionen */
+function liveYearClasses(){
+  const n=today(),y=yearOn(n)||curYear();if(!y)return{y:null,list:[]};
+  const hj=yearOn(n)?hjOf(y,n):db.prefs.hj;
+  return{y,list:y.classes.filter(c=>active(c,hj)).sort(byName)};
+}
+function viewFunk(){
+  const {y,list}=liveYearClasses();
+  const mode=db.prefs.mode;
+  let selId=null,sel=null;
+  if(list.length){selId=list.some(c=>c.id===ui.rndClass)?ui.rndClass:(liveClassGuess(y)||null);sel=list.find(c=>c.id===selId)||list[0]}
+  let stud='';
+  if(!y||!list.length){stud=`<div class="muted">Lege zuerst Klassen mit Schülern an.</div>`}
+  else{
+    const dr=(db.prefs.drawn[sel.id]||[]).filter(id=>sel.students.some(s=>s.id===id));
+    const left=sel.students.length-dr.length;
+    stud=`<select data-f="rnd.class" style="width:100%;height:var(--fh)">${list.map(c=>`<option value="${c.id}"${c.id===sel.id?' selected':''}>${esc(c.name)} (${c.students.length})</option>`).join('')}</select>
+    <div class="seg full" style="margin-top:10px"><button data-a="mode" data-v="weg" class="${mode==='weg'?'on':''}">Mit Weglegen</button><button data-a="mode" data-v="ohne" class="${mode==='ohne'?'on':''}">Ohne Weglegen</button></div>
+    <div class="muted" style="margin-top:6px">${mode==='weg'?'Wer gezogen wurde, kommt nicht noch einmal dran, bis alle dran waren.':'Jeder Schüler kann immer wieder gezogen werden.'}</div>
+    <div class="res s fit ${ui.rS&&ui.rS.cid===sel.id?'':'n'}" id="rS">${ui.rS&&ui.rS.cid===sel.id?esc(ui.rS.name):'–'}</div>
+    ${ui.rndNote?`<div class="muted" style="text-align:center">${esc(ui.rndNote)}</div>`:''}
+    <button class="btn big" data-a="drawS"${sel.students.length?'':' disabled'}>Schüler ziehen</button>
+    ${!sel.students.length?`<div class="muted" style="margin-top:8px">In dieser Klasse sind noch keine Schüler eingetragen.</div>`:''}
+    ${mode==='weg'&&sel.students.length?`<div class="row" style="margin-top:10px"><span class="muted sp">Noch ${left} von ${sel.students.length} im Topf</span><button class="btn sec small" data-a="resetdrawn">Alle zurück in den Topf</button></div>
+    ${dr.length?`<div class="drawn">Schon dran: ${dr.map(id=>{const s=sel.students.find(x=>x.id===id);return esc(s.first+' '+s.last)}).join(', ')}</div>`:''}`:''}`;
+  }
+  return `<div class="card live" id="live" data-h="${esc(liveHtml())}">${liveHtml()}</div>
+  <div class="sect">Zufallszahlen</div>
+  <div class="two">
+    <div class="card"><h2>Zufallszahl 1 bis 32</h2><div class="res fit ${ui.r32?'':'n'}">${ui.r32||'–'}</div><button class="btn big" data-a="draw32">Zahl ziehen</button></div>
+    <div class="card"><h2>Zufallszahl 1 bis …</h2>
+      <div class="rowin"><label for="maxn">Höchste Zahl</label><input id="maxn" data-f="pref.max" type="number" inputmode="numeric" min="1" max="100000" value="${db.prefs.lastMax}"></div>
+      <div class="res fit ${ui.rN?'':'n'}">${ui.rN||'–'}</div><button class="btn big" data-a="drawN">Zahl ziehen</button></div>
+  </div>
+  <div class="sect">Zufallsschüler</div>
+  <div class="card">${stud}</div>`;
+}
+
+/* Klassen */
+function viewKl(){
+  const y=curYear();if(!y)return noYear();
+  if(ui.classId){const c=classById(y,ui.classId);if(c)return viewClass(y,c);ui.classId=null}
+  const hj=db.prefs.hj;
+  const act=y.classes.filter(c=>active(c,hj)).sort(byName),inact=y.classes.filter(c=>!active(c,hj)).sort(byName);
+  return `<div class="muted">Klassen im ${hj}. Halbjahr, Schuljahr ${esc(y.name)}. Tippe auf eine Klasse, um Schüler einzutragen.</div>
+  ${act.length?`<div class="tiles">${act.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span><span class="muted">${c.students.length} Schüler${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`:`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
+  <div class="card"><h2>Klasse hinzufügen</h2><div class="row" style="margin-top:8px"><input id="newcls" class="sp" placeholder="z. B. 5a, EF, Q1" autocomplete="off" autocapitalize="off"><button class="btn" data-a="addcls">Hinzufügen</button></div>
+  ${hj===2?`<div class="muted" style="margin-top:6px">Eine neue Klasse gilt dann nur im 2. Halbjahr.</div>`:''}</div>
+  ${inact.length?`<div class="sect">In diesem Halbjahr nicht aktiv</div><div class="card">${inact.map(c=>`<div class="row" style="padding:6px 0"><span class="sp"><b>${esc(c.name)}</b> <span class="muted">${c.students.length} Schüler</span></span><button class="btn sec small" data-a="actcls" data-id="${c.id}">Hier aktivieren</button></div>`).join('')}</div>`:''}`;
+}
+function viewClass(y,c){
+  const st=[...c.students].sort(byStud);
+  return `<div class="row"><button class="btn sec small" data-a="back">‹ Alle Klassen</button></div>
+  <div class="card"><label class="muted">Name der Klasse<input data-f="cls.name" value="${esc(c.name)}" autocomplete="off" style="margin-top:4px"></label>
+    <div class="muted" style="margin-top:12px">Diese Klasse gibt es im:</div>
+    <div class="chips"><button class="chip ${c.h1?'on':''}" data-a="tgh" data-v="1">1. Halbjahr</button><button class="chip ${c.h2?'on':''}" data-a="tgh" data-v="2">2. Halbjahr</button></div></div>
+  <div class="sect">Schüler (${st.length})</div>
+  <div class="card"><div class="addst">
+    <label class="muted">Nachname<input id="nl" autocomplete="off"></label>
+    <label class="muted">Vorname<input id="nf" autocomplete="off"></label>
+    <label class="muted">Bemerkung<input id="nn" autocomplete="off"></label>
+    <button class="btn" data-a="addst">Hinzufügen</button></div>
+    <div style="margin-top:10px"><button class="btn sec small" data-a="bulk">Mehrere auf einmal einfügen</button></div></div>
+  ${st.length?`<div class="card">${st.map((s,i)=>`<button class="srow" data-a="editst" data-id="${s.id}"><span class="no">${i+1}</span><span class="sn"><b>${esc(s.last)}</b>${s.first?', '+esc(s.first):''}</span>${s.note?`<span class="sb">${esc(s.note)}</span>`:''}</button>`).join('')}</div>`:`<div class="card muted">Noch keine Schüler.</div>`}
+  <div class="row" style="margin-top:16px"><button class="btn danger small" data-a="delcls">Klasse löschen</button></div>`;
+}
+
+/* Stundenplan */
+function viewPl(){
+  const y=curYear();if(!y)return noYear();
+  const slots=slotsSorted();
+  if(!slots.some(s=>s.type==='lesson'))return `<div class="card"><h2>Noch keine Stunden</h2><div class="muted" style="margin:6px 0 12px">Trage zuerst in den Einstellungen die Zeiten der Stunden und Pausen ein.</div><button class="btn" data-a="goset">Zu den Einstellungen</button></div>`;
+  const vers=[...y.plans].sort((a,b)=>a.from<b.from?-1:1),t=today();
+  let v=y.plans.find(p=>p.id===ui.planVer);
+  if(!v){v=planFor(y,t)||vers[0];ui.planVer=v.id}
+  const curV=planFor(y,t),ab=db.settings.ab;
+  const wt=ab?(ui.planWt||weekType(t)):'A';
+  const hj=hjOf(y,v.from);
+  const isNow=curV&&v.id===curV.id&&yearOn(t)===y&&wt===weekType(t);
+  const n=now(),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),dow=n.getDay();
+  let lno=0,body='';
+  slots.forEach(s=>{
+    if(s.type==='break'){body+=`<div class="pb">Pause ${esc(s.from)}–${esc(s.to)}</div>`;return}
+    lno++;
+    body+=`<div class="tm"><b>${lno}</b>${esc(s.from)}</div>`;
+    for(let wd=1;wd<=5;wd++){
+      const c=classById(y,v.cells[cellKey(wt,wd,s.id)]);
+      const cur=isNow&&dow===wd&&tmin(s.from)*60<=sec&&sec<tmin(s.to)*60;
+      body+=`<button class="pc${c?' f':''}${c&&c.name.length>5?' s':''}${cur?' now':''}" data-a="cell" data-wd="${wd}" data-id="${s.id}">${c?esc(c.name):''}</button>`;
+    }
+  });
+  return `<div class="chips">${vers.map(p=>`<button class="chip ${p.id===v.id?'on':''}" data-a="selver" data-id="${p.id}">ab ${fmt(p.from)}${curV&&p.id===curV.id?' · aktuell':''}</button>`).join('')}</div>
+  <div class="row"><button class="btn sec small" data-a="newver">+ Stundenplanwechsel ab Datum</button><button class="btn sec small" data-a="verdate">Datum ändern</button>${vers.length>1?`<button class="btn danger small" data-a="delver">Diesen Plan löschen</button>`:''}</div>
+  <div class="muted" style="margin:8px 0">Du bearbeitest den Plan, der ab dem ${fmt(v.from)} gilt. Frühere Wochen behalten ihren Plan. Tippe auf ein Feld, um eine Klasse einzutragen.</div>
+  ${ab?`<div class="seg full"><button data-a="wt" data-v="A" class="${wt==='A'?'on':''}">Woche A</button><button data-a="wt" data-v="B" class="${wt==='B'?'on':''}">Woche B</button></div>
+  <div style="margin-top:8px"><button class="btn sec small" data-a="copyab">Plan von Woche ${wt==='A'?'B':'A'} übernehmen</button></div>`:''}
+  <div class="pg"><div></div>${WD.map((w,i)=>`<div class="hdc${isNow&&dow===i+1?' td':''}">${w}</div>`).join('')}${body}</div>
+  ${y.classes.filter(c=>active(c,hj)).length?'':`<div class="card warn" style="margin-top:14px">In diesem Halbjahr gibt es noch keine Klassen. Lege sie unter „Klassen“ an.</div>`}`;
+}
+
+/* Einstellungen */
+function viewSet(){
+  const s=db.settings,y=curYear(),t=today();
+  const slots=slotsSorted();let lno=0;
+  const slotRows=slots.map((sl,i)=>{
+    let w='';const f=tmin(sl.from),e=tmin(sl.to);
+    if(isNaN(f)||isNaN(e))w='Bitte Beginn und Ende eintragen.';
+    else if(e<=f)w='Das Ende muss nach dem Beginn liegen.';
+    else if(i>0&&!isNaN(tmin(slots[i-1].to))&&f<tmin(slots[i-1].to))w='Überschneidet sich mit dem Eintrag davor.';
+    const name=sl.type==='lesson'?(++lno)+'. Stunde':'Pause';
+    return `<div class="slot ${sl.type}"><span class="st">${name}</span><input type="time" data-f="slot.from" data-id="${sl.id}" value="${esc(sl.from)}" aria-label="Beginn"> – <input type="time" data-f="slot.to" data-id="${sl.id}" value="${esc(sl.to)}" aria-label="Ende"><button class="btn danger small" data-a="delslot" data-id="${sl.id}" aria-label="Entfernen">✕</button>${w?`<div class="w">${w}</div>`:''}</div>`;
+  }).join('');
+  const sorted=[...db.years].sort((a,b)=>a.start<b.start?-1:1);
+  const cur=sorted.filter(x=>!x.end||x.end>=t),old=sorted.filter(x=>x.end&&x.end<t);
+  const ychip=x=>`<button class="chip ${y&&x.id===y.id?'on':''}" data-a="selyear" data-id="${x.id}">${esc(x.name||'Schuljahr')}</button>`;
+  const lb=lastBackup(),oldB=!lb||(Date.now()-new Date(lb+'T12:00:00'))/864e5>30;
+  const wtNow=weekType(t);
+  return `<div class="muted">Allgemeine Angaben. Sie sind in der Sicherung enthalten.</div>
+  <div class="card"><div class="fgrid">
+    <label class="full">Name der Schule<input data-f="set.school" value="${esc(s.school)}" autocomplete="off"></label>
+    <label class="full">Name der Lehrkraft<input data-f="set.teacher" value="${esc(s.teacher)}" autocomplete="off"></label></div></div>
+  <div class="sect">Wochenmodell</div>
+  <div class="card"><label class="cb"><input type="checkbox" data-f="set.ab" ${s.ab?'checked':''}><span>A/B-Wochen verwenden (zwei verschiedene Wochenpläne im Wechsel)</span></label>
+    ${s.ab?`<div class="muted" style="margin-top:8px">Diese Woche ist:</div><div class="seg" style="margin-top:6px"><button data-a="abtype" data-v="A" class="${wtNow==='A'?'on':''}">Woche A</button><button data-a="abtype" data-v="B" class="${wtNow==='B'?'on':''}">Woche B</button></div>
+    <div class="muted" style="margin-top:6px">Alle anderen Wochen werden daraus abwechselnd berechnet. Ändere es hier, wenn der Wechsel nach Ferien verschoben ist.</div>`:''}</div>
+  <div class="sect">Zeiten der Stunden und Pausen</div>
+  <div class="card">${slotRows||`<div class="muted">Noch keine Zeiten. Füge die Stunden und Pausen deines Schultags hinzu. Die Zeiten gelten für alle Wochentage.</div>`}
+    <div class="row" style="margin-top:12px"><button class="btn sec small" data-a="addslot" data-v="lesson">+ Stunde hinzufügen</button><button class="btn sec small" data-a="addslot" data-v="break">+ Pause hinzufügen</button></div></div>
+  <div class="sect">Schuljahre</div>
+  ${db.years.length?`<div class="card"><div class="muted">Schuljahr zum Anzeigen und Bearbeiten wählen:</div>
+    ${cur.length?`<div class="chips">${cur.map(ychip).join('')}</div>`:''}
+    ${old.length?`<div class="muted" style="margin-top:8px">Archiv</div><div class="chips">${old.map(ychip).join('')}</div>`:''}</div>`:`<div class="card muted">Noch kein Schuljahr angelegt.</div>`}
+  <button class="btn" data-a="newyear">+ Neues Schuljahr anlegen</button>
+  ${y?yearCard(y):''}
+  <div class="sect">Sicherung</div>
+  <div class="card ${oldB?'warn':''}"><b>Letzte Sicherung:</b> ${lb?fmt(lb):'noch nie'}<div class="muted" style="margin-top:6px">Deine Daten liegen nur auf diesem Gerät. Mache regelmäßig eine Sicherung und speichere sie zum Beispiel in iCloud Drive oder in „Dateien“.</div></div>
+  <div class="card"><button class="btn big" style="margin:0" data-a="export">Sicherung erstellen</button></div>
+  <div class="card"><h2>Sicherung einspielen</h2><div class="muted" style="margin:6px 0 12px">Ersetzt alle Daten auf diesem Gerät durch die der Sicherungsdatei.</div>
+    <label class="btn sec" style="display:inline-block;line-height:1.7">Datei auswählen<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
+  <div class="muted" style="text-align:center;margin-top:20px">${db.years.length} Schuljahre gespeichert</div>`;
+}
+function yearCard(y){
+  return `<div class="sect">Schuljahr ${esc(y.name)} bearbeiten</div>
+  <div class="card"><div class="fgrid">
+    <label class="full">Name<input data-f="yr.name" value="${esc(y.name)}" autocomplete="off"></label>
+    <label>Beginn<span class="dw"><input type="date" data-f="yr.start" value="${y.start}"></span></label>
+    <label>Beginn 2. Halbjahr<span class="dw"><input type="date" data-f="yr.h2" value="${y.h2}"></span></label>
+    <label>Ende<span class="dw"><input type="date" data-f="yr.end" value="${y.end}"></span></label></div></div>
+  <div class="card"><h2>Ferien und freie Tage</h2><div class="muted" style="margin:4px 0">In dieser Zeit zeigt die App „Feierabend“ an.</div>
+    ${y.holidays.map(h=>`<div class="hol"><label class="nm muted">Name<input data-f="hol.name" data-id="${h.id}" value="${esc(h.name)}" placeholder="z. B. Herbstferien" autocomplete="off"></label>
+      <label class="muted">Von<span class="dw"><input type="date" data-f="hol.from" data-id="${h.id}" value="${h.from}"></span></label>
+      <label class="muted">Bis<span class="dw"><input type="date" data-f="hol.to" data-id="${h.id}" value="${h.to}"></span></label>
+      <button class="btn danger small" data-a="delhol" data-id="${h.id}">Entfernen</button></div>`).join('')}
+    <button class="btn sec small" style="margin-top:12px" data-a="addhol">+ Ferien hinzufügen</button></div>
+  <div class="row"><button class="btn danger small" data-a="delyear">Dieses Schuljahr löschen</button></div>`;
+}
+
+/* Fenster (Overlay) */
+function modalHtml(){
+  const m=ui.modal;if(!m)return '';
+  const y=curYear();
+  let h='';
+  if(m.t==='cell'){
+    const v=y.plans.find(p=>p.id===ui.planVer),wt=db.settings.ab?(ui.planWt||weekType(today())):'A';
+    const sl=db.settings.slots.find(s=>s.id===m.sid),no=slotsSorted().filter(s=>s.type==='lesson').findIndex(s=>s.id===m.sid)+1;
+    const cur=v.cells[cellKey(wt,m.wd,m.sid)],hj=hjOf(y,v.from);
+    const list=y.classes.filter(c=>active(c,hj)||c.id===cur).sort(byName);
+    h=`<h2>${WDL[m.wd-1]} · ${no}. Stunde</h2><div class="muted">${esc(sl.from)}–${esc(sl.to)}${db.settings.ab?' · Woche '+wt:''}</div>
+    <div class="cls-pick">${list.map(c=>`<button class="chip ${c.id===cur?'on':''}" data-a="setcell" data-cid="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+    ${list.length?'':`<div class="muted">Keine Klassen vorhanden. Lege sie unter „Klassen“ an.</div>`}
+    <div class="row" style="margin-top:8px"><button class="btn sec" data-a="setcell" data-cid="">Freistunde (leer)</button><div class="sp"></div><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+  }else if(m.t==='student'){
+    const c=classById(y,ui.classId),s=m.id?c.students.find(x=>x.id===m.id):null;
+    h=`<h2>${s?'Schüler bearbeiten':'Schüler'}</h2><div class="fgrid">
+    <label>Nachname<input id="m_last" value="${esc(s?s.last:'')}" autocomplete="off"></label>
+    <label>Vorname<input id="m_first" value="${esc(s?s.first:'')}" autocomplete="off"></label>
+    <label class="full">Bemerkung<input id="m_note" value="${esc(s?s.note:'')}" autocomplete="off"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" data-a="savest">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button><div class="sp"></div><button class="btn danger small" data-a="delst">Löschen</button></div>`;
+  }else if(m.t==='bulk'){
+    h=`<h2>Mehrere Schüler einfügen</h2><div class="muted">Eine Zeile pro Schüler: <b>Nachname, Vorname, Bemerkung</b> (Bemerkung ist freiwillig). Du kannst auch eine Liste aus Excel oder Numbers einfügen.</div>
+    <textarea id="m_bulk" placeholder="Müller, Anna&#10;Schmidt, Ben, Nachteilsausgleich" autocapitalize="off"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" data-a="dobulk">Einfügen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+  }else if(m.t==='newver'||m.t==='verdate'){
+    h=`<h2>${m.t==='newver'?'Stundenplanwechsel':'Gültig-ab-Datum ändern'}</h2><div class="muted">${m.t==='newver'?'Der neue Plan startet mit einer Kopie des Plans, der an diesem Tag gilt. Alle Wochen davor behalten ihren Plan.':'Ab diesem Datum gilt dieser Plan.'}</div>
+    <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" data-a="${m.t==='newver'?'domakever':'dodate'}">${m.t==='newver'?'Anlegen':'Speichern'}</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+  }else if(m.t==='newyear'){
+    const rows=m.rows.map((r,i)=>`<div class="row" style="padding:6px 0;flex-wrap:nowrap"><input type="checkbox" data-ny="take" data-i="${i}" ${r.take?'checked':''} style="width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)" aria-label="übernehmen"><span class="muted" style="flex:none;width:64px">${esc(r.old)} →</span><input data-ny="rn" data-i="${i}" value="${esc(r.name)}" autocomplete="off"></div>`).join('');
+    h=`<h2>Neues Schuljahr</h2><div class="fgrid">
+    <label class="full">Name<input data-ny="name" value="${esc(m.name)}" autocomplete="off"></label>
+    <label>Beginn<span class="dw"><input type="date" data-ny="start" value="${m.start}"></span></label>
+    <label>Beginn 2. Halbjahr<span class="dw"><input type="date" data-ny="h2" value="${m.h2}"></span></label>
+    <label>Ende<span class="dw"><input type="date" data-ny="end" value="${m.end}"></span></label></div>
+    ${db.years.length?`<div class="sect" style="margin-top:16px">Klassen übernehmen</div>
+    <label class="muted">Aus Schuljahr<select data-ny="src" style="width:100%;height:var(--fh);margin-top:4px"><option value="">Nichts übernehmen, leer starten</option>${[...db.years].sort((a,b)=>a.start<b.start?-1:1).map(x=>`<option value="${x.id}"${x.id===m.src?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+    ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken setzen = Klasse mit allen Schülern übernehmen. Den neuen Namen kannst du ändern. Klassen, die auslaufen, sind abgewählt.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
+    <div class="row" style="margin-top:14px"><button class="btn" data-a="donewy">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+  }
+  return `<div class="overlay" data-a="ovl"><div class="sheet">${h}</div></div>`;
+}
+
+/* ---------- Render ---------- */
+function fit(){
+  document.querySelectorAll('.fit').forEach(el=>{
+    el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth>el.clientWidth+1&&fs>11){fs-=1;el.style.fontSize=fs+'px'}
+  });
+}
+function render(){
+  const y0=window.scrollY;
+  document.body.className='t-'+ui.tab;
+  let html;
+  try{html=({funk:viewFunk,kl:viewKl,pl:viewPl,set:viewSet})[ui.tab]()+modalHtml()}
+  catch(err){ui.modal=null;ui.classId=null;html=`<div class="card err"><b>Anzeigefehler</b><div class="muted" style="margin-top:6px">${esc(err&&err.message)}</div><div class="muted">Bitte tippe unten auf einen Reiter, um weiterzumachen.</div></div>`}
+  $('#hd').innerHTML=headerHtml();
+  $('#app').innerHTML=html;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===ui.tab));
+  fit();window.scrollTo(0,y0);
+  if(ui.focus){const el=$(ui.focus);if(el)el.focus();ui.focus=null}
+}
+setInterval(()=>{
+  const el=$('#live');if(!el)return;const h=liveHtml();
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;fit()}
+},1000);
+
+/* ---------- Eingaben ---------- */
+function applyField(el,commit){
+  const f=el.dataset.f;if(!f)return;
+  const y=curYear(),id=el.dataset.id;
+  if(f==='set.school'){db.settings.school=el.value;save()}
+  else if(f==='set.teacher'){db.settings.teacher=el.value;save()}
+  else if(f==='set.ab'&&commit){db.settings.ab=el.checked;if(el.checked&&!validDate(db.settings.abAnchor.monday))db.settings.abAnchor={monday:ds(mondayOf(now())),type:'A'};save();render()}
+  else if((f==='slot.from'||f==='slot.to')&&commit){const s=db.settings.slots.find(x=>x.id===id);if(s){s[f==='slot.from'?'from':'to']=el.value;save();render()}}
+  else if(f==='yr.name'&&y){y.name=el.value;save()}
+  else if((f==='yr.start'||f==='yr.h2'||f==='yr.end')&&y&&commit){y[f.slice(3)]=el.value;save();render()}
+  else if(f.startsWith('hol.')&&y){const h=y.holidays.find(x=>x.id===id);if(h){h[f.slice(4)]=el.value;save();if(commit&&f!=='hol.name')render()}}
+  else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
+  else if(f==='cls.name'&&y){const c=classById(y,ui.classId);if(c){c.name=el.value;save()}}
+  else if(f==='hdr.year'&&commit){db.prefs.year=el.value;ui.classId=null;ui.planVer=null;render()}
+  else if(f==='rnd.class'&&commit){ui.rndClass=el.value;ui.rndNote='';render()}
+}
+document.addEventListener('input',e=>{
+  if(e.target.dataset.f&&e.target.type!=='checkbox'&&e.target.type!=='date'&&e.target.type!=='time'&&e.target.tagName!=='SELECT')applyField(e.target,false);
+  const m=ui.modal;if(m&&m.t==='newyear'){
+    const d=e.target.dataset;
+    if(d.ny&&['name','start','h2','end'].includes(d.ny)&&e.target.type!=='date')m[d.ny]=e.target.value;
+    if(d.ny==='rn')m.rows[+d.i].name=e.target.value;
+  }
+});
+document.addEventListener('change',e=>{
+  applyField(e.target,true);
+  const m=ui.modal;if(m&&m.t==='newyear'){
+    const d=e.target.dataset;if(!d.ny)return;
+    if(['name','start','h2','end'].includes(d.ny))m[d.ny]=e.target.value;
+    else if(d.ny==='take')m.rows[+d.i].take=e.target.checked;
+    else if(d.ny==='rn')m.rows[+d.i].name=e.target.value;
+    else if(d.ny==='src'){m.src=e.target.value;m.rows=promoteRows(m.src);render()}
+  }
+  if(e.target.id==='imp')doImport(e.target.files[0]);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(['nl','nf','nn'].includes(e.target.id)){e.preventDefault();act('addst')}
+  else if(e.target.id==='newcls'){e.preventDefault();act('addcls')}
+});
+
+/* ---------- Aktionen ---------- */
+function nextName(n){
+  const t=n.trim(),u=t.toUpperCase();
+  if(u==='EF')return 'Q1';if(u==='Q1')return 'Q2';
+  const m=/^(\d+)(.*)$/.exec(t);if(m)return (+m[1]+1)+m[2];
+  return t;
+}
+function promoteRows(srcId){
+  const s=db.years.find(x=>x.id===srcId);if(!s)return [];
+  return s.classes.filter(c=>c.h2).sort(byName).map(c=>({cid:c.id,old:c.name,name:nextName(c.name),take:c.name.trim().toUpperCase()!=='Q2'}));
+}
+function defaultNewYear(){
+  const last=[...db.years].sort((a,b)=>a.start<b.start?-1:1).slice(-1)[0];
+  let name,start,h2,end;
+  if(last&&validDate(last.start)&&validDate(last.end)){
+    start=addYears(last.start,1);h2=validDate(last.h2)?addYears(last.h2,1):'';end=addYears(last.end,1);
+    const m=/(\d{4})\s*\/\s*(\d{2,4})/.exec(last.name||'');
+    name=m?`${+m[1]+1}/${String(+m[2]+1).slice(-m[2].length)}`:start.slice(0,4)+'/'+String(+start.slice(0,4)+1).slice(2);
+  }else{
+    const n=now(),Y=n.getMonth()>=6?n.getFullYear():n.getFullYear()-1;
+    start=Y+'-08-01';h2=(Y+1)+'-02-01';end=(Y+1)+'-07-31';name=Y+'/'+String(Y+1).slice(2);
+  }
+  return {t:'newyear',name,start,h2,end,src:last?last.id:'',rows:last?promoteRows(last.id):[]};
+}
+function nextMonday(from){const d=mondayOf(from);if(d<from||ds(d)===ds(from))d.setDate(d.getDate()+7);return ds(d)}
+function act(a,b){
+  const y=curYear(),id=b&&b.dataset.id,v=b&&b.dataset.v;
+  if(a==='goset'){ui.tab='set';render();return}
+  if(a==='ovl'||a==='closemodal'){ui.modal=null;render();return}
+  /* Funktionen */
+  if(a==='draw32'){ui.r32=rnd(32);render()}
+  else if(a==='drawN'){const n=Math.floor(+($('#maxn')&&$('#maxn').value));if(!(n>=1)){alert('Bitte gib eine Zahl ab 1 ein.');return}db.prefs.lastMax=n;save();ui.rN=rnd(n);render()}
+  else if(a==='mode'){db.prefs.mode=v;save();ui.rndNote='';render()}
+  else if(a==='resetdrawn'){const {list}=liveYearClasses();const sel=$('[data-f="rnd.class"]');if(sel){db.prefs.drawn[sel.value]=[];save();ui.rndNote='';render()}}
+  else if(a==='drawS'){
+    const sel=$('[data-f="rnd.class"]');if(!sel)return;
+    const {y:ly}=liveYearClasses();const c=ly&&classById(ly,sel.value);if(!c||!c.students.length)return;
+    ui.rndClass=c.id;ui.rndNote='';
+    let pool=c.students;
+    if(db.prefs.mode==='weg'){
+      let dr=(db.prefs.drawn[c.id]||[]).filter(i=>c.students.some(s=>s.id===i));
+      pool=c.students.filter(s=>!dr.includes(s.id));
+      if(!pool.length){dr=[];pool=c.students.slice();ui.rndNote='Neue Runde: Alle waren dran.'}
+      const p=pool[Math.floor(Math.random()*pool.length)];dr.push(p.id);db.prefs.drawn[c.id]=dr;save();
+      ui.rS={cid:c.id,name:(p.first+' '+p.last).trim()};
+    }else{const p=pool[Math.floor(Math.random()*pool.length)];ui.rS={cid:c.id,name:(p.first+' '+p.last).trim()}}
+    render();
+  }
+  /* Klassen */
+  else if(a==='hj'){db.prefs.hj=+v;save();render()}
+  else if(a==='addcls'){
+    const inp=$('#newcls'),name=inp.value.trim();if(!name||!y)return;
+    if(y.classes.some(c=>c.name.toLowerCase()===name.toLowerCase()&&active(c,db.prefs.hj))){alert('Diese Klasse gibt es schon.');return}
+    y.classes.push({id:uid(),name,h1:db.prefs.hj===1,h2:true,students:[]});save();ui.focus='#newcls';render();
+  }
+  else if(a==='opencls'){ui.classId=id;render();window.scrollTo(0,0)}
+  else if(a==='back'){ui.classId=null;render()}
+  else if(a==='actcls'){const c=classById(y,id);if(c){c[db.prefs.hj===1?'h1':'h2']=true;save();render()}}
+  else if(a==='tgh'){const c=classById(y,ui.classId),k=v==='1'?'h1':'h2';if(c){if(c[k]&&!c[v==='1'?'h2':'h1']){alert('Die Klasse muss in mindestens einem Halbjahr gelten.');return}c[k]=!c[k];save();render()}}
+  else if(a==='delcls'){
+    const c=classById(y,ui.classId);if(!c)return;
+    if(!confirm(`Klasse ${c.name} mit ${c.students.length} Schülern löschen? Die Einträge im Stundenplan werden ebenfalls entfernt.`))return;
+    y.classes=y.classes.filter(x=>x!==c);
+    y.plans.forEach(p=>{for(const k in p.cells)if(p.cells[k]===c.id)delete p.cells[k]});
+    delete db.prefs.drawn[c.id];save();ui.classId=null;render();
+  }
+  else if(a==='addst'){
+    const c=classById(y,ui.classId);if(!c)return;
+    const last=$('#nl').value.trim(),first=$('#nf').value.trim(),note=$('#nn').value.trim();
+    if(!last&&!first)return;
+    c.students.push({id:uid(),last,first,note});save();ui.focus='#nl';render();
+  }
+  else if(a==='editst'){ui.modal={t:'student',id};render()}
+  else if(a==='savest'){
+    const c=classById(y,ui.classId),s=c.students.find(x=>x.id===ui.modal.id);
+    if(s){s.last=$('#m_last').value.trim();s.first=$('#m_first').value.trim();s.note=$('#m_note').value.trim();save()}
+    ui.modal=null;render();
+  }
+  else if(a==='delst'){
+    const c=classById(y,ui.classId),s=c.students.find(x=>x.id===ui.modal.id);
+    if(s&&confirm(`${s.first} ${s.last} löschen?`)){c.students=c.students.filter(x=>x!==s);save();ui.modal=null;render()}
+  }
+  else if(a==='bulk'){ui.modal={t:'bulk'};render()}
+  else if(a==='dobulk'){
+    const c=classById(y,ui.classId);let n=0;
+    $('#m_bulk').value.split(/\r?\n/).forEach(line=>{
+      line=line.trim();if(!line)return;
+      const p=(line.includes('\t')?line.split('\t'):line.includes(';')?line.split(';'):line.split(',')).map(x=>x.trim());
+      if(!p[0]&&!p[1])return;
+      c.students.push({id:uid(),last:p[0]||'',first:p[1]||'',note:p.slice(2).filter(Boolean).join(', ')});n++;
+    });
+    save();ui.modal=null;render();if(n)alert(n+' Schüler hinzugefügt.');
+  }
+  /* Stundenplan */
+  else if(a==='selver'){ui.planVer=id;render()}
+  else if(a==='wt'){ui.planWt=v;render()}
+  else if(a==='copyab'){
+    const pv=y.plans.find(p=>p.id===ui.planVer),wt=ui.planWt||weekType(today()),other=wt==='A'?'B':'A';
+    if(!confirm(`Den Plan von Woche ${other} in Woche ${wt} übernehmen? Eingetragene Klassen in Woche ${wt} werden ersetzt.`))return;
+    for(const k in pv.cells)if(k[0]===wt)delete pv.cells[k];
+    for(const k in pv.cells)if(k[0]===other)pv.cells[wt+k.slice(1)]=pv.cells[k];
+    save();render();
+  }
+  else if(a==='cell'){ui.modal={t:'cell',wd:+b.dataset.wd,sid:id};render()}
+  else if(a==='setcell'){
+    const pv=y.plans.find(p=>p.id===ui.planVer),wt=db.settings.ab?(ui.planWt||weekType(today())):'A',k=cellKey(wt,ui.modal.wd,ui.modal.sid),cid=b.dataset.cid;
+    if(cid)pv.cells[k]=cid;else delete pv.cells[k];
+    save();ui.modal=null;render();
+  }
+  else if(a==='newver'){const t=today();ui.modal={t:'newver',date:nextMonday(pd(t))};render()}
+  else if(a==='domakever'){
+    const d=$('#m_date').value;
+    if(!validDate(d)){alert('Bitte wähle ein Datum.');return}
+    if(y.plans.some(p=>p.from===d)){alert('Für dieses Datum gibt es schon einen Plan.');return}
+    const src=planFor(y,d)||y.plans.find(p=>p.id===ui.planVer)||y.plans[0];
+    const np={id:uid(),from:d,cells:JSON.parse(JSON.stringify(src?src.cells:{}))};
+    y.plans.push(np);ui.planVer=np.id;save();ui.modal=null;render();
+  }
+  else if(a==='verdate'){const pv=y.plans.find(p=>p.id===ui.planVer);ui.modal={t:'verdate',date:pv.from};render()}
+  else if(a==='dodate'){
+    const d=$('#m_date').value,pv=y.plans.find(p=>p.id===ui.planVer);
+    if(!validDate(d)){alert('Bitte wähle ein Datum.');return}
+    if(y.plans.some(p=>p!==pv&&p.from===d)){alert('Für dieses Datum gibt es schon einen Plan.');return}
+    pv.from=d;save();ui.modal=null;render();
+  }
+  else if(a==='delver'){
+    const pv=y.plans.find(p=>p.id===ui.planVer);
+    if(y.plans.length>1&&confirm(`Den Plan ab ${fmt(pv.from)} löschen? Der vorherige Plan gilt dann bis zum nächsten Wechsel weiter.`)){y.plans=y.plans.filter(p=>p!==pv);ui.planVer=null;save();render()}
+  }
+  /* Einstellungen */
+  else if(a==='abtype'){db.settings.abAnchor={monday:ds(mondayOf(now())),type:v};save();render()}
+  else if(a==='addslot'){
+    const ss=slotsSorted(),lastTo=ss.length?Math.max(...ss.map(s=>tmin(s.to)).filter(x=>!isNaN(x)),0):0;
+    const f=lastTo>0?lastTo:8*60,len=v==='lesson'?45:15;
+    db.settings.slots.push({id:uid(),type:v,from:mt(f),to:mt(Math.min(f+len,23*60+59))});save();render();
+  }
+  else if(a==='delslot'){
+    if(!confirm('Diesen Eintrag löschen? Zugeordnete Klassen im Stundenplan gehen für diese Stunde verloren.'))return;
+    db.settings.slots=db.settings.slots.filter(s=>s.id!==id);
+    db.years.forEach(yy=>yy.plans.forEach(p=>{for(const k in p.cells)if(k.endsWith(':'+id))delete p.cells[k]}));
+    save();render();
+  }
+  else if(a==='selyear'){db.prefs.year=id;ui.classId=null;ui.planVer=null;save();render()}
+  else if(a==='newyear'){ui.modal=defaultNewYear();render()}
+  else if(a==='donewy'){
+    const m=ui.modal;
+    if(!m.name.trim()){alert('Bitte gib einen Namen ein, z. B. 2026/27.');return}
+    if(!validDate(m.start)||!validDate(m.end)||m.end<=m.start){alert('Bitte prüfe Beginn und Ende des Schuljahres.');return}
+    const ny={id:uid(),name:m.name.trim(),start:m.start,h2:validDate(m.h2)?m.h2:'',end:m.end,holidays:[],classes:[],plans:[{id:uid(),from:m.start,cells:{}}]};
+    const src=db.years.find(x=>x.id===m.src);
+    if(src)m.rows.filter(r=>r.take&&r.name.trim()).forEach(r=>{
+      const oc=classById(src,r.cid);if(!oc)return;
+      ny.classes.push({id:uid(),name:r.name.trim(),h1:true,h2:true,students:oc.students.map(s=>({id:uid(),last:s.last,first:s.first,note:s.note}))});
+    });
+    db.years.push(ny);db.prefs.year=ny.id;db.prefs.hj=1;ui.planVer=null;ui.classId=null;save();ui.modal=null;render();
+  }
+  else if(a==='delyear'){
+    if(y&&confirm(`Schuljahr ${y.name} mit allen Klassen, Schülern und Stundenplänen löschen?`)){
+      db.years=db.years.filter(x=>x!==y);db.prefs.year=null;ui.planVer=null;ui.classId=null;save();render();
+    }
+  }
+  else if(a==='addhol'){if(y){y.holidays.push({id:uid(),name:'',from:'',to:''});save();render()}}
+  else if(a==='delhol'){if(y){y.holidays=y.holidays.filter(h=>h.id!==id);save();render()}}
+  else if(a==='export')doExport();
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-t]');
+  if(t){ui.tab=t.dataset.t;ui.classId=null;ui.modal=null;render();window.scrollTo(0,0);return}
+  const b=ev.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='ovl'&&ev.target!==b)return;
+  act(b.dataset.a,b);
+});
+
+/* ---------- Sicherung ---------- */
+async function doExport(){
+  const json=JSON.stringify({app:'schulalltag',version:1,exported:new Date().toISOString(),data:db},null,1);
+  const name='schulalltag-sicherung-'+today()+'.json';
+  const file=new File([json],name,{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});markBackup();render();return}
+  }catch(err){if(err&&err.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  markBackup();render();
+}
+function doImport(file){
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(d.app!=='schulalltag'||!d.data||!Array.isArray(d.data.years))throw 0;
+      const nd=normDb(d.data);
+      if(!confirm(`Alle aktuellen Daten ersetzen durch die Sicherung mit ${nd.years.length} Schuljahr(en)?`))return;
+      db=nd;save();ui.classId=null;ui.planVer=null;ui.modal=null;render();alert('Sicherung eingespielt.');
+    }catch(e){alert('Diese Datei ist keine gültige Sicherung.')}
+  };
+  r.readAsText(file);
+}
+
+curYear();render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
