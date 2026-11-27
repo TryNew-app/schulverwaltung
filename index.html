@@ -135,7 +135,12 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .overlay{position:fixed;inset:0;background:rgba(30,15,50,.6);z-index:50;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
 .sheet{max-width:560px;margin:0 auto;background:var(--card);border-radius:16px;padding:16px}
 .sheet h2{margin-bottom:8px}
-.cls-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
+.sheet.wide{max-width:920px;min-height:55vh;padding:22px;margin-top:4vh}
+.sheet.wide h2{font-size:22px}
+.cls-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:18px 0}
+.cpick{min-height:72px;font-size:19px;padding:10px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.cpick small{font-size:14px;font-weight:500;opacity:.8}
+.btn.bigb{min-height:54px;font-size:18px;padding:0 24px}
 </style>
 </head>
 <body class="t-funk">
@@ -465,9 +470,9 @@ function modalHtml(){
     const cur=v.cells[cellKey(wt,m.wd,m.sid)],hj=hjOf(y,v.from);
     const list=y.classes.filter(c=>active(c,hj)||c.id===cur).sort(byName);
     h=`<h2>${WDL[m.wd-1]} · ${esc(slotLabel(sl,no))}</h2><div class="muted">${esc(sl.from)}–${esc(sl.to)}${db.settings.ab?' · Woche '+wt:''}</div>
-    <div class="cls-pick">${list.map(c=>`<button class="chip ${c.id===cur?'on':''}" data-a="setcell" data-cid="${c.id}">${esc(classLabel(c))}</button>`).join('')}</div>
+    <div class="cls-pick">${list.map(c=>`<button class="chip cpick ${c.id===cur?'on':''}" data-a="setcell" data-cid="${c.id}"><span>${esc(c.name)}${subjName(c.subject)?', '+esc(subjName(c.subject)):''}</span>${(c.room||'').trim()?`<small>${esc(c.room.trim())}</small>`:''}</button>`).join('')}</div>
     ${list.length?'':`<div class="muted">Keine Klassen vorhanden. Lege sie unter „Klassen“ an.</div>`}
-    <div class="row" style="margin-top:8px"><button class="btn sec" data-a="setcell" data-cid="">Freistunde (leer)</button><div class="sp"></div><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+    <div class="row" style="margin-top:8px"><button class="btn sec bigb" data-a="setcell" data-cid="">Freistunde (leer)</button><div class="sp"></div><button class="btn sec bigb" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='student'){
     const c=classById(y,ui.classId),s=m.id?c.students.find(x=>x.id===m.id):null;
     h=`<h2>${s?'Lernende bearbeiten':'Lernende'}</h2><div class="fgrid">
@@ -495,7 +500,7 @@ function modalHtml(){
     ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken setzen = Klasse mit allen Lernenden übernehmen. Den neuen Namen kannst du ändern. Klassen, die auslaufen, sind abgewählt.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
     <div class="row" style="margin-top:14px"><button class="btn" data-a="donewy">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }
-  return `<div class="overlay" data-a="ovl"><div class="sheet">${h}</div></div>`;
+  return `<div class="overlay" data-a="ovl"><div class="sheet${m.t==='cell'?' wide':''}">${h}</div></div>`;
 }
 
 /* ---------- Render ---------- */
