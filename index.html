@@ -257,7 +257,7 @@ function liveClassGuess(y){
 }
 
 /* ---------- Ansichten ---------- */
-function noYear(){return `<div class="card"><h2>Noch kein Schuljahr</h2><div class="muted" style="margin:6px 0 12px">Lege zuerst ein Schuljahr an. Danach kannst du Klassen, Schüler und den Stundenplan eintragen.</div><button class="btn" data-a="goset">Zum Schuljahr anlegen</button></div>`}
+function noYear(){return `<div class="card"><h2>Noch kein Schuljahr</h2><div class="muted" style="margin:6px 0 12px">Lege zuerst ein Schuljahr an. Danach kannst du Klassen, Lernende und den Stundenplan eintragen.</div><button class="btn" data-a="goset">Zum Schuljahr anlegen</button></div>`}
 function headerHtml(){
   const T={funk:'Funktionen',kl:'Klassen',pl:'Stundenplan',set:'Einstellungen'};
   let right='';
@@ -282,17 +282,17 @@ function viewFunk(){
   let selId=null,sel=null;
   if(list.length){selId=list.some(c=>c.id===ui.rndClass)?ui.rndClass:(liveClassGuess(y)||null);sel=list.find(c=>c.id===selId)||list[0]}
   let stud='';
-  if(!y||!list.length){stud=`<div class="muted">Lege zuerst Klassen mit Schülern an.</div>`}
+  if(!y||!list.length){stud=`<div class="muted">Lege zuerst Klassen mit Lernenden an.</div>`}
   else{
     const dr=(db.prefs.drawn[sel.id]||[]).filter(id=>sel.students.some(s=>s.id===id));
     const left=sel.students.length-dr.length;
     stud=`<select data-f="rnd.class" style="width:100%;height:var(--fh)">${list.map(c=>`<option value="${c.id}"${c.id===sel.id?' selected':''}>${esc(c.name)} (${c.students.length})</option>`).join('')}</select>
     <div class="seg full" style="margin-top:10px"><button data-a="mode" data-v="weg" class="${mode==='weg'?'on':''}">Mit Weglegen</button><button data-a="mode" data-v="ohne" class="${mode==='ohne'?'on':''}">Ohne Weglegen</button></div>
-    <div class="muted" style="margin-top:6px">${mode==='weg'?'Wer gezogen wurde, kommt nicht noch einmal dran, bis alle dran waren.':'Jeder Schüler kann immer wieder gezogen werden.'}</div>
+    <div class="muted" style="margin-top:6px">${mode==='weg'?'Wer gezogen wurde, kommt nicht noch einmal dran, bis alle dran waren.':'Alle Lernenden können immer wieder gezogen werden.'}</div>
     <div class="res s fit ${ui.rS&&ui.rS.cid===sel.id?'':'n'}" id="rS">${ui.rS&&ui.rS.cid===sel.id?esc(ui.rS.name):'–'}</div>
     ${ui.rndNote?`<div class="muted" style="text-align:center">${esc(ui.rndNote)}</div>`:''}
-    <button class="btn big" data-a="drawS"${sel.students.length?'':' disabled'}>Schüler ziehen</button>
-    ${!sel.students.length?`<div class="muted" style="margin-top:8px">In dieser Klasse sind noch keine Schüler eingetragen.</div>`:''}
+    <button class="btn big" data-a="drawS"${sel.students.length?'':' disabled'}>Jemanden ziehen</button>
+    ${!sel.students.length?`<div class="muted" style="margin-top:8px">In dieser Klasse sind noch keine Lernenden eingetragen.</div>`:''}
     ${mode==='weg'&&sel.students.length?`<div class="row" style="margin-top:10px"><span class="muted sp">Noch ${left} von ${sel.students.length} im Topf</span><button class="btn sec small" data-a="resetdrawn">Alle zurück in den Topf</button></div>
     ${dr.length?`<div class="drawn">Schon dran: ${dr.map(id=>{const s=sel.students.find(x=>x.id===id);return esc(s.first+' '+s.last)}).join(', ')}</div>`:''}`:''}`;
   }
@@ -304,7 +304,7 @@ function viewFunk(){
       <div class="rowin"><label for="maxn">Höchste Zahl</label><input id="maxn" data-f="pref.max" type="number" inputmode="numeric" min="1" max="100000" value="${db.prefs.lastMax}"></div>
       <div class="res fit ${ui.rN?'':'n'}">${ui.rN||'–'}</div><button class="btn big" data-a="drawN">Zahl ziehen</button></div>
   </div>
-  <div class="sect">Zufallsschüler</div>
+  <div class="sect">Zufällige Auswahl</div>
   <div class="card">${stud}</div>`;
 }
 
@@ -314,11 +314,11 @@ function viewKl(){
   if(ui.classId){const c=classById(y,ui.classId);if(c)return viewClass(y,c);ui.classId=null}
   const hj=db.prefs.hj;
   const act=y.classes.filter(c=>active(c,hj)).sort(byName),inact=y.classes.filter(c=>!active(c,hj)).sort(byName);
-  return `<div class="muted">Klassen im ${hj}. Halbjahr, Schuljahr ${esc(y.name)}. Tippe auf eine Klasse, um Schüler einzutragen.</div>
-  ${act.length?`<div class="tiles">${act.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span><span class="muted">${c.students.length} Schüler${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`:`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
+  return `<div class="muted">Klassen im ${hj}. Halbjahr, Schuljahr ${esc(y.name)}. Tippe auf eine Klasse, um Lernende einzutragen.</div>
+  ${act.length?`<div class="tiles">${act.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span><span class="muted">${c.students.length} Lernende${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`:`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
   <div class="card"><h2>Klasse hinzufügen</h2><div class="row" style="margin-top:8px"><input id="newcls" class="sp" placeholder="z. B. 5a, EF, Q1" autocomplete="off" autocapitalize="off"><button class="btn" data-a="addcls">Hinzufügen</button></div>
   ${hj===2?`<div class="muted" style="margin-top:6px">Eine neue Klasse gilt dann nur im 2. Halbjahr.</div>`:''}</div>
-  ${inact.length?`<div class="sect">In diesem Halbjahr nicht aktiv</div><div class="card">${inact.map(c=>`<div class="row" style="padding:6px 0"><span class="sp"><b>${esc(c.name)}</b> <span class="muted">${c.students.length} Schüler</span></span><button class="btn sec small" data-a="actcls" data-id="${c.id}">Hier aktivieren</button></div>`).join('')}</div>`:''}`;
+  ${inact.length?`<div class="sect">In diesem Halbjahr nicht aktiv</div><div class="card">${inact.map(c=>`<div class="row" style="padding:6px 0"><span class="sp"><b>${esc(c.name)}</b> <span class="muted">${c.students.length} Lernende</span></span><button class="btn sec small" data-a="actcls" data-id="${c.id}">Hier aktivieren</button></div>`).join('')}</div>`:''}`;
 }
 function viewClass(y,c){
   const st=[...c.students].sort(byStud);
@@ -326,14 +326,14 @@ function viewClass(y,c){
   <div class="card"><label class="muted">Name der Klasse<input data-f="cls.name" value="${esc(c.name)}" autocomplete="off" style="margin-top:4px"></label>
     <div class="muted" style="margin-top:12px">Diese Klasse gibt es im:</div>
     <div class="chips"><button class="chip ${c.h1?'on':''}" data-a="tgh" data-v="1">1. Halbjahr</button><button class="chip ${c.h2?'on':''}" data-a="tgh" data-v="2">2. Halbjahr</button></div></div>
-  <div class="sect">Schüler (${st.length})</div>
+  <div class="sect">Lernende (${st.length})</div>
   <div class="card"><div class="addst">
     <label class="muted">Nachname<input id="nl" autocomplete="off"></label>
     <label class="muted">Vorname<input id="nf" autocomplete="off"></label>
     <label class="muted">Bemerkung<input id="nn" autocomplete="off"></label>
     <button class="btn" data-a="addst">Hinzufügen</button></div>
     <div style="margin-top:10px"><button class="btn sec small" data-a="bulk">Mehrere auf einmal einfügen</button></div></div>
-  ${st.length?`<div class="card">${st.map((s,i)=>`<button class="srow" data-a="editst" data-id="${s.id}"><span class="no">${i+1}</span><span class="sn"><b>${esc(s.last)}</b>${s.first?', '+esc(s.first):''}</span>${s.note?`<span class="sb">${esc(s.note)}</span>`:''}</button>`).join('')}</div>`:`<div class="card muted">Noch keine Schüler.</div>`}
+  ${st.length?`<div class="card">${st.map((s,i)=>`<button class="srow" data-a="editst" data-id="${s.id}"><span class="no">${i+1}</span><span class="sn"><b>${esc(s.last)}</b>${s.first?', '+esc(s.first):''}</span>${s.note?`<span class="sb">${esc(s.note)}</span>`:''}</button>`).join('')}</div>`:`<div class="card muted">Noch keine Lernenden.</div>`}
   <div class="row" style="margin-top:16px"><button class="btn danger small" data-a="delcls">Klasse löschen</button></div>`;
 }
 
@@ -443,13 +443,13 @@ function modalHtml(){
     <div class="row" style="margin-top:8px"><button class="btn sec" data-a="setcell" data-cid="">Freistunde (leer)</button><div class="sp"></div><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='student'){
     const c=classById(y,ui.classId),s=m.id?c.students.find(x=>x.id===m.id):null;
-    h=`<h2>${s?'Schüler bearbeiten':'Schüler'}</h2><div class="fgrid">
+    h=`<h2>${s?'Lernende bearbeiten':'Lernende'}</h2><div class="fgrid">
     <label>Nachname<input id="m_last" value="${esc(s?s.last:'')}" autocomplete="off"></label>
     <label>Vorname<input id="m_first" value="${esc(s?s.first:'')}" autocomplete="off"></label>
     <label class="full">Bemerkung<input id="m_note" value="${esc(s?s.note:'')}" autocomplete="off"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" data-a="savest">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button><div class="sp"></div><button class="btn danger small" data-a="delst">Löschen</button></div>`;
   }else if(m.t==='bulk'){
-    h=`<h2>Mehrere Schüler einfügen</h2><div class="muted">Eine Zeile pro Schüler: <b>Nachname, Vorname, Bemerkung</b> (Bemerkung ist freiwillig). Du kannst auch eine Liste aus Excel oder Numbers einfügen.</div>
+    h=`<h2>Mehrere Lernende einfügen</h2><div class="muted">Eine Zeile pro lernender Person: <b>Nachname, Vorname, Bemerkung</b> (Bemerkung ist freiwillig). Du kannst auch eine Liste aus Excel oder Numbers einfügen.</div>
     <textarea id="m_bulk" placeholder="Müller, Anna&#10;Schmidt, Ben, Nachteilsausgleich" autocapitalize="off"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" data-a="dobulk">Einfügen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='newver'||m.t==='verdate'){
@@ -465,7 +465,7 @@ function modalHtml(){
     <label>Ende<span class="dw"><input type="date" data-ny="end" value="${m.end}"></span></label></div>
     ${db.years.length?`<div class="sect" style="margin-top:16px">Klassen übernehmen</div>
     <label class="muted">Aus Schuljahr<select data-ny="src" style="width:100%;height:var(--fh);margin-top:4px"><option value="">Nichts übernehmen, leer starten</option>${[...db.years].sort((a,b)=>a.start<b.start?-1:1).map(x=>`<option value="${x.id}"${x.id===m.src?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
-    ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken setzen = Klasse mit allen Schülern übernehmen. Den neuen Namen kannst du ändern. Klassen, die auslaufen, sind abgewählt.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
+    ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken setzen = Klasse mit allen Lernenden übernehmen. Den neuen Namen kannst du ändern. Klassen, die auslaufen, sind abgewählt.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
     <div class="row" style="margin-top:14px"><button class="btn" data-a="donewy">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }
   return `<div class="overlay" data-a="ovl"><div class="sheet">${h}</div></div>`;
@@ -597,7 +597,7 @@ function act(a,b){
   else if(a==='tgh'){const c=classById(y,ui.classId),k=v==='1'?'h1':'h2';if(c){if(c[k]&&!c[v==='1'?'h2':'h1']){alert('Die Klasse muss in mindestens einem Halbjahr gelten.');return}c[k]=!c[k];save();render()}}
   else if(a==='delcls'){
     const c=classById(y,ui.classId);if(!c)return;
-    if(!confirm(`Klasse ${c.name} mit ${c.students.length} Schülern löschen? Die Einträge im Stundenplan werden ebenfalls entfernt.`))return;
+    if(!confirm(`Klasse ${c.name} mit ${c.students.length} Lernenden löschen? Die Einträge im Stundenplan werden ebenfalls entfernt.`))return;
     y.classes=y.classes.filter(x=>x!==c);
     y.plans.forEach(p=>{for(const k in p.cells)if(p.cells[k]===c.id)delete p.cells[k]});
     delete db.prefs.drawn[c.id];save();ui.classId=null;render();
@@ -627,7 +627,7 @@ function act(a,b){
       if(!p[0]&&!p[1])return;
       c.students.push({id:uid(),last:p[0]||'',first:p[1]||'',note:p.slice(2).filter(Boolean).join(', ')});n++;
     });
-    save();ui.modal=null;render();if(n)alert(n+' Schüler hinzugefügt.');
+    save();ui.modal=null;render();if(n)alert(n+' Lernende hinzugefügt.');
   }
   /* Stundenplan */
   else if(a==='selver'){ui.planVer=id;render()}
@@ -693,7 +693,7 @@ function act(a,b){
     db.years.push(ny);db.prefs.year=ny.id;db.prefs.hj=1;ui.planVer=null;ui.classId=null;save();ui.modal=null;render();
   }
   else if(a==='delyear'){
-    if(y&&confirm(`Schuljahr ${y.name} mit allen Klassen, Schülern und Stundenplänen löschen?`)){
+    if(y&&confirm(`Schuljahr ${y.name} mit allen Klassen, Lernenden und Stundenplänen löschen?`)){
       db.years=db.years.filter(x=>x!==y);db.prefs.year=null;ui.planVer=null;ui.classId=null;save();render();
     }
   }
