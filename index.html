@@ -85,6 +85,8 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .res{font-size:64px;font-weight:700;color:var(--acc);text-align:center;line-height:1.15;min-height:74px;margin-top:6px}
 .res.s{font-size:40px;min-height:56px}
 .res.n{color:var(--line)}
+.hr{display:flex;align-items:center;gap:10px;min-height:46px;margin:0 0 4px;flex-wrap:nowrap}
+.hr input{width:96px;flex:none;text-align:center;font-size:19px;font-weight:600;padding:6px 8px}
 .rowin{display:flex;align-items:center;gap:10px;margin-top:8px}
 .rowin label{flex:none;color:var(--mute);font-size:15px}
 .rowin input{width:110px;flex:none;text-align:center}
@@ -305,9 +307,8 @@ function viewFunk(){
   return `<div class="card live" id="live" data-h="${esc(liveHtml())}">${liveHtml()}</div>
   <div class="sect">Zufallszahlen</div>
   <div class="two">
-    <div class="card"><h2>Zufallszahl 1 bis 32</h2><div class="res fit ${ui.r32?'':'n'}">${ui.r32||'–'}</div><button class="btn big" data-a="draw32">Zahl ziehen</button></div>
-    <div class="card"><h2>Zufallszahl 1 bis …</h2>
-      <div class="rowin"><label for="maxn">Höchste Zahl</label><input id="maxn" data-f="pref.max" type="number" inputmode="numeric" min="1" max="100000" value="${db.prefs.lastMax}"></div>
+    <div class="card"><h2 class="hr">Zufallszahl 1 bis 32</h2><div class="res fit ${ui.r32?'':'n'}">${ui.r32||'–'}</div><button class="btn big" data-a="draw32">Zahl ziehen</button></div>
+    <div class="card"><h2 class="hr">Zufallszahl 1 bis <input id="maxn" data-f="pref.max" type="number" inputmode="numeric" min="1" max="100000" value="${db.prefs.lastMax}" aria-label="Höchste Zahl"></h2>
       <div class="res fit ${ui.rN?'':'n'}">${ui.rN||'–'}</div><button class="btn big" data-a="drawN">Zahl ziehen</button></div>
   </div>
   <div class="sect">Zufällige Auswahl</div>
