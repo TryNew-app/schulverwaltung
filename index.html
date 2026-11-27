@@ -98,7 +98,6 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .tile .tn{font-size:26px;font-weight:700;color:var(--acc)}
 .tile .muted{font-size:14px;overflow-wrap:anywhere}
 .tile .ci{color:var(--fg);font-weight:500}
-.pc small{display:block;font-size:11px;font-weight:500;line-height:1.1;margin-top:2px}
 .srow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;min-height:48px}
 .srow:last-child{border-bottom:0}
 .srow .no{flex:none;width:28px;color:var(--mute);font-size:14px;text-align:right}
@@ -113,9 +112,11 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .pg .hdc.td{color:var(--acc)}
 .pg .tm{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mute);line-height:1.2}
 .pg .tm b{font-size:18px;color:var(--fg)}
-.pc{font:inherit;font-size:17px;min-height:58px;min-width:0;padding:4px 2px;border-radius:10px;border:1.5px dashed var(--line);background:rgba(255,255,255,.6);color:var(--mute);overflow-wrap:anywhere;line-height:1.15}
+.pc{font:inherit;font-size:16px;min-height:58px;min-width:0;padding:4px 2px;border-radius:10px;border:1.5px dashed var(--line);background:rgba(255,255,255,.6);color:var(--mute);overflow-wrap:anywhere;line-height:1.15}
 .pc.f{background:var(--card);border:1.5px solid var(--acc);color:var(--acc);font-weight:700}
-.pc.s{font-size:14px}
+.pc .c1{display:block;font-weight:700;overflow-wrap:anywhere}
+.pc .c2{display:block;font-weight:500;font-size:13px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+@media(max-width:600px){.pc{font-size:13px}.pc .c2{font-size:11px}}
 .pc.now{outline:3px solid var(--acc);outline-offset:1px}
 .pb{grid-column:1/-1;text-align:center;font-size:13px;color:var(--mute);background:rgba(0,0,0,.05);border-radius:8px;padding:3px}
 /* Einstellungen */
@@ -194,7 +195,7 @@ const lastBackup=()=>{try{return localStorage.getItem('schulalltag-backup')}catc
 function markBackup(){try{localStorage.setItem('schulalltag-backup',today())}catch(e){}}
 
 /* ---------- Zustand ---------- */
-const ui={tab:'funk',classId:null,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null};
+const ui={tab:'funk',classId:null,dupNote:false,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null};
 
 /* ---------- Hilfsfunktionen Schuljahr / Plan ---------- */
 function yearOn(d){return db.years.find(y=>validDate(y.start)&&validDate(y.end)&&y.start<=d&&d<=y.end)||null}
@@ -335,7 +336,8 @@ function viewKl(){
 }
 function viewClass(y,c){
   const st=[...c.students].sort(byStud);
-  return `<div class="row"><button class="btn sec small" data-a="back">‹ Alle Klassen</button></div>
+  return `<div class="row"><button class="btn sec small" data-a="back">‹ Alle Klassen</button><div class="sp"></div><button class="btn sec small" data-a="dupcls">Klasse duplizieren</button></div>
+  ${ui.dupNote?`<div class="card warn"><b>Kopie angelegt.</b> Alle Lernenden sind übernommen. Wähle jetzt das Fach${''} für diese Kopie.</div>`:''}
   <div class="card"><div class="fgrid">
     <label class="full">Name der Klasse<input data-f="cls.name" value="${esc(c.name)}" autocomplete="off"></label>
     <label>Fach<select data-f="cls.subject"><option value="">– kein Fach –</option>${db.settings.subjects.map(x=>`<option value="${x.id}"${x.id===c.subject?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
@@ -367,7 +369,6 @@ function viewPl(){
   const hj=hjOf(y,v.from);
   const isNow=curV&&v.id===curV.id&&yearOn(t)===y&&wt===weekType(t);
   const n=now(),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),dow=n.getDay();
-  const dupN={};y.classes.forEach(c=>{dupN[c.name]=(dupN[c.name]||0)+1});
   let lno=0,body='';
   slots.forEach(s=>{
     if(s.type==='break'){body+=`<div class="pb">${esc(slotLabel(s,0))} ${esc(s.from)}–${esc(s.to)}</div>`;return}
@@ -377,8 +378,8 @@ function viewPl(){
     for(let wd=1;wd<=5;wd++){
       const c=classById(y,v.cells[cellKey(wt,wd,s.id)]);
       const cur=isNow&&dow===wd&&tmin(s.from)*60<=sec&&sec<tmin(s.to)*60;
-      const sub=c&&dupN[c.name]>1&&subjName(c.subject);
-      body+=`<button class="pc${c?' f':''}${c&&c.name.length>5?' s':''}${cur?' now':''}" data-a="cell" data-wd="${wd}" data-id="${s.id}">${c?esc(c.name):''}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
+      const sub=c?subjName(c.subject):'',room=c?(c.room||'').trim():'';
+      body+=`<button class="pc${c?' f':''}${cur?' now':''}" data-a="cell" data-wd="${wd}" data-id="${s.id}">${c?`<span class="c1">${esc(c.name)}${sub?', '+esc(sub):''}</span>${room?`<span class="c2">${esc(room)}</span>`:''}`:''}</button>`;
     }
   });
   return `<div class="chips">${vers.map(p=>`<button class="chip ${p.id===v.id?'on':''}" data-a="selver" data-id="${p.id}">ab ${fmt(p.from)}${curV&&p.id===curV.id?' · aktuell':''}</button>`).join('')}</div>
@@ -544,7 +545,7 @@ function applyField(el,commit){
   else if((f==='yr.start'||f==='yr.h2'||f==='yr.end')&&y&&commit){y[f.slice(3)]=el.value;save();later=true}
   else if(f.startsWith('hol.')&&y){const h=y.holidays.find(x=>x.id===id);if(h){h[f.slice(4)]=el.value;save();if(commit&&f!=='hol.name')later=true}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
-  else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;save();render()}}
+  else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;ui.dupNote=false;save();render()}}
   else if(f==='cls.room'&&y){const c=classById(y,ui.classId);if(c){c.room=el.value;save()}}
   else if(f==='subj.name'){const x=db.settings.subjects.find(z=>z.id===id);if(x){x.name=el.value;save()}}
   else if(f==='cls.name'&&y){const c=classById(y,ui.classId);if(c){c.name=el.value;save()}}
@@ -633,8 +634,13 @@ function act(a,b){
     if(y.classes.some(c=>c.name.toLowerCase()===name.toLowerCase()&&active(c,db.prefs.hj))&&!confirm(`Es gibt schon eine Klasse ${name}. Trotzdem hinzufügen, zum Beispiel für ein anderes Fach?`))return;
     y.classes.push({id:uid(),name,subject:'',room:'',h1:db.prefs.hj===1,h2:true,students:[]});save();ui.focus='#newcls';render();
   }
-  else if(a==='opencls'){ui.classId=id;render();window.scrollTo(0,0)}
-  else if(a==='back'){ui.classId=null;render()}
+  else if(a==='opencls'){ui.classId=id;ui.dupNote=false;render();window.scrollTo(0,0)}
+  else if(a==='back'){ui.classId=null;ui.dupNote=false;render()}
+  else if(a==='dupcls'){
+    const c=classById(y,ui.classId);if(!c)return;
+    const nc={id:uid(),name:c.name,subject:'',room:c.room||'',h1:c.h1,h2:c.h2,students:c.students.map(t=>({id:uid(),last:t.last,first:t.first,note:t.note}))};
+    y.classes.push(nc);save();ui.classId=nc.id;ui.dupNote=true;render();window.scrollTo(0,0);
+  }
   else if(a==='actcls'){const c=classById(y,id);if(c){c[db.prefs.hj===1?'h1':'h2']=true;save();render()}}
   else if(a==='tgh'){const c=classById(y,ui.classId),k=v==='1'?'h1':'h2';if(c){if(c[k]&&!c[v==='1'?'h2':'h1']){alert('Die Klasse muss in mindestens einem Halbjahr gelten.');return}c[k]=!c[k];save();render()}}
   else if(a==='delcls'){
@@ -757,7 +763,7 @@ function act(a,b){
 }
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-t]');
-  if(t){ui.tab=t.dataset.t;ui.classId=null;ui.modal=null;render();window.scrollTo(0,0);return}
+  if(t){ui.tab=t.dataset.t;ui.classId=null;ui.dupNote=false;ui.modal=null;render();window.scrollTo(0,0);return}
   const b=ev.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='ovl'&&ev.target!==b)return;
   act(b.dataset.a,b);
