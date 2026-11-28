@@ -93,6 +93,34 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .rowin input{width:110px;flex:none;text-align:center}
 .chip.dn{max-width:100%;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;text-align:left;padding:6px 14px;line-height:1.2}
 .drawn{font-size:14px;color:var(--mute);margin-top:6px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+/* Funktionen: Übersicht und Vollbild */
+.ftiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:6px}
+.ftile{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:22px;min-height:178px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0}
+.fic{display:flex;align-items:center;justify-content:center;width:92px;height:92px;border-radius:24px;background:linear-gradient(145deg,#8a45c4,#3d2266);font-size:50px;line-height:1}
+.ft{font-size:19px;font-weight:700;color:var(--acc);text-align:center;line-height:1.2}
+.fs{font-size:15px;color:var(--mute);text-align:center;min-height:21px}
+@media(max-width:600px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ftile{min-height:150px}.fic{width:76px;height:76px;font-size:42px}}
+.hback{font:inherit;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);border-radius:10px;padding:8px 14px;min-height:44px}
+.fv{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 220px);min-height:calc(100dvh - 220px)}
+.fv>.card{margin:0}
+.fvlive{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:50vh}
+.fvlive .lb{font-size:clamp(52px,12vw,160px)}
+.fvlive .ls{font-size:clamp(20px,3vw,34px)}
+.fvbox{flex:1;display:flex;align-items:center;justify-content:center;min-height:200px}
+.fvbox>.res{width:100%;margin:0}
+.res.big{font-size:clamp(120px,30vw,320px);line-height:1.1}
+.fv .res.s{font-size:clamp(34px,7vw,84px);min-height:0;padding:clamp(18px,5vh,60px) 14px}
+.fv .btn.big{margin-top:0}
+.btn.xl{min-height:76px;font-size:24px}
+@media(max-width:600px){.btn.xl{font-size:19px;padding:0 8px}}
+.hr.big{font-size:clamp(22px,4vw,36px);min-height:60px;justify-content:center}
+.hr.big input{width:clamp(110px,18vw,180px);font-size:inherit}
+.btn.step{width:72px;min-height:72px;font-size:34px;padding:0}
+.tbox{color:var(--acc)}
+.tmr{font-size:clamp(90px,24vw,300px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;width:100%;text-align:center}
+.tbox.done{color:#c0392b}
+.tbox.flash{animation:tflash .8s ease-in-out 3}
+@keyframes tflash{0%,100%{background:var(--card);color:#c0392b}50%{background:#c0392b;color:#fff}}
 /* Klassen */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
 .tile{font:inherit;color:var(--fg);text-align:left;background:var(--card);border:0;border-radius:14px;padding:14px;min-height:84px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;border-left:6px solid var(--acc)}
@@ -116,21 +144,21 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .pg .tm b{font-size:18px;color:var(--fg);max-width:100%}
 .pc{font:inherit;font-size:16px;min-height:58px;min-width:0;padding:4px 2px;border-radius:10px;border:1.5px dashed var(--line);background:rgba(255,255,255,.6);color:var(--mute);overflow-wrap:normal;line-height:1.15}
 .pc.f{background:var(--card);border:1.5px solid var(--acc);color:var(--acc);font-weight:700}
-.pc .c1{display:block;font-weight:700;overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}
-.pc .c2{display:block;font-weight:500;font-size:13px;color:var(--mute);margin-top:2px;overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}
+.pc .c1{display:block;font-weight:700;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}
+.pc .c2{display:block;font-weight:500;font-size:13px;color:var(--mute);margin-top:2px;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}
 @media(max-width:600px){.pg{grid-template-columns:62px repeat(5,minmax(0,1fr));gap:5px}.pc{font-size:13px}.pc .c2{font-size:11px}.pg .tm.br b{font-size:10px}}
 .pc.now{outline:3px solid var(--acc);outline-offset:1px}
 .pc.brk{min-height:40px;font-size:13px;background:rgba(0,0,0,.035);border-color:transparent}
 .pc.brk.f{background:var(--card);border-color:var(--acc)}
 .pc.brk .c1{font-weight:600}
 .pc.tx{border-color:var(--mute);color:var(--fg);background:var(--acc2)}
-.pg .tm.br b{hyphens:auto;-webkit-hyphens:auto;font-size:12px;font-weight:600;color:var(--mute);overflow-wrap:normal;text-align:center;line-height:1.15}
+.pg .tm.br b{hyphens:manual;-webkit-hyphens:manual;font-size:12px;font-weight:600;color:var(--mute);overflow-wrap:normal;text-align:center;line-height:1.15}
 /* Einstellungen */
 .slot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
 .slot:last-child{border-bottom:0}
 .slot .st{flex:1 1 140px;min-width:0;font-weight:600}
 .slot input.st{padding:8px 10px}
-.pg .tm b.sm{font-size:12px;overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto;text-align:center;line-height:1.15}
+.pg .tm b.sm{font-size:12px;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual;text-align:center;line-height:1.15}
 .slot.break .st{color:var(--mute);font-weight:500}
 .slot .w{flex:1 1 100%;color:var(--danger);font-size:14px}
 .hol{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -152,7 +180,7 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 <div id="hd"></div>
 <div id="app"></div>
 <nav>
-  <button data-t="funk"><span>⏱</span>Funktionen</button>
+  <button data-t="funk"><span>🧰</span>Funktionen</button>
   <button data-t="kl"><span>👥</span>Klassen</button>
   <button data-t="pl"><span>🗓</span>Stundenplan</button>
   <button data-t="set"><span>⚙️</span>Einstellungen</button>
@@ -180,7 +208,7 @@ function addYears(s,n){const d=pd(s);d.setFullYear(d.getFullYear()+n);return ds(
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 
 /* ---------- Daten ---------- */
-function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,drawn:{},mode:'weg'}}}
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,timerMin:5,drawn:{},mode:'weg'}}}
 function normDb(d){
   const b=emptyDb();if(!d||typeof d!=='object')return b;
   const s=d.settings||{};
@@ -196,7 +224,7 @@ function normDb(d){
     plans:(Array.isArray(y.plans)&&y.plans.length?y.plans:[{from:y.start,cells:{}}]).map(p=>({id:p.id||uid(),from:p.from||y.start||'',cells:(p.cells&&typeof p.cells==='object')?p.cells:{}}))
   }));
   const p=d.prefs||{};
-  b.prefs={year:p.year||null,hj:p.hj===2?2:1,lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
+  b.prefs={year:p.year||null,hj:p.hj===2?2:1,lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
   return b;
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normDb(JSON.parse(raw))}catch(e){}return emptyDb()}
@@ -206,7 +234,7 @@ const lastBackup=()=>{try{return localStorage.getItem('schulalltag-backup')}catc
 function markBackup(){try{localStorage.setItem('schulalltag-backup',today())}catch(e){}}
 
 /* ---------- Zustand ---------- */
-const ui={tab:'funk',classId:null,dupNote:false,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null};
+const ui={tab:'funk',fn:null,timer:{state:'idle',left:0,end:0,flash:false},classId:null,dupNote:false,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null};
 
 /* ---------- Hilfsfunktionen Schuljahr / Plan ---------- */
 function yearOn(d){return db.years.find(y=>validDate(y.start)&&validDate(y.end)&&y.start<=d&&d<=y.end)||null}
@@ -217,6 +245,18 @@ function curYear(){
 }
 const hjOf=(y,d)=>(validDate(y.h2)&&d>=y.h2)?2:1;
 const active=(c,hj)=>hj===2?c.h2:c.h1;
+/* Weiche Trennstellen (nur dort, wo sie sprachlich stimmen) */
+const SYL={mathematik:'ma-the-ma-tik',informatik:'in-for-ma-tik',physik:'phy-sik',chemie:'che-mie',biologie:'bio-lo-gie',religion:'re-li-gion',philosophie:'phi-lo-so-phie',französisch:'fran-zö-sisch',englisch:'eng-lisch',spanisch:'spa-nisch',erdkunde:'erd-kun-de',politik:'po-li-tik',wirtschaft:'wirt-schaft',musik:'mu-sik',geschichte:'ge-schich-te',gesellschaftslehre:'ge-sell-schafts-leh-re',literatur:'li-te-ra-tur',geografie:'geo-gra-fie',pädagogik:'pä-da-go-gik',technik:'tech-nik',latein:'la-tein',betreuung:'be-treu-ung',religionslehre:'re-li-gi-ons-leh-re'};
+const TAIL=['wissenschaften','wissenschaft','unterricht','aufsicht','angebot','betreuung','gruppe','pause','stunde','kunde','lehre','halle','platz','raum','hof'];
+function hy(t){
+  return String(t==null?'':t).replace(/[A-Za-zÄÖÜäöüß]{5,}/g,w=>{
+    const k=w.toLowerCase();let parts=null;
+    if(SYL[k])parts=SYL[k].split('-');
+    else{for(const tk of TAIL){if(k.length>=tk.length+3&&k.endsWith(tk)){parts=[k.slice(0,k.length-tk.length),tk];break}}}
+    if(!parts)return w;
+    let i=0;return parts.map(x=>{const r=w.slice(i,i+x.length);i+=x.length;return r}).join('\u00AD');
+  });
+}
 const slotLabel=(s,no)=>(s.name||'').trim()||(s.type==='lesson'?no+'. Stunde':'Pause');
 const shortLabel=l=>{const m=/^(\d+)\.?(\s*Stunde)?$/i.exec(l.trim());return m?m[1]:l};
 const slotsSorted=()=>[...db.settings.slots].sort((a,b)=>(tmin(a.from)||0)-(tmin(b.from)||0));
@@ -297,7 +337,8 @@ function headerHtml(){
     right=`<select data-f="hdr.year" aria-label="Schuljahr">${[...db.years].sort((a,b)=>a.start<b.start?-1:1).map(x=>`<option value="${x.id}"${y&&x.id===y.id?' selected':''}>${esc(x.name||'Schuljahr')}</option>`).join('')}</select>`;
     if(ui.tab==='kl'&&!ui.classId)right+=`<div class="seg"><button data-a="hj" data-v="1" class="${db.prefs.hj===1?'on':''}">1. Halbjahr</button><button data-a="hj" data-v="2" class="${db.prefs.hj===2?'on':''}">2. Halbjahr</button></div>`;
   }
-  if(ui.tab==='funk'){const t=[db.settings.school,db.settings.teacher].filter(Boolean).map(esc).join(' · ');if(t)right=`<span class="hsub">${t}</span>`}
+  if(ui.tab==='funk'&&!ui.fn){const t=[db.settings.school,db.settings.teacher].filter(Boolean).map(esc).join(' · ');if(t)right=`<span class="hsub">${t}</span>`}
+  if(ui.tab==='funk'&&ui.fn){const f=FN.find(x=>x.id===ui.fn);return `<div class="hin"><button class="hback" data-a="fnback">‹ Funktionen</button><h1>${esc(f?f.t:'')}</h1><div class="sp"></div></div>`}
   return `<div class="hin"><h1>${T[ui.tab]}</h1><div class="sp"></div>${right}</div>`;
 }
 
@@ -307,35 +348,72 @@ function liveYearClasses(){
   const hj=yearOn(n)?hjOf(y,n):db.prefs.hj;
   return{y,list:y.classes.filter(c=>active(c,hj)).sort(byName)};
 }
+const FN=[
+  {id:'live',ic:'⏳',t:'Restzeit'},
+  {id:'n32',ic:'🎲',t:'Zufallszahl 1–32'},
+  {id:'nn',ic:'🔢',t:'Zufallszahl bis …'},
+  {id:'stud',ic:'🙋',t:'Zufällige Auswahl'},
+  {id:'timer',ic:'⏲️',t:'Timer'}];
+const T=ui.timer;
+const fmtT=sec=>p2(Math.floor(sec/60))+':'+p2(sec%60);
+function tLeft(){
+  if(T.state==='run')return Math.max(0,Math.ceil((T.end-Date.now())/1000));
+  if(T.state==='pause')return T.left;
+  if(T.state==='done')return 0;
+  return db.prefs.timerMin*60;
+}
+function timerSub(){return T.state==='run'?fmtT(tLeft()):T.state==='pause'?fmtT(T.left)+' · Pause':T.state==='done'?'Zeit abgelaufen':''}
+function liveShort(){
+  const s=liveStatus();
+  return s.k==='lesson'?`noch ${s.rem} Min.`:s.k==='free'?`Freistunde · noch ${s.rem} Min.`:s.k==='before'?`Beginn ${s.at}`:s.k==='pause'?'Pause':s.k==='end'?'Feierabend':'';
+}
 function viewFunk(){
+  if(ui.fn&&FN.some(f=>f.id===ui.fn))return `<div class="fv">${({live:fnLive,n32:fn32,nn:fnNN,stud:fnStud,timer:fnTimer})[ui.fn]()}</div>`;
+  ui.fn=null;
+  return `<div class="ftiles">${FN.map(f=>`<button class="ftile" data-a="fn" data-v="${f.id}"><span class="fic">${f.ic}</span><span class="ft">${f.t}</span>${f.id==='live'?`<span class="fs" id="tl-live">${esc(liveShort())}</span>`:f.id==='timer'?`<span class="fs" id="tl-timer">${esc(timerSub())}</span>`:'<span class="fs"></span>'}</button>`).join('')}</div>`;
+}
+function fnLive(){return `<div class="card live fvlive" id="live" data-h="${esc(liveHtml())}">${liveHtml()}</div>`}
+function fn32(){
+  return `<div class="card fvbox"><div class="res big fit ${ui.r32?'':'n'}">${ui.r32||'–'}</div></div>
+  <button class="btn big xl" data-a="draw32">Zahl ziehen</button>`;
+}
+function fnNN(){
+  return `<div class="card"><h2 class="hr big">Zufallszahl 1 bis <input id="maxn" data-f="pref.max" type="number" inputmode="numeric" min="1" max="100000" value="${db.prefs.lastMax}" aria-label="Höchste Zahl"></h2></div>
+  <div class="card fvbox"><div class="res big fit ${ui.rN?'':'n'}">${ui.rN||'–'}</div></div>
+  <button class="btn big xl" data-a="drawN">Zahl ziehen</button>`;
+}
+function fnStud(){
   const {y,list}=liveYearClasses();
+  if(!y||!list.length)return `<div class="card"><div class="muted">Lege zuerst Klassen mit Lernenden an.</div></div>`;
   const mode=db.prefs.mode;
-  let selId=null,sel=null;
-  if(list.length){selId=list.some(c=>c.id===ui.rndClass)?ui.rndClass:(liveClassGuess(y)||null);sel=list.find(c=>c.id===selId)||list[0]}
-  let stud='';
-  if(!y||!list.length){stud=`<div class="muted">Lege zuerst Klassen mit Lernenden an.</div>`}
-  else{
-    const dr=(db.prefs.drawn[sel.id]||[]).filter(id=>sel.students.some(s=>s.id===id));
-    const left=sel.students.length-dr.length;
-    stud=`<select data-f="rnd.class" style="width:100%;height:var(--fh)">${list.map(c=>`<option value="${c.id}"${c.id===sel.id?' selected':''}>${esc(classLabel(c))} (${c.students.length})</option>`).join('')}</select>
+  const selId=list.some(c=>c.id===ui.rndClass)?ui.rndClass:(liveClassGuess(y)||null);
+  const sel=list.find(c=>c.id===selId)||list[0];
+  const dr=(db.prefs.drawn[sel.id]||[]).filter(id=>sel.students.some(s=>s.id===id));
+  const left=sel.students.length-dr.length;
+  const shown=ui.rS&&ui.rS.cid===sel.id;
+  return `<div class="card"><select data-f="rnd.class" style="width:100%;height:var(--fh)">${list.map(c=>`<option value="${c.id}"${c.id===sel.id?' selected':''}>${esc(classLabel(c))} (${c.students.length})</option>`).join('')}</select>
     <div class="seg full" style="margin-top:10px"><button data-a="mode" data-v="weg" class="${mode==='weg'?'on':''}">Mit Weglegen</button><button data-a="mode" data-v="ohne" class="${mode==='ohne'?'on':''}">Ohne Weglegen</button></div>
-    <div class="muted" style="margin-top:6px">${mode==='weg'?'Wer gezogen wurde, kommt nicht noch einmal dran, bis alle dran waren.':'Alle Lernenden können immer wieder gezogen werden.'}</div>
-    <div data-wrap class="res s fit ${ui.rS&&ui.rS.cid===sel.id?'':'n'}" id="rS">${ui.rS&&ui.rS.cid===sel.id?'😄 '+esc(ui.rS.name)+' 😢':'–'}</div>
-    ${ui.rndNote?`<div class="muted" style="text-align:center">${esc(ui.rndNote)}</div>`:''}
-    <button class="btn big" data-a="drawS"${sel.students.length?'':' disabled'}>Jemanden ziehen</button>
-    ${!sel.students.length?`<div class="muted" style="margin-top:8px">In dieser Klasse sind noch keine Lernenden eingetragen.</div>`:''}
-    ${mode==='weg'&&sel.students.length?`<div class="row" style="margin-top:10px"><span class="muted sp">Noch ${left} von ${sel.students.length} im Topf</span><button class="btn sec small" data-a="resetdrawn">Alle zurück in den Topf</button></div>
-    ${dr.length?`<div class="muted" style="margin-top:10px">Schon dran. Antippen legt jemanden zurück in den Topf:</div><div class="chips" style="margin-top:6px">${dr.map(id=>{const s=sel.students.find(x=>x.id===id);return `<button class="chip dn" data-a="undraw" data-id="${id}">${esc((s.first+' '+s.last).trim())} ↩</button>`}).join('')}</div>`:''}`:''}`;
-  }
-  return `<div class="card live" id="live" data-h="${esc(liveHtml())}">${liveHtml()}</div>
-  <div class="sect">Zufallszahlen</div>
-  <div class="two">
-    <div class="card"><h2 class="hr">Zufallszahl 1 bis 32</h2><div class="res fit ${ui.r32?'':'n'}">${ui.r32||'–'}</div><button class="btn big" data-a="draw32">Zahl ziehen</button></div>
-    <div class="card"><h2 class="hr">Zufallszahl 1 bis <input id="maxn" data-f="pref.max" type="number" inputmode="numeric" min="1" max="100000" value="${db.prefs.lastMax}" aria-label="Höchste Zahl"></h2>
-      <div class="res fit ${ui.rN?'':'n'}">${ui.rN||'–'}</div><button class="btn big" data-a="drawN">Zahl ziehen</button></div>
-  </div>
-  <div class="sect">Zufällige Auswahl</div>
-  <div class="card">${stud}</div>`;
+    <div class="muted" style="margin-top:6px">${mode==='weg'?'Wer gezogen wurde, kommt nicht noch einmal dran, bis alle dran waren.':'Alle Lernenden können immer wieder gezogen werden.'}</div></div>
+  <div class="card fvbox"><div data-wrap class="res s fit ${shown?'':'n'}" id="rS">${shown?'😄 '+esc(ui.rS.name)+' 😢':'–'}</div></div>
+  ${ui.rndNote?`<div class="muted" style="text-align:center">${esc(ui.rndNote)}</div>`:''}
+  <button class="btn big xl" data-a="drawS"${sel.students.length?'':' disabled'}>Jemanden ziehen</button>
+  ${!sel.students.length?`<div class="muted">In dieser Klasse sind noch keine Lernenden eingetragen.</div>`:''}
+  ${mode==='weg'&&sel.students.length?`<div class="card"><div class="row"><span class="muted sp">Noch ${left} von ${sel.students.length} im Topf</span><button class="btn sec small" data-a="resetdrawn">Alle zurück in den Topf</button></div>
+  ${dr.length?`<div class="muted" style="margin-top:10px">Schon dran. Antippen legt jemanden zurück in den Topf:</div><div class="chips" style="margin-top:6px">${dr.map(id=>{const st=sel.students.find(x=>x.id===id);return `<button class="chip dn" data-a="undraw" data-id="${id}">${esc((st.first+' '+st.last).trim())} ↩</button>`}).join('')}</div>`:''}</div>`:''}`;
+}
+function fnTimer(){
+  const st=T.state,flash=st==='done'&&T.flash;if(flash)T.flash=false;
+  const mins=db.prefs.timerMin;
+  let ctrl;
+  if(st==='idle')ctrl=`<div class="card"><div class="row" style="justify-content:center;gap:14px"><button class="btn sec step" data-a="tstep" data-v="-1" aria-label="Eine Minute weniger">−</button>
+    <label class="muted" style="text-align:center">Minuten<input id="tmin" data-f="pref.tmin" type="number" inputmode="numeric" min="1" max="180" value="${mins}" style="display:block;width:96px;text-align:center;font-size:24px;font-weight:700;margin-top:2px"></label>
+    <button class="btn sec step" data-a="tstep" data-v="1" aria-label="Eine Minute mehr">+</button></div>
+    <div class="chips" style="justify-content:center;margin-top:12px">${[1,2,3,5,10,15,20,30].map(m=>`<button class="chip ${m===mins?'on':''}" data-a="tset" data-v="${m}">${m} Min.</button>`).join('')}</div></div>
+    <button class="btn big xl" data-a="tstart">Start</button>`;
+  else if(st==='run')ctrl=`<div class="row" style="gap:12px"><button class="btn big xl sp" style="margin:0" data-a="tpause">Pause</button><button class="btn sec big xl sp" style="margin:0" data-a="treset">Zurücksetzen</button></div>`;
+  else if(st==='pause')ctrl=`<div class="row" style="gap:12px"><button class="btn big xl sp" style="margin:0" data-a="tresume">Weiter</button><button class="btn sec big xl sp" style="margin:0" data-a="treset">Zurücksetzen</button></div>`;
+  else ctrl=`<div class="row" style="gap:12px"><button class="btn big xl sp" style="margin:0" data-a="tstart">Noch einmal (${mins} Min.)</button><button class="btn sec big xl sp" style="margin:0" data-a="treset">Zurücksetzen</button></div>`;
+  return `<div class="card fvbox tbox ${st==='done'?'done':''} ${flash?'flash':''}"><div class="tmr fit" id="tmr">${fmtT(tLeft())}</div></div>${ctrl}`;
 }
 
 /* Klassen */
@@ -363,8 +441,8 @@ function viewClass(y,c){
     <div class="chips"><button class="chip ${c.h1?'on':''}" data-a="tgh" data-v="1">1. Halbjahr</button><button class="chip ${c.h2?'on':''}" data-a="tgh" data-v="2">2. Halbjahr</button></div></div>
   <div class="sect">Lernende (${st.length})</div>
   <div class="card"><div class="addst">
-    <label class="muted">Nachname<input id="nl" autocomplete="off"></label>
-    <label class="muted">Vorname<input id="nf" autocomplete="off"></label>
+    <label class="muted">Nachname<input id="nl" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+    <label class="muted">Vorname<input id="nf" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
     <label class="muted">Bemerkung<input id="nn" autocomplete="off"></label>
     <button class="btn" data-a="addst">Hinzufügen</button></div>
     <div style="margin-top:10px"><button class="btn sec small" data-a="bulk">Mehrere auf einmal einfügen</button></div></div>
@@ -388,12 +466,12 @@ function viewPl(){
   let lno=0,body='';
   slots.forEach(s=>{
     const br=s.type==='break';
-    if(br){body+=`<div class="tm br"><b class="sm" data-wf>${esc(slotLabel(s,0))}</b>${esc(s.from)}</div>`}
-    else{lno++;const sh=shortLabel(slotLabel(s,lno));body+=`<div class="tm"><b${sh.length>3?' class="sm" data-wf':''}>${esc(sh)}</b>${esc(s.from)}</div>`}
+    if(br){body+=`<div class="tm br"><b class="sm" data-wf>${esc(hy(slotLabel(s,0)))}</b>${esc(s.from)}</div>`}
+    else{lno++;const sh=shortLabel(slotLabel(s,lno));body+=`<div class="tm"><b${sh.length>3?' class="sm" data-wf':''}>${esc(hy(sh))}</b>${esc(s.from)}</div>`}
     for(let wd=1;wd<=5;wd++){
       const e=entryOf(y,v,wt,wd,s.id);
       const cur=isNow&&dow===wd&&tmin(s.from)*60<=sec&&sec<tmin(s.to)*60;
-      body+=`<button class="pc${br?' brk':''}${e?' f':''}${e&&e.text?' tx':''}${cur?' now':''}" data-a="cell" data-wd="${wd}" data-id="${s.id}">${e?`<span class="c1" data-wf>${esc(e.name)}${e.sub?', '+esc(e.sub):''}</span>${e.room?`<span class="c2" data-wf>${esc(e.room)}</span>`:''}`:''}</button>`;
+      body+=`<button class="pc${br?' brk':''}${e?' f':''}${e&&e.text?' tx':''}${cur?' now':''}" data-a="cell" data-wd="${wd}" data-id="${s.id}">${e?`<span class="c1" data-wf>${esc(hy(e.name+(e.sub?', '+e.sub:'')))}</span>${e.room?`<span class="c2" data-wf>${esc(hy(e.room))}</span>`:''}`:''}</button>`;
     }
   });
   return `<div class="chips">${vers.map(p=>`<button class="chip ${p.id===v.id?'on':''}" data-a="selver" data-id="${p.id}">ab ${fmt(p.from)}${curV&&p.id===curV.id?' · aktuell':''}</button>`).join('')}</div>
@@ -424,8 +502,8 @@ function viewSet(){
   const wtNow=weekType(t);
   return `<div class="muted">Allgemeine Angaben. Sie sind in der Sicherung enthalten.</div>
   <div class="card"><div class="fgrid">
-    <label class="full">Name der Schule<input data-f="set.school" value="${esc(s.school)}" autocomplete="off"></label>
-    <label class="full">Name der Lehrkraft<input data-f="set.teacher" value="${esc(s.teacher)}" autocomplete="off"></label></div></div>
+    <label class="full">Name der Schule<input data-f="set.school" value="${esc(s.school)}" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+    <label class="full">Name der Lehrkraft<input data-f="set.teacher" value="${esc(s.teacher)}" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label></div></div>
   <div class="sect">Fächer</div>
   <div class="card"><div class="muted" style="margin-bottom:6px">Alle Fächer, die du unterrichtest. Bei jeder Klasse kannst du daraus eines auswählen.</div>
     ${s.subjects.map(x=>`<div class="row" style="padding:4px 0;flex-wrap:nowrap"><input data-f="subj.name" data-id="${x.id}" value="${esc(x.name)}" autocomplete="off" aria-label="Fach"><button class="btn danger small" data-a="delsubj" data-id="${x.id}" aria-label="Entfernen">✕</button></div>`).join('')}
@@ -489,13 +567,13 @@ function modalHtml(){
   }else if(m.t==='student'){
     const c=classById(y,ui.classId),s=m.id?c.students.find(x=>x.id===m.id):null;
     h=`<h2>${s?'Lernende bearbeiten':'Lernende'}</h2><div class="fgrid">
-    <label>Nachname<input id="m_last" value="${esc(s?s.last:'')}" autocomplete="off"></label>
-    <label>Vorname<input id="m_first" value="${esc(s?s.first:'')}" autocomplete="off"></label>
+    <label>Nachname<input id="m_last" value="${esc(s?s.last:'')}" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+    <label>Vorname<input id="m_first" value="${esc(s?s.first:'')}" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
     <label class="full">Bemerkung<input id="m_note" value="${esc(s?s.note:'')}" autocomplete="off"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" data-a="savest">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button><div class="sp"></div><button class="btn danger small" data-a="delst">Löschen</button></div>`;
   }else if(m.t==='bulk'){
     h=`<h2>Mehrere Lernende einfügen</h2><div class="muted">Eine Zeile pro lernender Person: <b>Nachname, Vorname, Bemerkung</b> (Bemerkung ist freiwillig). Du kannst auch eine Liste aus Excel oder Numbers einfügen.</div>
-    <textarea id="m_bulk" placeholder="Müller, Anna&#10;Schmidt, Ben, Nachteilsausgleich" autocapitalize="off"></textarea>
+    <textarea id="m_bulk" placeholder="Müller, Anna&#10;Schmidt, Ben, Nachteilsausgleich" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" data-a="dobulk">Einfügen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='newver'||m.t==='verdate'){
     h=`<h2>${m.t==='newver'?'Stundenplanwechsel':'Gültig-ab-Datum ändern'}</h2><div class="muted">${m.t==='newver'?'Der neue Plan startet mit einer Kopie des Plans, der an diesem Tag gilt. Alle Wochen davor behalten ihren Plan.':'Ab diesem Datum gilt dieser Plan.'}</div>
@@ -538,10 +616,17 @@ function render(){
   fit();window.scrollTo(0,y0);
   if(ui.focus){const el=$(ui.focus);if(el)el.focus();ui.focus=null}
 }
+function timerTick(){
+  if(T.state==='run'&&Date.now()>=T.end){T.state='done';T.flash=true;if(ui.tab==='funk'&&ui.fn==='timer')render()}
+  const d=$('#tmr');if(d){const t=fmtT(tLeft());if(d.textContent!==t)d.textContent=t}
+  const tt=$('#tl-timer');if(tt){const t=timerSub();if(tt.textContent!==t)tt.textContent=t}
+}
 setInterval(()=>{
-  const el=$('#live');if(!el)return;const h=liveHtml();
-  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;fit()}
-},1000);
+  timerTick();
+  const el=$('#live');
+  if(el){const h=liveHtml();if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;fit()}}
+  const tl=$('#tl-live');if(tl){const t=liveShort();if(tl.textContent!==t)tl.textContent=t}
+},250);
 
 /* ---------- Eingaben ---------- */
 /* Zeit- und Datumsfelder: Die Seite wird erst neu aufgebaut, wenn die Auswahl geschlossen ist,
@@ -566,6 +651,7 @@ function applyField(el,commit){
   else if(f==='yr.name'&&y){y.name=el.value;save()}
   else if((f==='yr.start'||f==='yr.h2'||f==='yr.end')&&y&&commit){y[f.slice(3)]=el.value;save();later=true}
   else if(f.startsWith('hol.')&&y){const h=y.holidays.find(x=>x.id===id);if(h){h[f.slice(4)]=el.value;save();if(commit&&f!=='hol.name')later=true}}
+  else if(f==='pref.tmin'){const n=Math.floor(+el.value);if(n>=1&&n<=180){db.prefs.timerMin=n;save();const d=$('#tmr');if(d&&T.state==='idle')d.textContent=fmtT(n*60)}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
   else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;ui.dupNote=false;save();render()}}
   else if(f==='cls.room'&&y){const c=classById(y,ui.classId);if(c){c.room=el.value;save()}}
@@ -630,7 +716,15 @@ function act(a,b){
   if(a==='goset'){ui.tab='set';render();return}
   if(a==='ovl'||a==='closemodal'){ui.modal=null;render();return}
   /* Funktionen */
-  if(a==='draw32'){ui.r32=rnd(32);render()}
+  if(a==='fn'){ui.fn=v;render();window.scrollTo(0,0)}
+  else if(a==='fnback'){ui.fn=null;render();window.scrollTo(0,0)}
+  else if(a==='tset'){db.prefs.timerMin=+v;save();render()}
+  else if(a==='tstep'){db.prefs.timerMin=Math.min(180,Math.max(1,db.prefs.timerMin+(+v)));save();render()}
+  else if(a==='tstart'){T.state='run';T.end=Date.now()+db.prefs.timerMin*60000;T.flash=false;render()}
+  else if(a==='tpause'){T.left=tLeft();T.state='pause';render()}
+  else if(a==='tresume'){T.end=Date.now()+T.left*1000;T.state='run';render()}
+  else if(a==='treset'){T.state='idle';T.flash=false;render()}
+  else if(a==='draw32'){ui.r32=rnd(32);render()}
   else if(a==='drawN'){const n=Math.floor(+($('#maxn')&&$('#maxn').value));if(!(n>=1)){alert('Bitte gib eine Zahl ab 1 ein.');return}db.prefs.lastMax=n;save();ui.rN=rnd(n);render()}
   else if(a==='mode'){db.prefs.mode=v;save();ui.rndNote='';render()}
   else if(a==='undraw'){const sel=$('[data-f="rnd.class"]');if(sel){db.prefs.drawn[sel.value]=(db.prefs.drawn[sel.value]||[]).filter(x=>x!==id);save();ui.rndNote='';render()}}
@@ -790,7 +884,7 @@ function act(a,b){
 }
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-t]');
-  if(t){ui.tab=t.dataset.t;ui.classId=null;ui.dupNote=false;ui.modal=null;render();window.scrollTo(0,0);return}
+  if(t){if(t.dataset.t==='funk'&&ui.tab==='funk')ui.fn=null;ui.tab=t.dataset.t;ui.classId=null;ui.dupNote=false;ui.modal=null;render();window.scrollTo(0,0);return}
   const b=ev.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='ovl'&&ev.target!==b)return;
   act(b.dataset.a,b);
