@@ -20,9 +20,10 @@ body.t-pl{--acc:#86307f;--acc2:#f7e6f4;--bg:#f8edf6}
 body.t-set{--acc:#3d2a5c;--acc2:#ece8f3;--bg:#efedf3}
 *{box-sizing:border-box;touch-action:manipulation}
 html{color-scheme:light}
-body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
-#hd{background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 10px}
-body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--acc);z-index:30}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+#sc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#hd{flex:none;background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 10px}
 .hin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
 .hin h1{font-size:22px;margin:0;font-weight:700}
 .hin .sp{flex:1;min-width:0}
@@ -123,22 +124,33 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .tbox.flash{animation:tflash .8s ease-in-out 3}
 @keyframes tflash{0%,100%{background:var(--card);color:#c0392b}50%{background:#c0392b;color:#fff}}
 /* Lärmampel */
-.nz{display:flex;gap:20px;flex:1;align-items:stretch}
-.nzlight{flex:none;background:#241a33;border-radius:40px;padding:24px 28px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:18px}
-.lamp{width:min(19vh,26vw,190px);aspect-ratio:1;border-radius:50%;opacity:.14}
+.nz{display:flex;flex-direction:column;gap:12px;flex:1}
+.nzbar{background:var(--card);border-radius:14px;padding:8px 14px}
+.nzmain{display:flex;gap:20px;flex:1;align-items:stretch;min-height:0}
+.nzlight{flex:none;background:#241a33;border-radius:40px;padding:24px 28px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:18px;margin:0}
+.lamp{width:min(15vh,26vw,190px);aspect-ratio:1;border-radius:50%;opacity:.14}
 #lr{background:#ff2d2d}#ly{background:#ffd600}#lg{background:#2ecc40}
-.nzside{flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
-.nzside .card{margin:0}
-.nzsuper{font-size:clamp(60px,12vw,150px);font-weight:700;color:#2e9d4f;text-align:center;line-height:1.1}
-.nzstatus{font-size:15px;color:var(--mute);min-height:42px;margin-bottom:8px}
-.nzstatus.big{font-size:clamp(24px,4vw,40px);font-weight:700;color:var(--acc);text-align:center;padding:6px 0}
-.nzmeter{position:relative;height:34px;border-radius:17px;background:#e6e0ef;overflow:hidden;margin:8px 0}
+.nzword{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,11vw,170px);font-weight:700;line-height:1.1;text-align:center}
+.nzword.sup{color:#2e9d4f}.nzword.loud{color:#d62828}
+.nzstatus{font-size:14px;color:var(--mute);min-height:20px}
+.nzstatus.big{font-size:clamp(22px,4vw,36px);font-weight:700;color:var(--acc);text-align:center;padding:6px 0}
+.nzmeter{position:relative;height:20px;border-radius:10px;background:#e6e0ef;overflow:hidden;margin:6px 0 2px}
 .nzfill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);transition:width .1s linear}
 .nzthr{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#1f1830;border-radius:3px}
 .nzs{display:block;margin:12px 0}
 .nzs>span:first-child{display:block;margin-bottom:2px}
 .nzs input[type=range]{display:block;width:100%;min-height:44px;padding:0;accent-color:var(--acc);border:0;background:none}
-@media(max-width:700px){.nz{gap:12px}.nzlight{padding:18px 14px;border-radius:30px;gap:12px}.lamp{width:min(22vw,17vh,120px)}.nzside .card{padding:12px}.nzstatus{font-size:13px}.nzside .row .btn{flex:1 1 100%}}
+@media(max-width:700px){.nz{gap:10px}.nzmain{gap:12px}.nzlight{padding:16px 12px;border-radius:30px;gap:10px}.lamp{width:min(22vw,17vh,120px)}}
+@media(max-width:600px){.hback .lg{display:none}.hin h1.hnz{display:none}}
+/* Uhrzeit */
+.clkd{font-size:clamp(70px,19vw,260px);font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;text-align:center;line-height:1.1;width:100%}
+.clka{width:min(100%,54vh,720px);height:auto;aspect-ratio:1;color:var(--acc)}
+.clkbox{padding:12px}
+/* Archive */
+.prow{padding:10px 2px;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .sn{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.prow .muted{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 /* Klassen */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
 .tile{font:inherit;color:var(--fg);text-align:left;background:var(--card);border:0;border-radius:14px;padding:14px;min-height:84px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;border-left:6px solid var(--acc)}
@@ -196,7 +208,7 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 </head>
 <body class="t-funk">
 <div id="hd"></div>
-<div id="app"></div>
+<div id="sc"><div id="app"></div></div>
 <nav>
   <button data-t="funk"><span>🧰</span>Funktionen</button>
   <button data-t="kl"><span>👥</span>Klassen</button>
@@ -222,14 +234,15 @@ const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
 const byName=(a,b)=>String(a.name).localeCompare(String(b.name),'de',{numeric:true});
 const byStud=(a,b)=>(a.last+' '+a.first).localeCompare(b.last+' '+b.first,'de');
 const rnd=n=>Math.floor(Math.random()*n)+1;
+const scTop=()=>{const e=$('#sc');if(e)e.scrollTop=0};
 function addYears(s,n){const d=pd(s);d.setFullYear(d.getFullYear()+n);return ds(d)}
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 
 /* ---------- Daten ---------- */
-const NZD={floor:-60,talk:-35,level:'einzel',thr:-47,ignore:3,y2r:10,redRamp:15,recover:10,superMin:5,cal:''};
+const NZD={floor:-60,talk:-35,level:'einzel',thr:-47,ignore:3,y2r:10,redRamp:15,recover:10,greenSec:60,superMin:3,cal:''};
 const NZ_FRAC={still:.35,einzel:.6,partner:.9};
-const NZ_UNIT={ignore:'s',y2r:'s',redRamp:'s',recover:'s',superMin:'Min.'};
-const NZ_RANGE={ignore:[1,10],y2r:[3,60],redRamp:[3,60],recover:[3,60],superMin:[1,60]};
+const NZ_UNIT={ignore:'s',y2r:'s',redRamp:'s',recover:'s',greenSec:'s',superMin:'Min.'};
+const NZ_RANGE={ignore:[1,10],y2r:[3,60],redRamp:[3,60],recover:[3,60],greenSec:[5,600],superMin:[1,60]};
 function nzNorm(o){
   const n=Object.assign({},NZD,(o&&typeof o==='object')?o:{});
   for(const k of ['floor','talk','thr'])if(!isFinite(+n[k]))n[k]=NZD[k];else n[k]=+n[k];
@@ -244,7 +257,7 @@ function nzThrFor(c,level){return c.floor+NZ_FRAC[level]*(c.talk-c.floor)}
 const nzLo=c=>c.floor-5,nzHi=c=>c.talk+20;
 const nzPct=(c,d)=>Math.min(100,Math.max(0,(d-nzLo(c))/(nzHi(c)-nzLo(c))*100));
 
-function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],abi:[],pupils:[],prefs:{year:null,hj:1,clockMode:'digital',lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
 function normDb(d){
   const b=emptyDb();if(!d||typeof d!=='object')return b;
   const s=d.settings||{};
@@ -256,21 +269,42 @@ function normDb(d){
     id:y.id||uid(),name:String(y.name||''),start:y.start||'',h2:y.h2||'',end:y.end||'',
     holidays:(Array.isArray(y.holidays)?y.holidays:[]).map(h=>({id:h.id||uid(),name:String(h.name||''),from:h.from||'',to:h.to||''})),
     classes:(Array.isArray(y.classes)?y.classes:[]).map(c=>({id:c.id||uid(),name:String(c.name||''),subject:String(c.subject||''),room:String(c.room||''),h1:c.h1!==false,h2:c.h2!==false,
-      students:(Array.isArray(c.students)?c.students:[]).map(t=>({id:t.id||uid(),last:String(t.last||''),first:String(t.first||''),note:String(t.note||'')}))})),
+      students:(Array.isArray(c.students)?c.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||''),last:String(t.last||''),first:String(t.first||''),note:String(t.note||'')}))})),
     plans:(Array.isArray(y.plans)&&y.plans.length?y.plans:[{from:y.start,cells:{}}]).map(p=>({id:p.id||uid(),from:p.from||y.start||'',cells:(p.cells&&typeof p.cells==='object')?p.cells:{}}))
   }));
+  b.years.forEach(y=>{const m={};y.classes.forEach(c=>c.students.forEach(t=>{if(t.pid)m[(t.last+'|'+t.first).toLowerCase()]=t.pid}));
+    y.classes.forEach(c=>c.students.forEach(t=>{if(!t.pid){const k=(t.last+'|'+t.first).toLowerCase();t.pid=m[k]||(m[k]=t.id)}}))});
+  b.abi=(Array.isArray(d.abi)?d.abi:[]).map(a=>({id:a.id||uid(),year:+a.year||0,name:String(a.name||''),subject:String(a.subject||''),room:String(a.room||''),
+    students:(Array.isArray(a.students)?a.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||t.id||''),last:String(t.last||''),first:String(t.first||''),note:String(t.note||'')}))}));
+  b.pupils=(Array.isArray(d.pupils)?d.pupils:[]).map(q=>({id:String(q.id||uid()),last:String(q.last||''),first:String(q.first||''),note:String(q.note||''),
+    hist:(Array.isArray(q.hist)?q.hist:[]).map(h=>({yid:String(h.yid||''),cid:String(h.cid||''),y:String(h.y||''),sy:+h.sy||0,c:String(h.c||'')}))}));
   const p=d.prefs||{};
-  b.prefs={year:p.year||null,hj:p.hj===2?2:1,noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
+  b.prefs={year:p.year||null,hj:p.hj===2?2:1,clockMode:p.clockMode==='analog'?'analog':'digital',noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
   return b;
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normDb(JSON.parse(raw))}catch(e){}return emptyDb()}
 let db=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Speichern ist fehlgeschlagen. Bitte mache eine Sicherung.')}}
+/* Schülerarchiv: jede lernende Person, die einer Klasse hinzugefügt wird, landet auch hier und bleibt erhalten. */
+function syncPupils(){
+  const P=db.pupils,idx=new Map(P.map(q=>[q.id,q]));
+  db.years.forEach(y=>{const sy=+String(y.start||'').slice(0,4)||0;
+    y.classes.forEach(c=>c.students.forEach(t=>{
+      if(!t.pid)t.pid=t.id;
+      let q=idx.get(t.pid);
+      if(!q){q={id:t.pid,last:'',first:'',note:'',hist:[]};P.push(q);idx.set(q.id,q)}
+      q.last=t.last;q.first=t.first;q.note=t.note;
+      let h=q.hist.find(x=>x.yid===y.id&&x.cid===c.id);
+      if(!h){h={yid:y.id,cid:c.id};q.hist.push(h)}
+      h.y=y.name;h.sy=sy;h.c=c.name;
+    }));
+  });
+}
+function save(){try{syncPupils()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Speichern ist fehlgeschlagen. Bitte mache eine Sicherung.')}}
 const lastBackup=()=>{try{return localStorage.getItem('schulalltag-backup')}catch(e){return null}};
 function markBackup(){try{localStorage.setItem('schulalltag-backup',today())}catch(e){}}
 
 /* ---------- Zustand ---------- */
-const ui={tab:'funk',fn:null,timer:{state:'idle',left:0,end:0,flash:false},classId:null,dupNote:false,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null};
+const ui={tab:'funk',fn:null,timer:{state:'idle',left:0,end:0,flash:false},classId:null,dupNote:false,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null,klv:'klassen',abiOpen:null,pq:''};
 
 /* ---------- Hilfsfunktionen Schuljahr / Plan ---------- */
 function yearOn(d){return db.years.find(y=>validDate(y.start)&&validDate(y.end)&&y.start<=d&&d<=y.end)||null}
@@ -365,13 +399,13 @@ function noYear(){return `<div class="card"><h2>Noch kein Schuljahr</h2><div cla
 function headerHtml(){
   const T={funk:'Funktionen',kl:'Klassen',pl:'Stundenplan',set:'Einstellungen'};
   let right='';
-  if((ui.tab==='kl'||ui.tab==='pl')&&db.years.length){
+  if((ui.tab==='kl'||ui.tab==='pl')&&db.years.length&&!(ui.tab==='kl'&&ui.klv!=='klassen')){
     const y=curYear();
     right=`<select data-f="hdr.year" aria-label="Schuljahr">${[...db.years].sort((a,b)=>a.start<b.start?-1:1).map(x=>`<option value="${x.id}"${y&&x.id===y.id?' selected':''}>${esc(x.name||'Schuljahr')}</option>`).join('')}</select>`;
     if(ui.tab==='kl'&&!ui.classId)right+=`<div class="seg"><button data-a="hj" data-v="1" class="${db.prefs.hj===1?'on':''}">1. Halbjahr</button><button data-a="hj" data-v="2" class="${db.prefs.hj===2?'on':''}">2. Halbjahr</button></div>`;
   }
   if(ui.tab==='funk'&&!ui.fn){const t=[db.settings.school,db.settings.teacher].filter(Boolean).map(esc).join(' · ');if(t)right=`<span class="hsub">${t}</span>`}
-  if(ui.tab==='funk'&&ui.fn){const f=FN.find(x=>x.id===ui.fn);return `<div class="hin"><button class="hback" data-a="fnback">‹ Funktionen</button><h1>${esc(f?f.t:'')}</h1><div class="sp"></div></div>`}
+  if(ui.tab==='funk'&&ui.fn){const f=FN.find(x=>x.id===ui.fn),nzb=ui.fn==='noise'?`<button class="hback" data-a="nzset" aria-label="Einstellungen">⚙<span class="lg"> Einstellungen</span></button><button class="hback" data-a="nzcal">Kalibrieren</button>`:'';return `<div class="hin"><button class="hback" data-a="fnback">‹ Funktionen</button><h1${ui.fn==='noise'?' class="hnz"':''}>${esc(f?f.t:'')}</h1><div class="sp"></div>${nzb}</div>`}
   return `<div class="hin"><h1>${T[ui.tab]}</h1><div class="sp"></div>${right}</div>`;
 }
 
@@ -383,6 +417,7 @@ function liveYearClasses(){
 }
 const FN=[
   {id:'live',ic:'⏳',t:'Restzeit'},
+  {id:'clock',ic:'🕐',t:'Uhrzeit'},
   {id:'nn',ic:'🔢',t:'Zufallszahl bis …'},
   {id:'stud',ic:'🙋',t:'Zufällige Auswahl'},
   {id:'timer',ic:'⏲️',t:'Timer'},
@@ -401,9 +436,36 @@ function liveShort(){
   return s.k==='lesson'?`noch ${s.rem} Min.`:s.k==='free'?`Freistunde · noch ${s.rem} Min.`:s.k==='before'?`Beginn ${s.at}`:s.k==='pause'?'Pause':s.k==='end'?'Feierabend':'';
 }
 function viewFunk(){
-  if(ui.fn&&FN.some(f=>f.id===ui.fn))return `<div class="fv">${({live:fnLive,nn:fnNN,stud:fnStud,timer:fnTimer,noise:fnNoise})[ui.fn]()}</div>`;
+  if(ui.fn&&FN.some(f=>f.id===ui.fn))return `<div class="fv">${({live:fnLive,clock:fnClock,nn:fnNN,stud:fnStud,timer:fnTimer,noise:fnNoise})[ui.fn]()}</div>`;
   ui.fn=null;
-  return `<div class="ftiles">${FN.map(f=>`<button class="ftile" data-a="fn" data-v="${f.id}"><span class="fic">${f.ic}</span><span class="ft">${f.t}</span>${f.id==='live'?`<span class="fs" id="tl-live">${esc(liveShort())}</span>`:f.id==='timer'?`<span class="fs" id="tl-timer">${esc(timerSub())}</span>`:'<span class="fs"></span>'}</button>`).join('')}</div>`;
+  return `<div class="ftiles">${FN.map(f=>`<button class="ftile" data-a="fn" data-v="${f.id}"><span class="fic">${f.ic}</span><span class="ft">${f.t}</span>${f.id==='live'?`<span class="fs" id="tl-live">${esc(liveShort())}</span>`:f.id==='clock'?`<span class="fs" id="tl-clock">${esc(clockShort())}</span>`:f.id==='timer'?`<span class="fs" id="tl-timer">${esc(timerSub())}</span>`:'<span class="fs"></span>'}</button>`).join('')}</div>`;
+}
+const DOW=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const clockShort=()=>{const n=now();return p2(n.getHours())+':'+p2(n.getMinutes())};
+const clockText=()=>{const n=now();return p2(n.getHours())+':'+p2(n.getMinutes())+':'+p2(n.getSeconds())};
+const clockDate=()=>{const n=now();return DOW[n.getDay()]+', '+fmt(ds(n))};
+function handAngles(){const n=now(),h=n.getHours()%12,m=n.getMinutes(),sc=n.getSeconds()+n.getMilliseconds()/1000;return{h:(h+m/60)*30,m:(m+sc/60)*6,s:sc*6}}
+function clockSvg(){
+  const a=handAngles();let t='';
+  for(let i=0;i<60;i++){const big=i%5===0;t+=`<line x1="100" y1="${big?7:8}" x2="100" y2="${big?16:13}" stroke="currentColor" stroke-width="${big?3:1.2}" transform="rotate(${i*6} 100 100)"/>`}
+  for(let k=1;k<=12;k++){const r=k*Math.PI/6;t+=`<text x="${(100+69*Math.sin(r)).toFixed(1)}" y="${(100-69*Math.cos(r)+6).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${k}</text>`}
+  return `<svg class="clka" viewBox="0 0 200 200" role="img" aria-label="Analoge Uhr"><circle cx="100" cy="100" r="98" fill="none" stroke="currentColor" stroke-width="2"/>${t}
+  <line id="ch" x1="100" y1="106" x2="100" y2="54" stroke="currentColor" stroke-width="7" stroke-linecap="round" transform="rotate(${a.h} 100 100)"/>
+  <line id="cm" x1="100" y1="108" x2="100" y2="30" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" transform="rotate(${a.m} 100 100)"/>
+  <line id="cs" x1="100" y1="114" x2="100" y2="24" stroke="#d62828" stroke-width="2" stroke-linecap="round" transform="rotate(${a.s} 100 100)"/>
+  <circle cx="100" cy="100" r="5" fill="#d62828"/></svg>`;
+}
+function fnClock(){
+  const an=db.prefs.clockMode==='analog';
+  return `<div class="seg full"><button data-a="clk" data-v="digital" class="${an?'':'on'}">Digital</button><button data-a="clk" data-v="analog" class="${an?'on':''}">Analog</button></div>
+  <div class="card fvbox clkbox">${an?clockSvg():`<div class="clkd fit" id="clk">${clockText()}</div>`}</div>
+  <div class="muted" style="text-align:center;font-size:19px" id="clkdate">${clockDate()}</div>`;
+}
+function clockTick(){
+  const c=$('#clk');if(c){const t=clockText();if(c.textContent!==t)c.textContent=t}
+  if($('#ch')){const a=handAngles();$('#ch').setAttribute('transform',`rotate(${a.h} 100 100)`);$('#cm').setAttribute('transform',`rotate(${a.m} 100 100)`);$('#cs').setAttribute('transform',`rotate(${a.s} 100 100)`)}
+  const d=$('#clkdate');if(d){const t=clockDate();if(d.textContent!==t)d.textContent=t}
+  const tc=$('#tl-clock');if(tc){const t=clockShort();if(tc.textContent!==t)tc.textContent=t}
 }
 function fnLive(){return `<div class="card live fvlive" id="live" data-h="${esc(liveHtml())}">${liveHtml()}</div>`}
 function fnNN(){
@@ -458,13 +520,13 @@ function nzAdvance(v,avg,c,dt){
   }
   if(e<-2){
     if(v<0)return Math.min(0,v+dt/c.recover);
-    return Math.min(1,v+dt/(c.superMin*60));
+    return Math.min(1,v+dt/c.greenSec);
   }
   return v;
 }
 
 const NZ={state:'off',token:0,ctx:null,stream:null,src:null,an:null,buf:null,timer:null,wl:null,resume:false,
-  lvl:-120,hist:[],v:0,last:0,cal:null,msg:'',msgUntil:0,err:''};
+  lvl:-120,hist:[],v:0,qs:0,last:0,cal:null,msg:'',msgUntil:0,err:''};
 function nzStop(){
   NZ.token++;
   if(NZ.timer){clearInterval(NZ.timer);NZ.timer=null}
@@ -472,11 +534,11 @@ function nzStop(){
   try{if(NZ.src)NZ.src.disconnect()}catch(e){}
   try{if(NZ.ctx&&NZ.ctx.close)NZ.ctx.close()}catch(e){}
   try{if(NZ.wl){NZ.wl.release();NZ.wl=null}}catch(e){}
-  NZ.stream=null;NZ.src=null;NZ.an=null;NZ.ctx=null;NZ.buf=null;NZ.state='off';NZ.hist=[];NZ.cal=null;NZ.lvl=-120;NZ.v=0;NZ.err='';
+  NZ.stream=null;NZ.src=null;NZ.an=null;NZ.ctx=null;NZ.buf=null;NZ.state='off';NZ.hist=[];NZ.cal=null;NZ.lvl=-120;NZ.v=0;NZ.qs=0;NZ.err='';
 }
 function nzStart(){
   if(NZ.state==='ask'||NZ.state==='on')return;
-  NZ.state='ask';NZ.err='';NZ.v=0;NZ.hist=[];NZ.cal=null;
+  NZ.state='ask';NZ.err='';NZ.v=0;NZ.qs=0;NZ.hist=[];NZ.cal=null;
   const tok=++NZ.token;
   const fail=m=>{if(tok!==NZ.token)return;NZ.state='err';NZ.err=m;nzPaint()};
   try{const AC=window.AudioContext||window.webkitAudioContext;NZ.ctx=new AC();if(NZ.ctx.resume)NZ.ctx.resume()}
@@ -515,13 +577,14 @@ function nzTick(){
         c.floor=k.floor;c.talk=talk;let m='Kalibriert.';
         if(c.talk<c.floor+6){c.talk=c.floor+6;m='Beim Sprechen war es kaum lauter als in der Stille. Bitte wiederhole die Kalibrierung und sprich etwas lauter.'}
         c.cal=today();if(c.level!=='custom')c.thr=nzThrFor(c,c.level);
-        save();NZ.cal=null;NZ.msg=m;NZ.msgUntil=t+7000;NZ.v=0;
+        save();NZ.cal=null;NZ.msg=m;NZ.msgUntil=t+7000;NZ.v=0;NZ.qs=0;
       }
     }
     nzPaint();return;
   }
   const w=NZ.hist.filter(h=>t-h.t<=c.ignore*1000);
   const avg=w.reduce((a,h)=>a+h.d,0)/Math.max(1,w.length);
+  {const e=avg-c.thr;if(e>0)NZ.qs=0;else if(e<-2&&NZ.v>=0)NZ.qs+=dt}
   NZ.v=nzAdvance(NZ.v,avg,c,dt);
   nzPaint();
 }
@@ -535,7 +598,7 @@ function nzPaint(){
   nzLamp($('#lg'),'#2ecc40',live&&v>=0,Math.max(0,v));
   nzLamp($('#ly'),'#ffd600',live&&v<0&&v>=-1,-v);
   nzLamp($('#lr'),'#ff2d2d',live&&v<-1,-1-v);
-  const sup=$('#nzsuper');if(sup)sup.style.visibility=(live&&v>=.999)?'visible':'hidden';
+  const wd=$('#nzword');if(wd){let t='',k='';if(live&&v>=0&&NZ.qs>=c.superMin*60){t='Super';k=' sup'}else if(live&&v<=-1.9){t='Zu laut';k=' loud'}if(wd.textContent!==t)wd.textContent=t;wd.className='nzword'+k}
   document.querySelectorAll('.nzfill').forEach(e=>{e.style.width=(NZ.state==='on'?nzPct(c,NZ.lvl):0).toFixed(1)+'%'});
   document.querySelectorAll('.nzthr').forEach(e=>{e.style.left=nzPct(c,c.thr).toFixed(1)+'%'});
   const st=$('#nzstatus');
@@ -555,13 +618,11 @@ function nzPaint(){
 function meterHtml(){return `<div class="nzmeter"><div class="nzfill"></div><div class="nzthr"></div></div>`}
 function fnNoise(){
   return `<div class="nz">
-    <div class="nzlight card"><div class="lamp" id="lr"></div><div class="lamp" id="ly"></div><div class="lamp" id="lg"></div></div>
-    <div class="nzside">
-      <div class="nzsuper fit" id="nzsuper" style="visibility:hidden">Super</div>
-      <div class="card"><div class="nzstatus" id="nzstatus"></div>${meterHtml()}
-        <div class="muted" style="margin-top:6px">Der Strich zeigt die Schwelle. Wird der Balken länger als der Strich, wird die Ampel unruhiger.</div>
-        <button class="btn small" id="nzretry" data-a="nzretry" hidden style="margin-top:10px">Erneut versuchen</button></div>
-      <div class="row" style="gap:10px"><button class="btn sec" data-a="nzset">⚙ Einstellungen</button><button class="btn sec" data-a="nzcal">Kalibrieren</button></div>
+    <div class="nzbar"><div class="nzstatus" id="nzstatus"></div>${meterHtml()}
+      <button class="btn small" id="nzretry" data-a="nzretry" hidden style="margin-top:6px">Erneut versuchen</button></div>
+    <div class="nzmain">
+      <div class="nzlight card"><div class="lamp" id="lr"></div><div class="lamp" id="ly"></div><div class="lamp" id="lg"></div></div>
+      <div class="nzword" id="nzword" aria-live="polite"></div>
     </div></div>`;
 }
 function nzModal(){
@@ -577,23 +638,81 @@ function nzModal(){
   <div class="sect">Reaktion der Ampel</div>
   ${sl('ignore','Kurze Geräusche ignorieren','Geräusche, die kürzer dauern, ändern die Ampel kaum.')}
   ${sl('y2r','Von Gelb bis Rot','So lange darf es unruhig bleiben, bis die Ampel auf Rot springt.')}
-  ${sl('redRamp','Rot wird voll nach','So lange dauert es, bis das Rot am kräftigsten leuchtet.')}
+  ${sl('redRamp','Rot wird voll nach','So lange dauert es, bis das Rot am kräftigsten leuchtet. Dann erscheint „Zu laut“.')}
   ${sl('recover','Beruhigung','So lange dauert es je Stufe, bis es nach Lärm wieder ruhiger wird.')}
-  ${sl('superMin','Ruhezeit bis „Super“','So lange muss die Klasse ruhig sein, bis das Grün am hellsten ist und „Super“ erscheint.')}
+  <div class="sect">Grün und „Super“</div>
+  ${sl('greenSec','Grün wird voll nach','So lange muss es ruhig sein, bis das Grün am hellsten leuchtet.')}
+  ${sl('superMin','„Super“ erscheint nach','So lange muss die Klasse durchgehend ruhig sein, bis das Wort „Super“ neben der Ampel erscheint.')}
   <div class="row" style="margin-top:14px"><button class="btn sec" data-a="nzreset">Standardwerte</button><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`;
 }
 
 /* Klassen */
+function groupBySubject(list){
+  const subs=db.settings.subjects,skey=c=>subs.some(x=>x.id===c.subject)?c.subject:'';
+  const g=[];subs.forEach(x=>{const l=list.filter(c=>skey(c)===x.id);if(l.length)g.push({name:x.name,list:l})});
+  const none=list.filter(c=>skey(c)==='');if(none.length)g.push({name:'Ohne Fach',list:none});
+  return g;
+}
+const showHeads=g=>g.length>1||(g.length===1&&g[0].name!=='Ohne Fach');
+function klNav(){
+  const b=(v,t)=>`<button data-a="klv" data-v="${v}" class="${ui.klv===v?'on':''}">${t}</button>`;
+  return `<div class="seg full" style="margin-bottom:10px">${b('klassen','Klassen')}${b('abi','Abi-Archiv')}${b('pupils','Schülerarchiv')}</div>`;
+}
+/* Stufen: 5 bis 10, danach Kurse EF, Q1, Q2 (= Stufe 11 bis 13) */
+function stageOf(n){
+  const t=(n||'').trim();let m=/^(\d{1,2})(?!\d)(.*)$/.exec(t);
+  if(m){const g=+m[1];return g>=1&&g<=13?{g,rest:m[2]}:null}
+  m=/^(EF|Q1|Q2)(?![A-Za-z])(.*)$/i.exec(t);
+  if(m)return{g:{EF:11,Q1:12,Q2:13}[m[1].toUpperCase()],rest:m[2]};
+  return null;
+}
+function abiYearOf(y){
+  const e=+String(y.end||'').slice(0,4);if(e)return e;
+  const st=+String(y.start||'').slice(0,4);if(st)return st+1;
+  const m=/(\d{4})/.exec(y.name||'');return m?+m[1]+1:0;
+}
+function pupilInfo(q){
+  const hs=q.hist.map(h=>({sy:h.sy,g:(stageOf(h.c)||{}).g})).filter(h=>h.g&&h.sy).sort((a,b)=>a.sy-b.sy);
+  if(!hs.length)return{ein:null,abi:null};
+  const f=hs[0],l=hs[hs.length-1];
+  return{ein:f.sy-(f.g-5),abi:l.sy-(l.g-5)+9};
+}
+function viewPupils(){
+  syncPupils();
+  const list=[...db.pupils].sort((a,b)=>(a.last+' '+a.first).localeCompare(b.last+' '+b.first,'de'));
+  const q=(ui.pq||'').trim().toLowerCase();
+  const row=p=>{
+    const inf=pupilInfo(p),by={};
+    p.hist.forEach(h=>{(by[h.y]=by[h.y]||{sy:h.sy,c:[]});if(!by[h.y].c.includes(h.c))by[h.y].c.push(h.c)});
+    const yrs=Object.keys(by).sort((a,b)=>by[b].sy-by[a].sy).map(y=>`${esc(y)}: ${by[y].c.map(esc).join(', ')}`).join(' · ');
+    const key=(p.last+' '+p.first+' '+p.note).toLowerCase();
+    return `<div class="prow" data-q="${esc(key)}"${q&&!key.includes(q)?' hidden':''}><div class="sn"><b>${esc(p.last)}</b>${p.first?', '+esc(p.first):''}${p.note?` <span class="muted">· ${esc(p.note)}</span>`:''}</div>
+      ${inf.ein?`<div class="muted">Einschulung ${inf.ein} · Abi ${inf.abi}</div>`:''}${yrs?`<div class="muted">${yrs}</div>`:''}</div>`;
+  };
+  return klNav()+`<div class="muted">Hier landen alle Lernenden, die du einer Klasse hinzufügst. Sie bleiben im Archiv, auch wenn du sie aus der Klasse oder die Klasse löschst.</div>
+  <div class="card"><input id="pq" type="search" placeholder="Name suchen" value="${esc(ui.pq||'')}" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+  <div class="muted" style="margin-bottom:6px">${list.length} Einträge. Einschulung = Beginn der Klasse 5, Abi = voraussichtliches Jahr. Beides wird aus den Klassen berechnet.</div>
+  ${list.length?`<div class="card">${list.map(row).join('')}</div>`:`<div class="card muted">Noch niemand. Sobald du Lernende einer Klasse hinzufügst, erscheinen sie hier.</div>`}`;
+}
+function viewAbi(){
+  const g={};db.abi.forEach(a=>{(g[a.year]=g[a.year]||[]).push(a)});
+  const yrs=Object.keys(g).sort((a,b)=>b-a);
+  return klNav()+`<div class="muted">Klassen, die nach der Q2 aus der Klassenliste ins Archiv gewandert sind, sortiert nach Abi-Jahrgang.</div>`+
+  (yrs.length?yrs.map(yr=>`<div class="sect" style="margin-top:14px">Abi ${yr||'?'}</div><div class="card">${g[yr].sort(byName).map(a=>{
+    const open=ui.abiOpen===a.id,st=[...a.students].sort(byStud);
+    return `<button class="srow" data-a="abiopen" data-id="${a.id}"><span class="sn"><b>${esc(a.name)}</b>${subjName(a.subject)?' · '+esc(subjName(a.subject)):''}</span><span class="sb">${a.students.length} Lernende ${open?'▾':'▸'}</span></button>`+
+    (open?`<div style="padding:4px 4px 12px 38px">${st.map(x=>`<div>${esc(x.last)}${x.first?', '+esc(x.first):''}</div>`).join('')||'<span class="muted">Keine Lernenden.</span>'}<div style="margin-top:10px"><button class="btn danger small" data-a="abidel" data-id="${a.id}">Aus dem Archiv löschen</button></div></div>`:'');
+  }).join('')}</div>`).join(''):`<div class="card muted">Noch leer. Wenn du ein neues Schuljahr anlegst, kannst du die Q2 hierher ins Archiv verschieben.</div>`);
+}
 function viewKl(){
+  if(ui.klv==='abi')return viewAbi();
+  if(ui.klv==='pupils')return viewPupils();
   const y=curYear();if(!y)return noYear();
   if(ui.classId){const c=classById(y,ui.classId);if(c)return viewClass(y,c);ui.classId=null}
   const hj=db.prefs.hj;
   const act=y.classes.filter(c=>active(c,hj)).sort(byName),inact=y.classes.filter(c=>!active(c,hj)).sort(byName);
-  const subs=db.settings.subjects,skey=c=>subs.some(x=>x.id===c.subject)?c.subject:'';
-  const groups=[];subs.forEach(x=>{const l=act.filter(c=>skey(c)===x.id);if(l.length)groups.push({name:x.name,list:l})});
-  const none=act.filter(c=>skey(c)==='');if(none.length)groups.push({name:'Ohne Fach',list:none});
-  const showHead=groups.length>1||(groups.length===1&&groups[0].name!=='Ohne Fach');
-  return `<div class="muted">Klassen im ${hj}. Halbjahr, Schuljahr ${esc(y.name)}. Tippe auf eine Klasse, um Lernende einzutragen.</div>
+  const groups=groupBySubject(act),showHead=showHeads(groups);
+  return klNav()+`<div class="muted">Klassen im ${hj}. Halbjahr, Schuljahr ${esc(y.name)}. Tippe auf eine Klasse, um Lernende einzutragen.</div>
   ${act.length?groups.map(g=>(showHead?`<div class="sect" style="margin-top:14px">${esc(g.name)}</div>`:'')+`<div class="tiles">${g.list.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span>${(c.room||'').trim()?`<span class="muted ci">${esc(c.room.trim())}</span>`:''}<span class="muted">${c.students.length} Lernende${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`).join(''):`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
   <div class="card"><h2>Klasse hinzufügen</h2><div class="row" style="margin-top:8px"><input id="newcls" class="sp" placeholder="z. B. 5a, EF, Q1" autocomplete="off" autocapitalize="off"><button class="btn" data-a="addcls">Hinzufügen</button></div>
   ${hj===2?`<div class="muted" style="margin-top:6px">Eine neue Klasse gilt dann nur im 2. Halbjahr.</div>`:''}</div>
@@ -728,8 +847,10 @@ function modalHtml(){
     const cur=v.cells[cellKey(wt,m.wd,m.sid)],hj=hjOf(y,v.from);
     const curTxt=cur&&cur.startsWith('t:')?cur.slice(2):'';
     const list=y.classes.filter(c=>active(c,hj)||c.id===cur).sort(byName);
+    const gl=groupBySubject(list),sh=showHeads(gl);
+    const pk=c=>`<button class="chip cpick ${c.id===cur?'on':''}" data-a="setcell" data-cid="${c.id}"><span>${esc(c.name)}${subjName(c.subject)?', '+esc(subjName(c.subject)):''}</span>${(c.room||'').trim()?`<small>${esc(c.room.trim())}</small>`:''}</button>`;
     h=`<h2>${WDL[m.wd-1]} · ${esc(slotLabel(sl,no))}</h2><div class="muted">${esc(sl.from)}–${esc(sl.to)}${db.settings.ab?' · Woche '+wt:''}</div>
-    <div class="cls-pick">${list.map(c=>`<button class="chip cpick ${c.id===cur?'on':''}" data-a="setcell" data-cid="${c.id}"><span>${esc(c.name)}${subjName(c.subject)?', '+esc(subjName(c.subject)):''}</span>${(c.room||'').trim()?`<small>${esc(c.room.trim())}</small>`:''}</button>`).join('')}</div>
+    ${gl.map(g=>(sh?`<div class="sect" style="margin:16px 0 0">${esc(g.name)}</div>`:'')+`<div class="cls-pick" style="margin:10px 0 14px">${g.list.map(pk).join('')}</div>`).join('')}
     ${list.length?'':`<div class="muted">Keine Klassen vorhanden. Lege sie unter „Klassen“ an.</div>`}
     ${isBr?`<div class="sect" style="margin-top:8px">Aufsicht oder Angebot</div>
     <div class="cls-pick" style="margin:10px 0">${[...texts].map(t=>`<button class="chip cpick ${t===curTxt?'on':''}" data-a="settext" data-txt="${esc(t)}"><span>${esc(t)}</span></button>`).join('')}</div>
@@ -753,7 +874,7 @@ function modalHtml(){
     <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" data-a="${m.t==='newver'?'domakever':'dodate'}">${m.t==='newver'?'Anlegen':'Speichern'}</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='newyear'){
-    const rows=m.rows.map((r,i)=>`<div class="row" style="padding:6px 0;flex-wrap:nowrap"><input type="checkbox" data-ny="take" data-i="${i}" ${r.take?'checked':''} style="width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)" aria-label="übernehmen"><span class="muted" style="flex:none;width:64px">${esc(r.old)} →</span><input data-ny="rn" data-i="${i}" value="${esc(r.name)}" autocomplete="off"></div>`).join('');
+    const rows=m.rows.map((r,i)=>`<div class="row" style="padding:6px 0;flex-wrap:nowrap"><input type="checkbox" data-ny="take" data-i="${i}" ${r.take?'checked':''} style="width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)" aria-label="${r.abi?'ins Abi-Archiv':'übernehmen'}"><span class="muted" style="flex:none;width:64px">${esc(r.old)} →</span>${r.abi?`<span class="sp"><b>Abi-Archiv „Abi ${r.abiYear}“</b></span>`:`<input data-ny="rn" data-i="${i}" value="${esc(r.name)}" autocomplete="off">`}</div>`).join('');
     h=`<h2>Neues Schuljahr</h2><div class="fgrid">
     <label class="full">Name<input data-ny="name" value="${esc(m.name)}" autocomplete="off"></label>
     <label>Beginn<span class="dw"><input type="date" data-ny="start" value="${m.start}"></span></label>
@@ -761,7 +882,7 @@ function modalHtml(){
     <label>Ende<span class="dw"><input type="date" data-ny="end" value="${m.end}"></span></label></div>
     ${db.years.length?`<div class="sect" style="margin-top:16px">Klassen übernehmen</div>
     <label class="muted">Aus Schuljahr<select data-ny="src" style="width:100%;height:var(--fh);margin-top:4px"><option value="">Nichts übernehmen, leer starten</option>${[...db.years].sort((a,b)=>a.start<b.start?-1:1).map(x=>`<option value="${x.id}"${x.id===m.src?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
-    ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken setzen = Klasse mit allen Lernenden übernehmen. Den neuen Namen kannst du ändern. Klassen, die auslaufen, sind abgewählt.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
+    ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken gesetzt = Klasse mit allen Lernenden übernehmen. Die Klassen rücken automatisch eine Stufe hoch (nach Klasse 10 folgen EF, Q1, Q2). Die Q2 kommt ins Abi-Archiv. Du kannst jeden Namen ändern oder den Haken entfernen.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
     <div class="row" style="margin-top:14px"><button class="btn" data-a="donewy">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }
   return `<div class="overlay" data-a="ovl"><div class="sheet${m.t==='cell'||m.t==='noise'?' wide':''}">${h}</div></div>`;
@@ -779,7 +900,7 @@ function fit(){
 }
 function render(){
   if(NZ.state!=='off'&&!(ui.tab==='funk'&&ui.fn==='noise'))nzStop();
-  const y0=window.scrollY;
+  const y0=$('#sc').scrollTop;
   document.body.className='t-'+ui.tab;
   let html;
   try{html=({funk:viewFunk,kl:viewKl,pl:viewPl,set:viewSet})[ui.tab]()+modalHtml()}
@@ -787,7 +908,7 @@ function render(){
   $('#hd').innerHTML=headerHtml();
   $('#app').innerHTML=html;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===ui.tab));
-  fit();window.scrollTo(0,y0);
+  fit();$('#sc').scrollTop=y0;
   if(ui.tab==='funk'&&ui.fn==='noise')nzPaint();
   if(ui.focus){const el=$(ui.focus);if(el)el.focus();ui.focus=null}
 }
@@ -797,7 +918,7 @@ function timerTick(){
   const tt=$('#tl-timer');if(tt){const t=timerSub();if(tt.textContent!==t)tt.textContent=t}
 }
 setInterval(()=>{
-  timerTick();
+  timerTick();clockTick();
   const el=$('#live');
   if(el){const h=liveHtml();if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;fit()}}
   const tl=$('#tl-live');if(tl){const t=liveShort();if(tl.textContent!==t)tl.textContent=t}
@@ -842,6 +963,7 @@ function applyField(el,commit){
   else if(f==='rnd.class'&&commit){ui.rndClass=el.value;db.prefs.lastRnd=el.value;save();ui.rndNote='';render()}
 }
 document.addEventListener('input',e=>{
+  if(e.target.id==='pq'){ui.pq=e.target.value;const q=ui.pq.trim().toLowerCase();document.querySelectorAll('.prow').forEach(r=>{r.hidden=!!q&&!r.dataset.q.includes(q)})}
   if(e.target.dataset.f&&e.target.type!=='checkbox'&&e.target.type!=='date'&&e.target.type!=='time'&&e.target.tagName!=='SELECT')applyField(e.target,false);
   const m=ui.modal;if(m&&m.t==='newyear'){
     const d=e.target.dataset;
@@ -869,14 +991,17 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- Aktionen ---------- */
 function nextName(n){
-  const t=n.trim(),u=t.toUpperCase();
-  if(u==='EF')return 'Q1';if(u==='Q1')return 'Q2';
-  const m=/^(\d+)(.*)$/.exec(t);if(m)return (+m[1]+1)+m[2];
-  return t;
+  const st=stageOf(n);if(!st)return (n||'').trim();
+  const g=st.g+1;
+  if(g<=10)return g+st.rest;
+  if(g===11)return 'EF';
+  if(g===12)return 'Q1'+st.rest;
+  if(g===13)return 'Q2'+st.rest;
+  return '';
 }
 function promoteRows(srcId){
   const s=db.years.find(x=>x.id===srcId);if(!s)return [];
-  return s.classes.filter(c=>c.h2).sort(byName).map(c=>({cid:c.id,old:c.name,name:nextName(c.name),take:c.name.trim().toUpperCase()!=='Q2'}));
+  return s.classes.filter(c=>c.h2).sort(byName).map(c=>{const st=stageOf(c.name),abi=!!st&&st.g>=13;return{cid:c.id,old:c.name,name:abi?'':nextName(c.name),take:true,abi,abiYear:abi?abiYearOf(s):0}});
 }
 function defaultNewYear(){
   const last=[...db.years].sort((a,b)=>a.start<b.start?-1:1).slice(-1)[0];
@@ -891,13 +1016,14 @@ function defaultNewYear(){
   }
   return {t:'newyear',name,start,h2,end,src:last?last.id:'',rows:last?promoteRows(last.id):[]};
 }
+function pidFor(y,last,first){const k=(last+'|'+first).toLowerCase();for(const c of y.classes)for(const t of c.students)if((t.last+'|'+t.first).toLowerCase()===k)return t.pid||t.id;return uid()}
 function nextMonday(from){const d=mondayOf(from);if(d<from||ds(d)===ds(from))d.setDate(d.getDate()+7);return ds(d)}
 function act(a,b){
   const y=curYear(),id=b&&b.dataset.id,v=b&&b.dataset.v;
   if(a==='goset'){ui.tab='set';render();return}
   if(a==='ovl'||a==='closemodal'){ui.modal=null;render();return}
   /* Funktionen */
-  if(a==='fn'){ui.fn=v;if(v==='stud')ui.rndClass=null;render();window.scrollTo(0,0);if(v==='noise')nzStart()}
+  if(a==='fn'){ui.fn=v;if(v==='stud')ui.rndClass=null;render();scTop();if(v==='noise')nzStart()}
   else if(a==='nzretry'){NZ.state='off';nzStart();nzPaint()}
   else if(a==='nzset'){ui.modal={t:'noise'};render()}
   else if(a==='nzlevel'){const c=db.prefs.noise;c.level=v;c.thr=nzThrFor(c,v);save();render();nzPaint()}
@@ -906,7 +1032,8 @@ function act(a,b){
     if(NZ.state!=='on'){NZ.msg='Das Mikrofon ist noch nicht bereit.';NZ.msgUntil=Date.now()+4000;ui.modal=null;render();nzPaint();return}
     NZ.cal={phase:'quiet',t0:Date.now(),s:[]};NZ.msg='';ui.modal=null;render();nzPaint();
   }
-  else if(a==='fnback'){ui.fn=null;render();window.scrollTo(0,0)}
+  else if(a==='clk'){db.prefs.clockMode=v==='analog'?'analog':'digital';save();render()}
+  else if(a==='fnback'){ui.fn=null;render();scTop()}
   else if(a==='tset'){db.prefs.timerMin=+v;save();render()}
   else if(a==='tstep'){db.prefs.timerMin=Math.min(180,Math.max(1,db.prefs.timerMin+(+v)));save();render()}
   else if(a==='tstart'){T.state='run';T.end=Date.now()+db.prefs.timerMin*60000;T.flash=false;render()}
@@ -932,18 +1059,21 @@ function act(a,b){
     render();
   }
   /* Klassen */
+  else if(a==='klv'){ui.klv=v;ui.classId=null;render();scTop()}
+  else if(a==='abiopen'){ui.abiOpen=ui.abiOpen===id?null:id;render()}
+  else if(a==='abidel'){const x=db.abi.find(z=>z.id===id);if(x&&confirm(`${x.name} (Abi ${x.year}) mit ${x.students.length} Lernenden aus dem Archiv löschen? Die Einträge im Schülerarchiv bleiben erhalten.`)){db.abi=db.abi.filter(z=>z!==x);ui.abiOpen=null;save();render()}}
   else if(a==='hj'){db.prefs.hj=+v;save();render()}
   else if(a==='addcls'){
     const inp=$('#newcls'),name=inp.value.trim();if(!name||!y)return;
     if(y.classes.some(c=>c.name.toLowerCase()===name.toLowerCase()&&active(c,db.prefs.hj))&&!confirm(`Es gibt schon eine Klasse ${name}. Trotzdem hinzufügen, zum Beispiel für ein anderes Fach?`))return;
     y.classes.push({id:uid(),name,subject:'',room:'',h1:db.prefs.hj===1,h2:true,students:[]});save();ui.focus='#newcls';render();
   }
-  else if(a==='opencls'){ui.classId=id;ui.dupNote=false;render();window.scrollTo(0,0)}
+  else if(a==='opencls'){ui.classId=id;ui.dupNote=false;render();scTop()}
   else if(a==='back'){ui.classId=null;ui.dupNote=false;render()}
   else if(a==='dupcls'){
     const c=classById(y,ui.classId);if(!c)return;
-    const nc={id:uid(),name:c.name,subject:'',room:c.room||'',h1:c.h1,h2:c.h2,students:c.students.map(t=>({id:uid(),last:t.last,first:t.first,note:t.note}))};
-    y.classes.push(nc);save();ui.classId=nc.id;ui.dupNote=true;render();window.scrollTo(0,0);
+    const nc={id:uid(),name:c.name,subject:'',room:c.room||'',h1:c.h1,h2:c.h2,students:c.students.map(t=>({id:uid(),pid:t.pid||t.id,last:t.last,first:t.first,note:t.note}))};
+    y.classes.push(nc);save();ui.classId=nc.id;ui.dupNote=true;render();scTop();
   }
   else if(a==='actcls'){const c=classById(y,id);if(c){c[db.prefs.hj===1?'h1':'h2']=true;save();render()}}
   else if(a==='tgh'){const c=classById(y,ui.classId),k=v==='1'?'h1':'h2';if(c){if(c[k]&&!c[v==='1'?'h2':'h1']){alert('Die Klasse muss in mindestens einem Halbjahr gelten.');return}c[k]=!c[k];save();render()}}
@@ -958,7 +1088,7 @@ function act(a,b){
     const c=classById(y,ui.classId);if(!c)return;
     const last=$('#nl').value.trim(),first=$('#nf').value.trim(),note=$('#nn').value.trim();
     if(!last&&!first)return;
-    c.students.push({id:uid(),last,first,note});save();ui.focus='#nl';render();
+    c.students.push({id:uid(),pid:pidFor(y,last,first),last,first,note});save();ui.focus='#nl';render();
   }
   else if(a==='editst'){ui.modal={t:'student',id};render()}
   else if(a==='savest'){
@@ -977,7 +1107,7 @@ function act(a,b){
       line=line.trim();if(!line)return;
       const p=(line.includes('\t')?line.split('\t'):line.includes(';')?line.split(';'):line.split(',')).map(x=>x.trim());
       if(!p[0]&&!p[1])return;
-      c.students.push({id:uid(),last:p[0]||'',first:p[1]||'',note:p.slice(2).filter(Boolean).join(', ')});n++;
+      c.students.push({id:uid(),pid:pidFor(y,p[0]||'',p[1]||''),last:p[0]||'',first:p[1]||'',note:p.slice(2).filter(Boolean).join(', ')});n++;
     });
     save();ui.modal=null;render();if(n)alert(n+' Lernende hinzugefügt.');
   }
@@ -1055,9 +1185,12 @@ function act(a,b){
     if(!validDate(m.start)||!validDate(m.end)||m.end<=m.start){alert('Bitte prüfe Beginn und Ende des Schuljahres.');return}
     const ny={id:uid(),name:m.name.trim(),start:m.start,h2:validDate(m.h2)?m.h2:'',end:m.end,holidays:[],classes:[],plans:[{id:uid(),from:m.start,cells:{}}]};
     const src=db.years.find(x=>x.id===m.src);
-    if(src)m.rows.filter(r=>r.take&&r.name.trim()).forEach(r=>{
+    if(src)m.rows.filter(r=>r.take).forEach(r=>{
       const oc=classById(src,r.cid);if(!oc)return;
-      ny.classes.push({id:uid(),name:r.name.trim(),subject:oc.subject||'',room:oc.room||'',h1:true,h2:true,students:oc.students.map(s=>({id:uid(),last:s.last,first:s.first,note:s.note}))});
+      const cp=()=>oc.students.map(s=>({id:uid(),pid:s.pid||s.id,last:s.last,first:s.first,note:s.note}));
+      if(r.abi){db.abi.push({id:uid(),year:r.abiYear,name:oc.name,subject:oc.subject||'',room:oc.room||'',students:cp()});return}
+      if(!r.name.trim())return;
+      ny.classes.push({id:uid(),name:r.name.trim(),subject:oc.subject||'',room:oc.room||'',h1:true,h2:true,students:cp()});
     });
     db.years.push(ny);db.prefs.year=ny.id;db.prefs.hj=1;ui.planVer=null;ui.classId=null;save();ui.modal=null;render();
   }
@@ -1072,7 +1205,7 @@ function act(a,b){
 }
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-t]');
-  if(t){if((t.dataset.t==='funk'&&ui.tab==='funk')||(ui.fn==='noise'&&t.dataset.t!=='funk'))ui.fn=null;ui.tab=t.dataset.t;ui.classId=null;ui.dupNote=false;ui.modal=null;render();window.scrollTo(0,0);return}
+  if(t){if(t.dataset.t==='kl'&&ui.tab==='kl')ui.klv='klassen';if((t.dataset.t==='funk'&&ui.tab==='funk')||(ui.fn==='noise'&&t.dataset.t!=='funk'))ui.fn=null;ui.tab=t.dataset.t;ui.classId=null;ui.dupNote=false;ui.modal=null;render();scTop();return}
   const b=ev.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='ovl'&&ev.target!==b)return;
   act(b.dataset.a,b);
