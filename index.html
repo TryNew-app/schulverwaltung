@@ -122,6 +122,23 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .tbox.done{color:#c0392b}
 .tbox.flash{animation:tflash .8s ease-in-out 3}
 @keyframes tflash{0%,100%{background:var(--card);color:#c0392b}50%{background:#c0392b;color:#fff}}
+/* Lärmampel */
+.nz{display:flex;gap:20px;flex:1;align-items:stretch}
+.nzlight{flex:none;background:#241a33;border-radius:40px;padding:24px 28px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:18px}
+.lamp{width:min(19vh,26vw,190px);aspect-ratio:1;border-radius:50%;opacity:.14}
+#lr{background:#ff2d2d}#ly{background:#ffd600}#lg{background:#2ecc40}
+.nzside{flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center;min-width:0}
+.nzside .card{margin:0}
+.nzsuper{font-size:clamp(60px,12vw,150px);font-weight:700;color:#2e9d4f;text-align:center;line-height:1.1}
+.nzstatus{font-size:15px;color:var(--mute);min-height:42px;margin-bottom:8px}
+.nzstatus.big{font-size:clamp(24px,4vw,40px);font-weight:700;color:var(--acc);text-align:center;padding:6px 0}
+.nzmeter{position:relative;height:34px;border-radius:17px;background:#e6e0ef;overflow:hidden;margin:8px 0}
+.nzfill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);transition:width .1s linear}
+.nzthr{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#1f1830;border-radius:3px}
+.nzs{display:block;margin:12px 0}
+.nzs>span:first-child{display:block;margin-bottom:2px}
+.nzs input[type=range]{display:block;width:100%;min-height:44px;padding:0;accent-color:var(--acc);border:0;background:none}
+@media(max-width:700px){.nz{gap:12px}.nzlight{padding:18px 14px;border-radius:30px;gap:12px}.lamp{width:min(22vw,17vh,120px)}.nzside .card{padding:12px}.nzstatus{font-size:13px}.nzside .row .btn{flex:1 1 100%}}
 /* Klassen */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
 .tile{font:inherit;color:var(--fg);text-align:left;background:var(--card);border:0;border-radius:14px;padding:14px;min-height:84px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;border-left:6px solid var(--acc)}
@@ -209,7 +226,25 @@ function addYears(s,n){const d=pd(s);d.setFullYear(d.getFullYear()+n);return ds(
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 
 /* ---------- Daten ---------- */
-function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,lastRnd:'',timerMin:5,drawn:{},mode:'weg'}}}
+const NZD={floor:-60,talk:-35,level:'einzel',thr:-47,ignore:3,y2r:10,redRamp:15,recover:10,superMin:5,cal:''};
+const NZ_FRAC={still:.35,einzel:.6,partner:.9};
+const NZ_UNIT={ignore:'s',y2r:'s',redRamp:'s',recover:'s',superMin:'Min.'};
+const NZ_RANGE={ignore:[1,10],y2r:[3,60],redRamp:[3,60],recover:[3,60],superMin:[1,60]};
+function nzNorm(o){
+  const n=Object.assign({},NZD,(o&&typeof o==='object')?o:{});
+  for(const k of ['floor','talk','thr'])if(!isFinite(+n[k]))n[k]=NZD[k];else n[k]=+n[k];
+  for(const k in NZ_RANGE){const v=Math.round(+n[k]);n[k]=isFinite(v)?Math.min(NZ_RANGE[k][1],Math.max(NZ_RANGE[k][0],v)):NZD[k]}
+  if(!['still','einzel','partner','custom'].includes(n.level))n.level='einzel';
+  if(n.talk<n.floor+6)n.talk=n.floor+6;
+  n.cal=String(n.cal||'');
+  if(!(o&&isFinite(+o.thr)))n.thr=nzThrFor(n,n.level==='custom'?'einzel':n.level);
+  return n;
+}
+function nzThrFor(c,level){return c.floor+NZ_FRAC[level]*(c.talk-c.floor)}
+const nzLo=c=>c.floor-5,nzHi=c=>c.talk+20;
+const nzPct=(c,d)=>Math.min(100,Math.max(0,(d-nzLo(c))/(nzHi(c)-nzLo(c))*100));
+
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
 function normDb(d){
   const b=emptyDb();if(!d||typeof d!=='object')return b;
   const s=d.settings||{};
@@ -225,7 +260,7 @@ function normDb(d){
     plans:(Array.isArray(y.plans)&&y.plans.length?y.plans:[{from:y.start,cells:{}}]).map(p=>({id:p.id||uid(),from:p.from||y.start||'',cells:(p.cells&&typeof p.cells==='object')?p.cells:{}}))
   }));
   const p=d.prefs||{};
-  b.prefs={year:p.year||null,hj:p.hj===2?2:1,lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
+  b.prefs={year:p.year||null,hj:p.hj===2?2:1,noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
   return b;
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normDb(JSON.parse(raw))}catch(e){}return emptyDb()}
@@ -348,10 +383,10 @@ function liveYearClasses(){
 }
 const FN=[
   {id:'live',ic:'⏳',t:'Restzeit'},
-  {id:'n32',ic:'🎲',t:'Zufallszahl 1–32'},
   {id:'nn',ic:'🔢',t:'Zufallszahl bis …'},
   {id:'stud',ic:'🙋',t:'Zufällige Auswahl'},
-  {id:'timer',ic:'⏲️',t:'Timer'}];
+  {id:'timer',ic:'⏲️',t:'Timer'},
+  {id:'noise',ic:'🚦',t:'Lärmampel'}];
 const T=ui.timer;
 const fmtT=sec=>p2(Math.floor(sec/60))+':'+p2(sec%60);
 function tLeft(){
@@ -366,15 +401,11 @@ function liveShort(){
   return s.k==='lesson'?`noch ${s.rem} Min.`:s.k==='free'?`Freistunde · noch ${s.rem} Min.`:s.k==='before'?`Beginn ${s.at}`:s.k==='pause'?'Pause':s.k==='end'?'Feierabend':'';
 }
 function viewFunk(){
-  if(ui.fn&&FN.some(f=>f.id===ui.fn))return `<div class="fv">${({live:fnLive,n32:fn32,nn:fnNN,stud:fnStud,timer:fnTimer})[ui.fn]()}</div>`;
+  if(ui.fn&&FN.some(f=>f.id===ui.fn))return `<div class="fv">${({live:fnLive,nn:fnNN,stud:fnStud,timer:fnTimer,noise:fnNoise})[ui.fn]()}</div>`;
   ui.fn=null;
   return `<div class="ftiles">${FN.map(f=>`<button class="ftile" data-a="fn" data-v="${f.id}"><span class="fic">${f.ic}</span><span class="ft">${f.t}</span>${f.id==='live'?`<span class="fs" id="tl-live">${esc(liveShort())}</span>`:f.id==='timer'?`<span class="fs" id="tl-timer">${esc(timerSub())}</span>`:'<span class="fs"></span>'}</button>`).join('')}</div>`;
 }
 function fnLive(){return `<div class="card live fvlive" id="live" data-h="${esc(liveHtml())}">${liveHtml()}</div>`}
-function fn32(){
-  return `<div class="card fvbox"><div class="res big fit ${ui.r32?'':'n'}">${ui.r32||'–'}</div></div>
-  <button class="btn big xl" data-a="draw32">Zahl ziehen</button>`;
-}
 function fnNN(){
   return `<div class="card"><h2 class="hr big">Zufallszahl 1 bis <input id="maxn" data-f="pref.max" type="number" inputmode="numeric" min="1" max="100000" value="${db.prefs.lastMax}" aria-label="Höchste Zahl"></h2></div>
   <div class="card fvbox"><div class="res big fit ${ui.rN?'':'n'}">${ui.rN||'–'}</div></div>
@@ -412,6 +443,144 @@ function fnTimer(){
   else if(st==='pause')ctrl=`<div class="row" style="gap:12px"><button class="btn big xl sp" style="margin:0" data-a="tresume">Weiter</button><button class="btn sec big xl sp" style="margin:0" data-a="treset">Zurücksetzen</button></div>`;
   else ctrl=`<div class="row" style="gap:12px"><button class="btn big xl sp" style="margin:0" data-a="tstart">Noch einmal (${mins} Min.)</button><button class="btn sec big xl sp" style="margin:0" data-a="treset">Zurücksetzen</button></div>`;
   return `<div class="card fvbox tbox ${st==='done'?'done':''} ${flash?'flash':''}"><div class="tmr fit" id="tmr">${fmtT(tLeft())}</div></div>${ctrl}`;
+}
+
+/* ---------- Lärmampel ---------- */
+/* Regel: wie sich die Ampel bei Lautstärke verändert.
+   v von 1 bis 0 = grün (heller bis „Super“), 0 bis -1 = gelb (immer gelber), -1 bis -2 = rot (immer röter). */
+function nzAdvance(v,avg,c,dt){
+  const e=avg-c.thr;
+  if(e>0){
+    if(v>0)v=-0.001;
+    const f=1+Math.min(2,e/8);
+    const rate=v>-1?1/c.y2r:1/c.redRamp;
+    return Math.max(-2,v-rate*f*dt);
+  }
+  if(e<-2){
+    if(v<0)return Math.min(0,v+dt/c.recover);
+    return Math.min(1,v+dt/(c.superMin*60));
+  }
+  return v;
+}
+
+const NZ={state:'off',token:0,ctx:null,stream:null,src:null,an:null,buf:null,timer:null,wl:null,resume:false,
+  lvl:-120,hist:[],v:0,last:0,cal:null,msg:'',msgUntil:0,err:''};
+function nzStop(){
+  NZ.token++;
+  if(NZ.timer){clearInterval(NZ.timer);NZ.timer=null}
+  try{if(NZ.stream)NZ.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  try{if(NZ.src)NZ.src.disconnect()}catch(e){}
+  try{if(NZ.ctx&&NZ.ctx.close)NZ.ctx.close()}catch(e){}
+  try{if(NZ.wl){NZ.wl.release();NZ.wl=null}}catch(e){}
+  NZ.stream=null;NZ.src=null;NZ.an=null;NZ.ctx=null;NZ.buf=null;NZ.state='off';NZ.hist=[];NZ.cal=null;NZ.lvl=-120;NZ.v=0;NZ.err='';
+}
+function nzStart(){
+  if(NZ.state==='ask'||NZ.state==='on')return;
+  NZ.state='ask';NZ.err='';NZ.v=0;NZ.hist=[];NZ.cal=null;
+  const tok=++NZ.token;
+  const fail=m=>{if(tok!==NZ.token)return;NZ.state='err';NZ.err=m;nzPaint()};
+  try{const AC=window.AudioContext||window.webkitAudioContext;NZ.ctx=new AC();if(NZ.ctx.resume)NZ.ctx.resume()}
+  catch(e){fail('Dieses Gerät kann hier keinen Ton messen.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail('Dieses Gerät erlaubt der App keinen Zugriff auf das Mikrofon.');return}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(stream=>{
+    if(tok!==NZ.token){stream.getTracks().forEach(t=>t.stop());return}
+    NZ.stream=stream;
+    NZ.src=NZ.ctx.createMediaStreamSource(stream);
+    NZ.an=NZ.ctx.createAnalyser();NZ.an.fftSize=2048;NZ.src.connect(NZ.an);
+    NZ.buf=new Float32Array(NZ.an.fftSize);
+    NZ.state='on';NZ.last=Date.now();
+    NZ.timer=setInterval(nzTick,100);
+    try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(tok===NZ.token)NZ.wl=w;else w.release()}).catch(()=>{})}catch(e){}
+    nzPaint();
+  }).catch(e=>{
+    const n=e&&e.name;
+    fail(n==='NotAllowedError'||n==='SecurityError'?'Der Zugriff auf das Mikrofon ist nicht erlaubt. Du kannst das in den Safari-Einstellungen für diese Webseite ändern. Tippe danach auf „Erneut versuchen“.':n==='NotFoundError'?'Es wurde kein Mikrofon gefunden.':'Das Mikrofon konnte nicht gestartet werden.');
+  });
+}
+function nzTick(){
+  if(NZ.state!=='on'||!NZ.an)return;
+  const t=Date.now(),dt=Math.min(.5,Math.max(0,(t-NZ.last)/1000));NZ.last=t;
+  NZ.an.getFloatTimeDomainData(NZ.buf);
+  let sum=0;for(let i=0;i<NZ.buf.length;i++)sum+=NZ.buf[i]*NZ.buf[i];
+  const d=20*Math.log10(Math.max(Math.sqrt(sum/NZ.buf.length),1e-6));
+  NZ.lvl=d;NZ.hist.push({t,d});
+  while(NZ.hist.length&&t-NZ.hist[0].t>15000)NZ.hist.shift();
+  const c=db.prefs.noise;
+  if(NZ.cal){
+    const k=NZ.cal;k.s.push(d);
+    if(t-k.t0>=5000){
+      if(k.phase==='quiet'){k.floor=k.s.reduce((a,b)=>a+b,0)/k.s.length;k.phase='talk';k.t0=t;k.s=[]}
+      else{
+        const s=[...k.s].sort((a,b)=>a-b),talk=s[Math.floor(.8*(s.length-1))];
+        c.floor=k.floor;c.talk=talk;let m='Kalibriert.';
+        if(c.talk<c.floor+6){c.talk=c.floor+6;m='Beim Sprechen war es kaum lauter als in der Stille. Bitte wiederhole die Kalibrierung und sprich etwas lauter.'}
+        c.cal=today();if(c.level!=='custom')c.thr=nzThrFor(c,c.level);
+        save();NZ.cal=null;NZ.msg=m;NZ.msgUntil=t+7000;NZ.v=0;
+      }
+    }
+    nzPaint();return;
+  }
+  const w=NZ.hist.filter(h=>t-h.t<=c.ignore*1000);
+  const avg=w.reduce((a,h)=>a+h.d,0)/Math.max(1,w.length);
+  NZ.v=nzAdvance(NZ.v,avg,c,dt);
+  nzPaint();
+}
+function nzLamp(el,col,on,i){
+  if(!el)return;
+  el.style.opacity=on?(.3+.7*i).toFixed(2):'.14';
+  el.style.boxShadow=on?`0 0 ${Math.round(14+70*i)}px ${Math.round(4+26*i)}px ${col}`:'none';
+}
+function nzPaint(){
+  const c=db.prefs.noise,v=NZ.v,live=NZ.state==='on'&&!NZ.cal;
+  nzLamp($('#lg'),'#2ecc40',live&&v>=0,Math.max(0,v));
+  nzLamp($('#ly'),'#ffd600',live&&v<0&&v>=-1,-v);
+  nzLamp($('#lr'),'#ff2d2d',live&&v<-1,-1-v);
+  const sup=$('#nzsuper');if(sup)sup.style.visibility=(live&&v>=.999)?'visible':'hidden';
+  document.querySelectorAll('.nzfill').forEach(e=>{e.style.width=(NZ.state==='on'?nzPct(c,NZ.lvl):0).toFixed(1)+'%'});
+  document.querySelectorAll('.nzthr').forEach(e=>{e.style.left=nzPct(c,c.thr).toFixed(1)+'%'});
+  const st=$('#nzstatus');
+  if(st){
+    let txt;
+    if(NZ.cal){const rem=Math.max(1,Math.ceil((5000-(Date.now()-NZ.cal.t0))/1000));txt=NZ.cal.phase==='quiet'?`Bitte jetzt still sein … ${rem}`:`Bitte jetzt normal sprechen … ${rem}`}
+    else if(NZ.msg&&Date.now()<NZ.msgUntil)txt=NZ.msg;
+    else if(NZ.state==='ask')txt='Mikrofon wird angefragt … Bitte erlaube den Zugriff.';
+    else if(NZ.state==='err')txt=NZ.err;
+    else if(NZ.state==='on')txt='● Mikrofon an. Der Ton wird nur gemessen, nicht gespeichert.';
+    else txt='Mikrofon aus.';
+    if(st.textContent!==txt)st.textContent=txt;
+    st.classList.toggle('big',!!NZ.cal);
+  }
+  const rt=$('#nzretry');if(rt)rt.hidden=NZ.state!=='err';
+}
+function meterHtml(){return `<div class="nzmeter"><div class="nzfill"></div><div class="nzthr"></div></div>`}
+function fnNoise(){
+  return `<div class="nz">
+    <div class="nzlight card"><div class="lamp" id="lr"></div><div class="lamp" id="ly"></div><div class="lamp" id="lg"></div></div>
+    <div class="nzside">
+      <div class="nzsuper fit" id="nzsuper" style="visibility:hidden">Super</div>
+      <div class="card"><div class="nzstatus" id="nzstatus"></div>${meterHtml()}
+        <div class="muted" style="margin-top:6px">Der Strich zeigt die Schwelle. Wird der Balken länger als der Strich, wird die Ampel unruhiger.</div>
+        <button class="btn small" id="nzretry" data-a="nzretry" hidden style="margin-top:10px">Erneut versuchen</button></div>
+      <div class="row" style="gap:10px"><button class="btn sec" data-a="nzset">⚙ Einstellungen</button><button class="btn sec" data-a="nzcal">Kalibrieren</button></div>
+    </div></div>`;
+}
+function nzModal(){
+  const c=db.prefs.noise;
+  const sl=(k,label,hint)=>`<label class="nzs"><span>${label}: <b id="nzv-${k}">${c[k]} ${NZ_UNIT[k]}</b></span><input type="range" data-f="nz.${k}" min="${NZ_RANGE[k][0]}" max="${NZ_RANGE[k][1]}" step="1" value="${c[k]}"><span class="muted">${hint}</span></label>`;
+  return `<h2>Einstellungen Lärmampel</h2>
+  <div class="sect" style="margin-top:10px">Lautstärke-Ziel</div>
+  <div class="seg full"><button data-a="nzlevel" data-v="still" class="${c.level==='still'?'on':''}">Stillarbeit</button><button data-a="nzlevel" data-v="einzel" class="${c.level==='einzel'?'on':''}">Einzelarbeit</button><button data-a="nzlevel" data-v="partner" class="${c.level==='partner'?'on':''}">Partnerarbeit</button></div>
+  <label class="nzs" style="margin-top:12px"><span>Schwelle genau einstellen</span>${meterHtml()}<input type="range" data-f="nz.thr" min="0" max="100" step="1" value="${Math.round(nzPct(c,c.thr))}"><span class="muted">Links ist leiser, rechts lauter. Der Strich im Balken ist die Schwelle.</span></label>
+  <div class="sect">Kalibrierung</div>
+  <div class="muted">${c.cal?'Zuletzt kalibriert am '+fmt(c.cal)+'.':'Noch nicht kalibriert, es gelten Standardwerte.'} Dabei misst die App erst 5 Sekunden Stille und dann 5 Sekunden normales Sprechen. Danach passen die Stufen zu deinem Raum und deinem iPad.</div>
+  <div style="margin:10px 0"><button class="btn" data-a="nzcal">Jetzt kalibrieren</button></div>
+  <div class="sect">Reaktion der Ampel</div>
+  ${sl('ignore','Kurze Geräusche ignorieren','Geräusche, die kürzer dauern, ändern die Ampel kaum.')}
+  ${sl('y2r','Von Gelb bis Rot','So lange darf es unruhig bleiben, bis die Ampel auf Rot springt.')}
+  ${sl('redRamp','Rot wird voll nach','So lange dauert es, bis das Rot am kräftigsten leuchtet.')}
+  ${sl('recover','Beruhigung','So lange dauert es je Stufe, bis es nach Lärm wieder ruhiger wird.')}
+  ${sl('superMin','Ruhezeit bis „Super“','So lange muss die Klasse ruhig sein, bis das Grün am hellsten ist und „Super“ erscheint.')}
+  <div class="row" style="margin-top:14px"><button class="btn sec" data-a="nzreset">Standardwerte</button><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`;
 }
 
 /* Klassen */
@@ -566,6 +735,8 @@ function modalHtml(){
     <div class="cls-pick" style="margin:10px 0">${[...texts].map(t=>`<button class="chip cpick ${t===curTxt?'on':''}" data-a="settext" data-txt="${esc(t)}"><span>${esc(t)}</span></button>`).join('')}</div>
     <div class="row" style="flex-wrap:nowrap"><input id="m_txt" placeholder="Eigene Bezeichnung, z. B. Aufsicht Hof" value="${esc(curTxt)}" autocomplete="off"><button class="btn bigb" data-a="settext">Eintragen</button></div>`:''}
     <div class="row" style="margin-top:16px"><button class="btn sec bigb" data-a="setcell" data-cid="">${isBr?'Leer lassen':'Freistunde (leer)'}</button><div class="sp"></div><button class="btn sec bigb" data-a="closemodal">Abbrechen</button></div>`;
+  }else if(m.t==='noise'){
+    h=nzModal();
   }else if(m.t==='student'){
     const c=classById(y,ui.classId),s=m.id?c.students.find(x=>x.id===m.id):null;
     h=`<h2>${s?'Lernende bearbeiten':'Lernende'}</h2><div class="fgrid">
@@ -593,7 +764,7 @@ function modalHtml(){
     ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken setzen = Klasse mit allen Lernenden übernehmen. Den neuen Namen kannst du ändern. Klassen, die auslaufen, sind abgewählt.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
     <div class="row" style="margin-top:14px"><button class="btn" data-a="donewy">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }
-  return `<div class="overlay" data-a="ovl"><div class="sheet${m.t==='cell'?' wide':''}">${h}</div></div>`;
+  return `<div class="overlay" data-a="ovl"><div class="sheet${m.t==='cell'||m.t==='noise'?' wide':''}">${h}</div></div>`;
 }
 
 /* ---------- Render ---------- */
@@ -607,6 +778,7 @@ function fit(){
   });
 }
 function render(){
+  if(NZ.state!=='off'&&!(ui.tab==='funk'&&ui.fn==='noise'))nzStop();
   const y0=window.scrollY;
   document.body.className='t-'+ui.tab;
   let html;
@@ -616,6 +788,7 @@ function render(){
   $('#app').innerHTML=html;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===ui.tab));
   fit();window.scrollTo(0,y0);
+  if(ui.tab==='funk'&&ui.fn==='noise')nzPaint();
   if(ui.focus){const el=$(ui.focus);if(el)el.focus();ui.focus=null}
 }
 function timerTick(){
@@ -653,6 +826,12 @@ function applyField(el,commit){
   else if(f==='yr.name'&&y){y.name=el.value;save()}
   else if((f==='yr.start'||f==='yr.h2'||f==='yr.end')&&y&&commit){y[f.slice(3)]=el.value;save();later=true}
   else if(f.startsWith('hol.')&&y){const h=y.holidays.find(x=>x.id===id);if(h){h[f.slice(4)]=el.value;save();if(commit&&f!=='hol.name')later=true}}
+  else if(f.startsWith('nz.')){
+    const c=db.prefs.noise,k=f.slice(3);
+    if(k==='thr'){c.thr=nzLo(c)+(+el.value)/100*(nzHi(c)-nzLo(c));c.level='custom';document.querySelectorAll('[data-a="nzlevel"]').forEach(b=>b.classList.remove('on'))}
+    else if(NZ_RANGE[k]){c[k]=Math.round(+el.value);const l=$('#nzv-'+k);if(l)l.textContent=c[k]+' '+NZ_UNIT[k]}
+    save();nzPaint();
+  }
   else if(f==='pref.tmin'){const n=Math.floor(+el.value);if(n>=1&&n<=180){db.prefs.timerMin=n;save();const d=$('#tmr');if(d&&T.state==='idle')d.textContent=fmtT(n*60)}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
   else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;ui.dupNote=false;save();render()}}
@@ -718,7 +897,15 @@ function act(a,b){
   if(a==='goset'){ui.tab='set';render();return}
   if(a==='ovl'||a==='closemodal'){ui.modal=null;render();return}
   /* Funktionen */
-  if(a==='fn'){ui.fn=v;if(v==='stud')ui.rndClass=null;render();window.scrollTo(0,0)}
+  if(a==='fn'){ui.fn=v;if(v==='stud')ui.rndClass=null;render();window.scrollTo(0,0);if(v==='noise')nzStart()}
+  else if(a==='nzretry'){NZ.state='off';nzStart();nzPaint()}
+  else if(a==='nzset'){ui.modal={t:'noise'};render()}
+  else if(a==='nzlevel'){const c=db.prefs.noise;c.level=v;c.thr=nzThrFor(c,v);save();render();nzPaint()}
+  else if(a==='nzreset'){const c=db.prefs.noise;db.prefs.noise=nzNorm({floor:c.floor,talk:c.talk,cal:c.cal});save();render();nzPaint()}
+  else if(a==='nzcal'){
+    if(NZ.state!=='on'){NZ.msg='Das Mikrofon ist noch nicht bereit.';NZ.msgUntil=Date.now()+4000;ui.modal=null;render();nzPaint();return}
+    NZ.cal={phase:'quiet',t0:Date.now(),s:[]};NZ.msg='';ui.modal=null;render();nzPaint();
+  }
   else if(a==='fnback'){ui.fn=null;render();window.scrollTo(0,0)}
   else if(a==='tset'){db.prefs.timerMin=+v;save();render()}
   else if(a==='tstep'){db.prefs.timerMin=Math.min(180,Math.max(1,db.prefs.timerMin+(+v)));save();render()}
@@ -726,7 +913,6 @@ function act(a,b){
   else if(a==='tpause'){T.left=tLeft();T.state='pause';render()}
   else if(a==='tresume'){T.end=Date.now()+T.left*1000;T.state='run';render()}
   else if(a==='treset'){T.state='idle';T.flash=false;render()}
-  else if(a==='draw32'){ui.r32=rnd(32);render()}
   else if(a==='drawN'){const n=Math.floor(+($('#maxn')&&$('#maxn').value));if(!(n>=1)){alert('Bitte gib eine Zahl ab 1 ein.');return}db.prefs.lastMax=n;save();ui.rN=rnd(n);render()}
   else if(a==='mode'){db.prefs.mode=v;save();ui.rndNote='';render()}
   else if(a==='undraw'){const sel=$('[data-f="rnd.class"]');if(sel){db.prefs.drawn[sel.value]=(db.prefs.drawn[sel.value]||[]).filter(x=>x!==id);save();ui.rndNote='';render()}}
@@ -886,7 +1072,7 @@ function act(a,b){
 }
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-t]');
-  if(t){if(t.dataset.t==='funk'&&ui.tab==='funk')ui.fn=null;ui.tab=t.dataset.t;ui.classId=null;ui.dupNote=false;ui.modal=null;render();window.scrollTo(0,0);return}
+  if(t){if((t.dataset.t==='funk'&&ui.tab==='funk')||(ui.fn==='noise'&&t.dataset.t!=='funk'))ui.fn=null;ui.tab=t.dataset.t;ui.classId=null;ui.dupNote=false;ui.modal=null;render();window.scrollTo(0,0);return}
   const b=ev.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='ovl'&&ev.target!==b)return;
   act(b.dataset.a,b);
@@ -918,6 +1104,11 @@ function doImport(file){
   r.readAsText(file);
 }
 
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(NZ.state!=='off'){nzStop();NZ.resume=true}}
+  else if(NZ.resume){NZ.resume=false;if(ui.tab==='funk'&&ui.fn==='noise'){nzStart();nzPaint()}}
+});
+window.addEventListener('pagehide',()=>{if(NZ.state!=='off')nzStop()});
 let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,150)});
 curYear();render();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
