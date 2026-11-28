@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schulalltag">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#4a2a73">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +21,8 @@ body.t-set{--acc:#3d2a5c;--acc2:#ece8f3;--bg:#efedf3}
 *{box-sizing:border-box;touch-action:manipulation}
 html{color-scheme:light}
 body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
-#hd{background:var(--acc);color:#fff;padding:max(10px,env(safe-area-inset-top)) 16px 10px}
+#hd{background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 10px}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--acc);z-index:30}
 .hin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
 .hin h1{font-size:22px;margin:0;font-weight:700}
 .hin .sp{flex:1;min-width:0}
@@ -165,7 +166,7 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 @media(max-width:700px){.hol{grid-template-columns:1fr 1fr}.hol .nm{grid-column:1/-1}.hol .btn{grid-column:1/-1}}
 .cb{display:flex;align-items:center;gap:12px;min-height:44px}
 .cb input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)}
-.overlay{position:fixed;inset:0;background:rgba(30,15,50,.6);z-index:50;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
+.overlay{position:fixed;inset:0;background:rgba(30,15,50,.6);z-index:50;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px}
 .sheet{max-width:560px;margin:0 auto;background:var(--card);border-radius:16px;padding:16px}
 .sheet h2{margin-bottom:8px}
 .sheet.wide{max-width:920px;min-height:55vh;padding:22px;margin-top:4vh}
@@ -208,7 +209,7 @@ function addYears(s,n){const d=pd(s);d.setFullYear(d.getFullYear()+n);return ds(
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 
 /* ---------- Daten ---------- */
-function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,timerMin:5,drawn:{},mode:'weg'}}}
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],prefs:{year:null,hj:1,lastMax:10,lastRnd:'',timerMin:5,drawn:{},mode:'weg'}}}
 function normDb(d){
   const b=emptyDb();if(!d||typeof d!=='object')return b;
   const s=d.settings||{};
@@ -224,7 +225,7 @@ function normDb(d){
     plans:(Array.isArray(y.plans)&&y.plans.length?y.plans:[{from:y.start,cells:{}}]).map(p=>({id:p.id||uid(),from:p.from||y.start||'',cells:(p.cells&&typeof p.cells==='object')?p.cells:{}}))
   }));
   const p=d.prefs||{};
-  b.prefs={year:p.year||null,hj:p.hj===2?2:1,lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
+  b.prefs={year:p.year||null,hj:p.hj===2?2:1,lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
   return b;
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normDb(JSON.parse(raw))}catch(e){}return emptyDb()}
@@ -314,17 +315,14 @@ function liveHtml(){
   return `<div class="lb fit">Pause</div>`;
 }
 function liveClassGuess(y){
-  // Klasse der laufenden Stunde, sonst der nächsten Stunde heute
+  // Klasse, die laut Stundenplan genau jetzt dran ist (Stunde oder Pause)
   const n=now(),d=ds(n),dow=n.getDay();if(dow===0||dow===6)return null;
   const plan=planFor(y,d);if(!plan)return null;
   const wt=weekType(d),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
-  const ls=slotsSorted();
-  let next=null;
-  for(const s of ls){
-    const c=classById(y,plan.cells[cellKey(wt,dow,s.id)]);if(!c)continue;
-    if(sec<tmin(s.to)*60){next=c;break}
+  for(const sl of slotsSorted()){
+    if(tmin(sl.from)*60<=sec&&sec<tmin(sl.to)*60){const e=entryOf(y,plan,wt,dow,sl.id);return e&&e.c?e.c.id:null}
   }
-  return next?next.id:null;
+  return null;
 }
 
 /* ---------- Ansichten ---------- */
@@ -386,7 +384,7 @@ function fnStud(){
   const {y,list}=liveYearClasses();
   if(!y||!list.length)return `<div class="card"><div class="muted">Lege zuerst Klassen mit Lernenden an.</div></div>`;
   const mode=db.prefs.mode;
-  const selId=list.some(c=>c.id===ui.rndClass)?ui.rndClass:(liveClassGuess(y)||null);
+  const selId=list.some(c=>c.id===ui.rndClass)?ui.rndClass:(liveClassGuess(y)||db.prefs.lastRnd||null);
   const sel=list.find(c=>c.id===selId)||list[0];
   const dr=(db.prefs.drawn[sel.id]||[]).filter(id=>sel.students.some(s=>s.id===id));
   const left=sel.students.length-dr.length;
@@ -422,8 +420,12 @@ function viewKl(){
   if(ui.classId){const c=classById(y,ui.classId);if(c)return viewClass(y,c);ui.classId=null}
   const hj=db.prefs.hj;
   const act=y.classes.filter(c=>active(c,hj)).sort(byName),inact=y.classes.filter(c=>!active(c,hj)).sort(byName);
+  const subs=db.settings.subjects,skey=c=>subs.some(x=>x.id===c.subject)?c.subject:'';
+  const groups=[];subs.forEach(x=>{const l=act.filter(c=>skey(c)===x.id);if(l.length)groups.push({name:x.name,list:l})});
+  const none=act.filter(c=>skey(c)==='');if(none.length)groups.push({name:'Ohne Fach',list:none});
+  const showHead=groups.length>1||(groups.length===1&&groups[0].name!=='Ohne Fach');
   return `<div class="muted">Klassen im ${hj}. Halbjahr, Schuljahr ${esc(y.name)}. Tippe auf eine Klasse, um Lernende einzutragen.</div>
-  ${act.length?`<div class="tiles">${act.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span>${classInfo(c)?`<span class="muted ci">${esc(classInfo(c))}</span>`:''}<span class="muted">${c.students.length} Lernende${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`:`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
+  ${act.length?groups.map(g=>(showHead?`<div class="sect" style="margin-top:14px">${esc(g.name)}</div>`:'')+`<div class="tiles">${g.list.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span>${(c.room||'').trim()?`<span class="muted ci">${esc(c.room.trim())}</span>`:''}<span class="muted">${c.students.length} Lernende${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`).join(''):`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
   <div class="card"><h2>Klasse hinzufügen</h2><div class="row" style="margin-top:8px"><input id="newcls" class="sp" placeholder="z. B. 5a, EF, Q1" autocomplete="off" autocapitalize="off"><button class="btn" data-a="addcls">Hinzufügen</button></div>
   ${hj===2?`<div class="muted" style="margin-top:6px">Eine neue Klasse gilt dann nur im 2. Halbjahr.</div>`:''}</div>
   ${inact.length?`<div class="sect">In diesem Halbjahr nicht aktiv</div><div class="card">${inact.map(c=>`<div class="row" style="padding:6px 0"><span class="sp"><b>${esc(classLabel(c))}</b> <span class="muted">${c.students.length} Lernende</span></span><button class="btn sec small" data-a="actcls" data-id="${c.id}">Hier aktivieren</button></div>`).join('')}</div>`:''}`;
@@ -658,7 +660,7 @@ function applyField(el,commit){
   else if(f==='subj.name'){const x=db.settings.subjects.find(z=>z.id===id);if(x){x.name=el.value;save()}}
   else if(f==='cls.name'&&y){const c=classById(y,ui.classId);if(c){c.name=el.value;save()}}
   else if(f==='hdr.year'&&commit){db.prefs.year=el.value;ui.classId=null;ui.planVer=null;render()}
-  else if(f==='rnd.class'&&commit){ui.rndClass=el.value;ui.rndNote='';render()}
+  else if(f==='rnd.class'&&commit){ui.rndClass=el.value;db.prefs.lastRnd=el.value;save();ui.rndNote='';render()}
 }
 document.addEventListener('input',e=>{
   if(e.target.dataset.f&&e.target.type!=='checkbox'&&e.target.type!=='date'&&e.target.type!=='time'&&e.target.tagName!=='SELECT')applyField(e.target,false);
@@ -716,7 +718,7 @@ function act(a,b){
   if(a==='goset'){ui.tab='set';render();return}
   if(a==='ovl'||a==='closemodal'){ui.modal=null;render();return}
   /* Funktionen */
-  if(a==='fn'){ui.fn=v;render();window.scrollTo(0,0)}
+  if(a==='fn'){ui.fn=v;if(v==='stud')ui.rndClass=null;render();window.scrollTo(0,0)}
   else if(a==='fnback'){ui.fn=null;render();window.scrollTo(0,0)}
   else if(a==='tset'){db.prefs.timerMin=+v;save();render()}
   else if(a==='tstep'){db.prefs.timerMin=Math.min(180,Math.max(1,db.prefs.timerMin+(+v)));save();render()}
@@ -732,7 +734,7 @@ function act(a,b){
   else if(a==='drawS'){
     const sel=$('[data-f="rnd.class"]');if(!sel)return;
     const {y:ly}=liveYearClasses();const c=ly&&classById(ly,sel.value);if(!c||!c.students.length)return;
-    ui.rndClass=c.id;ui.rndNote='';
+    ui.rndClass=c.id;db.prefs.lastRnd=c.id;ui.rndNote='';
     let pool=c.students;
     if(db.prefs.mode==='weg'){
       let dr=(db.prefs.drawn[c.id]||[]).filter(i=>c.students.some(s=>s.id===i));
