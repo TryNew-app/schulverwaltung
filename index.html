@@ -175,6 +175,12 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .pstick .card{margin:0 0 6px;padding:6px 10px}
 .pl{display:flex;flex-wrap:wrap;gap:4px}
 .pl button{font:inherit;font-weight:700;color:var(--acc);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-width:36px;min-height:42px;padding:0 4px}
+.spcols{display:flex;gap:10px;align-items:flex-start;margin-top:0}
+.spmain{flex:1;min-width:0}
+.spside{flex:none;width:200px;background:var(--card);border-radius:14px;padding:10px;position:sticky;top:6px;max-height:calc(100vh - 150px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.spl{display:flex;flex-direction:column;gap:6px}
+.spl .chip{width:100%;text-align:left;padding:4px 8px;overflow:hidden}.spl .l{display:flex;flex-direction:column;min-width:0;line-height:1.25}.spl .l>*{white-space:nowrap;overflow:hidden;display:block}
+@media(max-width:700px){.spside{width:118px;padding:6px}}
 .spwrap{display:flex;gap:8px;background:var(--card);border-radius:14px;padding:10px;margin:0}
 .spwrap.b-top{flex-direction:column}.spwrap.b-bottom{flex-direction:column-reverse}.spwrap.b-left{flex-direction:row}.spwrap.b-right{flex-direction:row-reverse}
 .spboard{flex:none;background:#3b3050;color:#fff;border-radius:8px;text-align:center;font-weight:700;letter-spacing:.12em;padding:6px 10px}
@@ -961,15 +967,13 @@ function viewSeat(y,c){
     return `<div class="spt${ed?' ed':''}${ed&&sp.selT===t.id?' sel':''}" data-tid="${t.id}" style="left:${t.x/W*100}%;top:${t.y/H*100}%;width:${t.w/W*100}%;height:${t.h/H*100}%;grid-template-columns:repeat(${t.w},1fr);grid-template-rows:repeat(${t.h},1fr)">${cells}</div>`;
   }).join('');
   const plan=`<div class="spwrap b-bottom"><div class="spboard">TAFEL</div><div class="spw"><div class="spb${ed?' ed':''}" style="--W:${W};aspect-ratio:${W*3}/${H*2};${ed?`background-size:${100/W}% ${100/H}%`:''}">${tbl}</div></div></div>`;
-  const head=`<div class="card"><div class="row"><div class="sp"><b>${esc(classLabel(c))}</b><div class="muted">${esc(r.name)} · gilt ab ${esc(fmt(p.from))}</div></div>
+  const head=`<div class="card"><div class="row" style="flex-wrap:wrap"><div class="sp" style="min-width:150px"><b>${esc(classLabel(c))}</b><div class="muted">${esc(r.name)} · gilt ab ${esc(fmt(p.from))}</div></div>
     <div class="seg"><button data-a="spmode" data-v="place" class="${ed?'':'on'}">Plätze besetzen</button><button data-a="spmode" data-v="edit" class="${ed?'on':''}">Raum bearbeiten</button></div></div></div>`;
   let tools;
   if(!ed){
     const hint=sp.pick?'Jetzt den Platz antippen.':sp.sel?'Jetzt den Zielplatz antippen. Besetzte Plätze werden getauscht. Denselben Platz noch einmal antippen nimmt die Person vom Plan.':'Unten eine Person antippen, dann den Platz. Zwei besetzte Plätze nacheinander antippen tauscht sie. Denselben Platz noch einmal antippen nimmt die Person vom Plan.';
     tools=`<div class="card"><div class="muted">${hint}</div>
       <div class="muted" style="margin-top:6px">${all.length} Plätze · ${c.students.length} Lernende${all.length<c.students.length?' · <b style="color:#d62828">Es fehlen Plätze</b>':''}</div>
-      <div class="sect" style="margin-top:12px">Noch ohne Platz (${un.length})</div>
-      <div class="chips">${un.map(t=>`<button class="chip ${sp.pick===t.id?'on':''}" data-a="spick" data-id="${t.id}">${esc(stName(t))}</button>`).join('')||'<span class="muted">Alle haben einen Platz.</span>'}</div>
       ${sp.sel?`<div class="row" style="margin-top:10px"><button class="btn sec small" data-a="spunseat">Person vom Platz nehmen</button><button class="btn sec small" data-a="spnosel">Auswahl aufheben</button></div>`:''}
       <div class="row" style="margin-top:14px"><button class="btn sec small" data-a="sprand">Zufällig setzen</button><button class="btn sec small" data-a="spclear">Alle abräumen</button><button class="btn small" data-a="spimg">Als Bild weitergeben</button></div></div>
       <div class="row" style="margin-top:16px"><button class="btn danger small" data-a="spdel">Diesen Sitzplan löschen</button></div>`;
@@ -987,7 +991,9 @@ function viewSeat(y,c){
       ${db.tpls.length?`<div class="sect" style="margin-top:14px">Gespeicherte Raum-Vorlagen (ersetzt alle Tische)</div><div class="chips">${db.tpls.map(x=>`<button class="chip" data-a="rtpl" data-v="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:''}
       <div class="row" style="margin-top:16px"><button class="btn sec small" data-a="rtplsave">Als Vorlage speichern</button>${db.tpls.length?`<button class="btn sec small" data-a="rtpldel">Vorlage löschen …</button>`:''}</div></div>`;
   }
-  return top+head+plan+tools;
+  if(ed)return top+head+plan+tools;
+  const side=`<div class="spside"><div class="sect" style="margin:0 0 8px">Ohne Platz (${un.length})</div><div class="spl">${un.map(t=>`<button class="chip ${sp.pick===t.id?'on':''}" data-a="spick" data-id="${t.id}"><span class="l"><b data-wf>${esc(t.last)}</b><span data-wf>${esc(t.first)}</span></span></button>`).join('')||'<span class="muted">Alle haben einen Platz.</span>'}</div></div>`;
+  return top+head+`<div class="spcols"><div class="spmain">${plan}</div>${side}</div>`+tools;
 }
 /* Tische mit dem Finger verschieben */
 let drag=null;
@@ -1140,7 +1146,11 @@ function modalHtml(){
   const m=ui.modal;if(!m)return '';
   const y=curYear();
   let h='';
-  if(m.t==='cell'){
+  if(m.t==='cellmenu'){
+    const c=classById(y,m.cid),sl=db.settings.slots.find(s=>s.id===m.sid);
+    h=`<h2>${esc(c?classLabel(c):'')}</h2><div class="muted">${WDL[m.wd-1]}${sl?' · '+esc(sl.from)+'–'+esc(sl.to):''}</div>
+    <div class="col" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="btn" data-a="cellseat">Sitzplan</button><button class="btn sec" data-a="celledit">Stundenplan bearbeiten</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+  }else if(m.t==='cell'){
     const v=y.plans.find(p=>p.id===ui.planVer),wt=db.settings.ab?(ui.planWt||weekType(today())):'A';
     const sl=db.settings.slots.find(s=>s.id===m.sid),no=slotsSorted().filter(s=>s.type==='lesson').findIndex(s=>s.id===m.sid)+1,isBr=sl.type==='break';
     const texts=new Set(['Aufsicht','Angebot']);y.plans.forEach(pp=>Object.values(pp.cells).forEach(x=>{if(typeof x==='string'&&x.startsWith('t:'))texts.add(x.slice(2))}));
@@ -1631,7 +1641,16 @@ function act(a,b){
     for(const k in pv.cells)if(k[0]===other)pv.cells[wt+k.slice(1)]=pv.cells[k];
     save();render();
   }
-  else if(a==='cell'){ui.modal={t:'cell',wd:+b.dataset.wd,sid:id};render()}
+  else if(a==='cell'){
+    const pv=y.plans.find(p=>p.id===ui.planVer),wt=db.settings.ab?(ui.planWt||weekType(today())):'A',cur=pv&&pv.cells[cellKey(wt,+b.dataset.wd,id)];
+    ui.modal=cur&&classById(y,cur)?{t:'cellmenu',wd:+b.dataset.wd,sid:id,cid:cur}:{t:'cell',wd:+b.dataset.wd,sid:id};render();
+  }
+  else if(a==='celledit'){ui.modal={t:'cell',wd:ui.modal.wd,sid:ui.modal.sid};render()}
+  else if(a==='cellseat'){
+    const cid=ui.modal.cid,c=classById(y,cid);ui.modal=null;if(!c){render();return}
+    const cur=planAt(c,today())||[...seats(c)].sort((p1,p2)=>p1.from<p2.from?1:-1)[0];
+    ui.tab='kl';ui.klv='klassen';ui.classId=cid;ui.dupNote=false;ui.sp=cur?{pid:cur.id,mode:'place',pick:null,sel:null,selT:null}:null;render();scTop();
+  }
   else if(a==='setcell'){
     const pv=y.plans.find(p=>p.id===ui.planVer),wt=db.settings.ab?(ui.planWt||weekType(today())):'A',k=cellKey(wt,ui.modal.wd,ui.modal.sid),cid=b.dataset.cid;
     if(cid)pv.cells[k]=cid;else delete pv.cells[k];
