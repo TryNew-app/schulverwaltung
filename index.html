@@ -315,7 +315,7 @@ const normRooms=a=>(Array.isArray(a)?a:[]).map(r=>({id:r.id||uid(),name:String(r
   tables:(Array.isArray(r.tables)?r.tables:[]).map(t=>({id:t.id||uid(),x:clampN(t.x,0,40,0),y:clampN(t.y,0,40,0),w:clampN(t.w,1,6,1),h:clampN(t.h,1,6,1)}))}));
 const normSeating=a=>(Array.isArray(a)?a:[]).map(p=>({id:p.id||uid(),from:validDate(p.from)?p.from:'',room:String(p.room||''),
   assign:(p.assign&&typeof p.assign==='object')?Object.fromEntries(Object.entries(p.assign).map(([k,v])=>[k,String(v)])):{}}));
-function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],abi:[],pupils:[],rooms:[],prefs:{year:null,hj:1,clockMode:'digital',groupSize:4,diceN:2,nzMin:5,lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],abi:[],pupils:[],rooms:[],tpls:[],prefs:{year:null,hj:1,clockMode:'digital',groupSize:4,diceN:2,nzMin:5,lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
 function normDb(d){
   const b=emptyDb();if(!d||typeof d!=='object')return b;
   const s=d.settings||{};
@@ -337,6 +337,14 @@ function normDb(d){
   b.pupils=(Array.isArray(d.pupils)?d.pupils:[]).map(q=>({id:String(q.id||uid()),last:String(q.last||''),first:String(q.first||''),notes:normEntries(q.notes,q.note),specials:normEntries(q.specials),left:(q.left&&typeof q.left==='object')?{y:String(q.left.y||''),c:String(q.left.c||''),d:validDate(q.left.d)?q.left.d:''}:null,
     hist:(Array.isArray(q.hist)?q.hist:[]).map(h=>({yid:String(h.yid||''),cid:String(h.cid||''),y:String(h.y||''),sy:+h.sy||0,c:String(h.c||'')}))}));
   b.rooms=normRooms(d.rooms);
+  /* Vorlagen (b.tpls) sind getrennt von den Räumen der einzelnen Sitzpläne: jeder Plan hat seinen eigenen Raum. */
+  {const orig=b.rooms.slice(),used=new Set();
+   const cl=r=>({...r,tables:r.tables.map(t=>({...t}))});
+   b.tpls=Array.isArray(d.tpls)?normRooms(d.tpls):orig.filter((r,i)=>orig.findIndex(o=>o.name.toLowerCase()===r.name.toLowerCase())===i).map(r=>({...cl(r),id:uid()}));
+   b.years.forEach(y=>y.classes.forEach(c=>c.seating.forEach(p=>{
+     const r=b.rooms.find(x=>x.id===p.room);if(!r)return;
+     if(used.has(r.id)){const n={...cl(r),id:uid()};b.rooms.push(n);p.room=n.id;used.add(n.id)}else used.add(r.id)})));
+   b.rooms=b.rooms.filter(r=>used.has(r.id));}
   const p=d.prefs||{};
   b.prefs={year:p.year||null,hj:p.hj===2?2:1,clockMode:p.clockMode==='analog'?'analog':'digital',groupSize:(+p.groupSize>=1&&+p.groupSize<=30)?Math.floor(+p.groupSize):4,diceN:(+p.diceN>=1&&+p.diceN<=6)?Math.floor(+p.diceN):2,nzMin:(+p.nzMin>=1&&+p.nzMin<=180)?Math.floor(+p.nzMin):5,noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
   return b;
@@ -358,7 +366,8 @@ function syncPupils(){
     }));
   });
 }
-function save(){try{syncPupils()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Speichern ist fehlgeschlagen. Bitte mache eine Sicherung.')}}
+function save(){try{syncPupils()}catch(e){}
+  try{if(ui&&ui.sp&&ui.sp.sync){const {r}=spCtx(),t=db.tpls.find(x=>x.id===ui.sp.sync);if(r&&t){t.W=r.W;t.H=r.H;t.tables=r.tables.map(q=>({...q}))}}}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Speichern ist fehlgeschlagen. Bitte mache eine Sicherung.')}}
 const lastBackup=()=>{try{return localStorage.getItem('schulalltag-backup')}catch(e){return null}};
 function markBackup(){try{localStorage.setItem('schulalltag-backup',today())}catch(e){}}
 
@@ -938,8 +947,8 @@ function viewSeat(y,c){
   const {p,r}=spCtx();
   if(!p){ui.sp=null;return viewClass(y,c)}
   const sp=ui.sp,ed=sp.mode==='edit';
-  const top=`<div class="row"><button class="btn sec small" data-a="spback">‹ Zurück zur Klasse</button><div class="sp"></div><button class="btn sec small" data-a="spedit">Datum / Raum ändern</button></div>`;
-  if(!r)return top+`<div class="card warn">Der Raum dieses Sitzplans gibt es nicht mehr. Bitte wähle über „Datum / Raum ändern“ einen anderen.</div>`;
+  const top=`<div class="row"><button class="btn sec small" data-a="spback">‹ Zurück zur Klasse</button><div class="sp"></div><button class="btn sec small" data-a="spedit">Datum ändern</button></div>`;
+  if(!r)return top+`<div class="card warn">Der Raum dieses Sitzplans gibt es nicht mehr. Bitte lösche diesen Plan und lege ihn neu an.</div>`;
   p.assign=cleanAssign(c,p);
   const W=r.W,H=r.H,sts={};c.students.forEach(t=>{sts[t.id]=t});
   const all=roomSeats(r);
@@ -967,7 +976,7 @@ function viewSeat(y,c){
   }else{
     const selT=r.tables.find(t=>t.id===sp.selT);
     tools=`<div class="card"><label class="muted">Name des Raums<input data-f="room.name" value="${esc(r.name)}" autocomplete="off"></label>
-      <div class="muted" style="margin-top:6px">Änderungen am Raum gelten für alle Klassen, die diesen Raum nutzen.</div>
+      <div class="muted" style="margin-top:6px">Änderungen gelten nur für diesen Sitzplan, nie für andere Pläne oder Vorlagen.</div>
       <div class="sect" style="margin-top:12px">Tisch hinzufügen</div>
       <div class="chips">${[['1x1','Einzeltisch'],['2x1','Doppeltisch'],['3x1','3er-Reihe'],['2x2','Vierergruppe'],['3x2','Sechsergruppe']].map(x=>`<button class="chip" data-a="tadd" data-v="${x[0]}">+ ${x[1]}</button>`).join('')}</div>
       ${selT?`<div class="row" style="margin-top:10px"><span class="sp"><b>Markierter Tisch</b> (${selT.w}×${selT.h})</span><button class="btn sec small" data-a="trot">Drehen</button><button class="btn danger small" data-a="tdel">Entfernen</button></div>`:`<div class="muted" style="margin-top:10px">Einen Tisch mit dem Finger verschieben. Antippen markiert ihn zum Drehen oder Entfernen.</div>`}
@@ -975,7 +984,8 @@ function viewSeat(y,c){
       <div class="row" style="gap:18px">${[['W','Breite'],['H','Tiefe']].map(x=>`<div class="row" style="gap:8px"><span class="muted">${x[1]}</span><button class="btn sec step2" data-a="rsize" data-d="${x[0]}" data-v="-1" aria-label="${x[1]} kleiner">−</button><b>${r[x[0]]}</b><button class="btn sec step2" data-a="rsize" data-d="${x[0]}" data-v="1" aria-label="${x[1]} größer">+</button></div>`).join('')}</div>
       <div class="sect" style="margin-top:14px">Schnellstart (ersetzt alle Tische)</div>
       <div class="chips">${[['rows1','Einzeltische in Reihen'],['rows2','Doppeltische in Reihen'],['groups','Gruppentische'],['u','U-Form']].map(x=>`<button class="chip" data-a="rpreset" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-      <div class="row" style="margin-top:16px"><button class="btn sec small" data-a="rdup">Als eigenen Raum kopieren</button><button class="btn danger small" data-a="rdel">Raum löschen</button></div></div>`;
+      ${db.tpls.length?`<div class="sect" style="margin-top:14px">Gespeicherte Raum-Vorlagen (ersetzt alle Tische)</div><div class="chips">${db.tpls.map(x=>`<button class="chip" data-a="rtpl" data-v="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:''}
+      <div class="row" style="margin-top:16px"><button class="btn sec small" data-a="rtplsave">Als Vorlage speichern</button>${db.tpls.length?`<button class="btn sec small" data-a="rtpldel">Vorlage löschen …</button>`:''}</div></div>`;
   }
   return top+head+plan+tools;
 }
@@ -1166,17 +1176,16 @@ function modalHtml(){
     <div class="row" style="margin-top:16px"><button class="btn" data-a="domove">Verschieben</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='spnew'){
     const c=classById(y,ui.classId);
-    h=`<h2>Sitzplan anlegen</h2><div class="muted">Der Sitzplan gilt ab dem gewählten Datum, bis ein neuerer Plan beginnt. Jeder Raum ist eine gespeicherte Vorlage: Wähle einen vorhandenen Raum, dann stehen die Tische sofort so wie dort, nur ohne Namen. Ein neuer Raum wird beim Anlegen automatisch als Vorlage gespeichert.</div>
+    h=`<h2>Sitzplan anlegen</h2><div class="muted">Der Sitzplan gilt ab dem gewählten Datum, bis ein neuerer Plan beginnt. Wähle eine Raum-Vorlage, dann stehen die Tische sofort so wie dort, nur ohne Namen. Wenn du einen neuen Raumnamen eingibst, wird der Raum als neue Vorlage gespeichert. Änderungen an einem Sitzplan ändern nie andere Sitzpläne.</div>
     <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label>
-    <label class="full">Raum<select id="m_room" style="height:var(--fh)">${db.rooms.map(r=>`<option value="${r.id}"${r.id===m.room?' selected':''}>${esc(r.name)}</option>`).join('')}<option value="new"${m.room==='new'?' selected':''}>+ Neuer Raum</option></select></label>
-    <label class="full">Name des neuen Raums (nur bei „Neuer Raum“)<input id="m_rname" value="${esc(m.rname)}" autocomplete="off"></label></div>
-    ${seats(c).length?`<label class="cb" style="margin-top:8px"><input type="checkbox" id="m_copy" checked><span>Sitzordnung vom bisherigen Plan übernehmen (wenn derselbe Raum)</span></label>`:''}
+    <label class="full">Raum-Vorlage<select id="m_room" style="height:var(--fh)">${db.tpls.length?db.tpls.map(r=>`<option value="${r.id}"${r.id===m.room?' selected':''}>${esc(r.name)}</option>`).join(''):'<option value="">Noch keine Vorlage vorhanden</option>'}</select></label>
+    <label class="full">Neuer Raum: Name (nur ausfüllen, wenn du einen neuen Raum anlegst)<input id="m_rname" value="" autocomplete="off"></label></div>
+    ${seats(c).length?`<label class="cb" style="margin-top:8px"><input type="checkbox" id="m_copy" checked><span>Sitzordnung vom bisherigen Plan übernehmen (wenn derselbe Raum; dann bleibt auch die bisherige Tischaufstellung)</span></label>`:''}
     <div class="row" style="margin-top:12px"><button class="btn" data-a="dospnew">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='spedit'){
-    h=`<h2>Sitzplan ändern</h2>
+    h=`<h2>Datum ändern</h2>
     <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label>
-    <label class="full">Raum<select id="m_room" style="height:var(--fh)">${db.rooms.map(r=>`<option value="${r.id}"${r.id===m.room?' selected':''}>${esc(r.name)}</option>`).join('')}</select></label></div>
-    <div class="muted">Wenn du den Raum wechselst, bleiben nur die Plätze besetzt, die es im neuen Raum auch gibt.</div>
+</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-a="dospedit">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='bulk'){
     h=`<h2>Mehrere Lernende einfügen</h2><div class="muted">Eine Zeile pro lernender Person: <b>Nachname, Vorname, Bemerkung</b> (Bemerkung ist freiwillig). Du kannst auch eine Liste aus Excel oder Numbers einfügen.</div>
@@ -1455,23 +1464,27 @@ function act(a,b){
   else if(a==='editst'){const c=classById(y,ui.classId),st=c&&c.students.find(x=>x.id===id);ui.modal={t:'student',id,notes:(st?st.notes:[]).map(x=>({...x})),specials:(st?st.specials:[]).map(x=>({...x}))};render()}
   /* Sitzpläne */
   else if(a==='spnew'){
-    const c=classById(y,ui.classId),rn=(c.room||'').trim().toLowerCase(),m=db.rooms.find(r=>r.name.toLowerCase()===rn);
-    ui.modal={t:'spnew',date:today(),room:m?m.id:'new',rname:c.room||''};render();
+    const c=classById(y,ui.classId),rn=(c.room||'').trim().toLowerCase(),m=db.tpls.find(r=>r.name.toLowerCase()===rn)||db.tpls[0];
+    ui.modal={t:'spnew',date:today(),room:m?m.id:''};render();
   }
   else if(a==='dospnew'){
     const c=classById(y,ui.classId),d=$('#m_date').value;
     if(!validDate(d)){alert('Bitte wähle ein Datum.');return}
     if(seats(c).some(p=>p.from===d)){alert('Für dieses Datum gibt es schon einen Sitzplan.');return}
-    let rid=$('#m_room').value,isNew=false;
-    if(rid==='new'){
-      const nm=$('#m_rname').value.trim();
-      if(!nm){alert('Bitte gib dem Raum einen Namen.');return}
-      if(db.rooms.some(r=>r.name.toLowerCase()===nm.toLowerCase())){alert('Diesen Raum gibt es schon. Wähle ihn oben aus.');return}
-      const r={id:uid(),name:nm,W:12,H:9,board:'bottom',tables:presetTables('rows2',12,9)};db.rooms.push(r);rid=r.id;isNew=true;
+    const nm=$('#m_rname').value.trim();let tpl,isNew=false;
+    if(nm){
+      if(db.tpls.some(r=>r.name.toLowerCase()===nm.toLowerCase())){alert('Diese Vorlage gibt es schon. Wähle sie oben aus und lasse das Namensfeld leer.');return}
+      tpl={id:uid(),name:nm,W:12,H:9,board:'bottom',tables:presetTables('rows2',12,9)};db.tpls.push(tpl);isNew=true;
+    }else{
+      tpl=db.tpls.find(x=>x.id===$('#m_room').value);
+      if(!tpl){alert('Bitte gib einen Namen für einen neuen Raum ein.');return}
     }
-    const prev=planAt(c,d),cp=$('#m_copy');
-    const np={id:uid(),from:d,room:rid,assign:(cp&&cp.checked&&prev&&prev.room===rid)?{...cleanAssign(c,prev)}:{}};
-    seats(c).push(np);ui.sp={pid:np.id,mode:isNew?'edit':'place',pick:null,sel:null,selT:null};save();ui.modal=null;render();scTop();
+    const prev=planAt(c,d),cp=$('#m_copy'),pr=prev&&roomById(prev.room);
+    const keep=!!(cp&&cp.checked&&pr&&!isNew&&pr.name.toLowerCase()===tpl.name.toLowerCase());
+    const src=keep?pr:tpl,r={id:uid(),name:tpl.name,W:src.W,H:src.H,board:'bottom',tables:src.tables.map(t=>({...t,id:keep?t.id:uid()}))};
+    db.rooms.push(r);
+    const np={id:uid(),from:d,room:r.id,assign:keep?{...cleanAssign(c,prev)}:{}};
+    seats(c).push(np);ui.sp={pid:np.id,mode:isNew?'edit':'place',pick:null,sel:null,selT:null,sync:isNew?tpl.id:null};save();ui.modal=null;render();scTop();
   }
   else if(a==='spopen'){ui.sp={pid:id,mode:'place',pick:null,sel:null,selT:null};render();scTop()}
   else if(a==='spback'){ui.sp=null;render();scTop()}
@@ -1481,11 +1494,11 @@ function act(a,b){
     const {c,p}=spCtx(),d=$('#m_date').value;
     if(!validDate(d)){alert('Bitte wähle ein Datum.');return}
     if(seats(c).some(x=>x!==p&&x.from===d)){alert('Für dieses Datum gibt es schon einen Sitzplan.');return}
-    p.from=d;p.room=$('#m_room').value;ui.sp.sel=null;ui.sp.selT=null;save();ui.modal=null;render();
+    p.from=d;ui.sp.sel=null;ui.sp.selT=null;save();ui.modal=null;render();
   }
   else if(a==='spdel'){
     const {c,p}=spCtx();
-    if(p&&confirm('Diesen Sitzplan löschen? Der Raum bleibt gespeichert.')){c.seating=seats(c).filter(x=>x!==p);ui.sp=null;save();render()}
+    if(p&&confirm('Diesen Sitzplan löschen? Die Raum-Vorlage bleibt gespeichert.')){c.seating=seats(c).filter(x=>x!==p);db.rooms=db.rooms.filter(x=>x.id!==p.room);ui.sp=null;save();render()}
   }
   else if(a==='spick'){ui.sp.sel=null;ui.sp.pick=ui.sp.pick===id?null:id;render()}
   else if(a==='spnosel'){ui.sp.sel=null;render()}
@@ -1546,17 +1559,25 @@ function act(a,b){
     if(r.tables.length&&!confirm('Alle Tische ersetzen? Die Plätze der Lernenden in diesem Raum werden dabei geleert.'))return;
     r.tables=presetTables(v,r.W,r.H);ui.sp.selT=null;ui.sp.sel=null;save();render();
   }
-  else if(a==='rdup'){
-    const {p,r}=spCtx();if(!r)return;
-    const n={id:uid(),name:r.name+' (Kopie)',W:r.W,H:r.H,board:'bottom',tables:r.tables.map(t=>({...t}))};
-    db.rooms.push(n);p.room=n.id;save();render();
+  else if(a==='rtpl'){
+    const {p,r}=spCtx(),t=db.tpls.find(x=>x.id===v);if(!r||!t)return;
+    if(r.tables.length&&!confirm('Alle Tische durch die Vorlage „'+t.name+'“ ersetzen? Die Plätze der Lernenden werden dabei geleert.'))return;
+    r.W=t.W;r.H=t.H;r.tables=t.tables.map(q=>({...q,id:uid()}));p.assign={};ui.sp.selT=null;ui.sp.sel=null;save();render();
   }
-  else if(a==='rdel'){
-    const {r}=spCtx();if(!r)return;
-    let n=0;db.years.forEach(yy=>yy.classes.forEach(cc=>seats(cc).forEach(pp=>{if(pp.room===r.id)n++})));
-    if(!confirm(`Raum „${r.name}“ löschen? ${n===1?'Der Sitzplan, der':'Die '+n+' Sitzpläne, die'} diesen Raum nutzen, werden dabei auch gelöscht.`))return;
-    db.rooms=db.rooms.filter(x=>x!==r);db.years.forEach(yy=>yy.classes.forEach(cc=>{cc.seating=seats(cc).filter(pp=>pp.room!==r.id)}));
-    ui.sp=null;save();render();
+  else if(a==='rtplsave'){
+    const {r}=spCtx();if(!r)return;const nm=r.name.trim();
+    if(!nm){alert('Bitte gib dem Raum oben einen Namen.');return}
+    const old=db.tpls.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+    if(old&&!confirm('Die Vorlage „'+old.name+'“ mit dieser Tischaufstellung überschreiben? Bestehende Sitzpläne ändern sich dadurch nicht.'))return;
+    const t=old||{id:uid(),name:nm,board:'bottom'};t.W=r.W;t.H=r.H;t.tables=r.tables.map(q=>({...q}));if(!old)db.tpls.push(t);
+    save();alert('Vorlage „'+t.name+'“ ist gespeichert.');
+  }
+  else if(a==='rtpldel'){
+    const nm=prompt('Welche Vorlage soll gelöscht werden? Name eingeben:\n'+db.tpls.map(x=>x.name).join(', '));if(!nm)return;
+    const t=db.tpls.find(x=>x.name.toLowerCase()===nm.trim().toLowerCase());
+    if(!t){alert('Diese Vorlage gibt es nicht.');return}
+    if(!confirm('Vorlage „'+t.name+'“ wirklich löschen? Bestehende Sitzpläne bleiben unverändert.'))return;
+    db.tpls=db.tpls.filter(x=>x!==t);if(ui.sp&&ui.sp.sync===t.id)ui.sp.sync=null;save();render();
   }
   else if(a==='stmove'){
     const s=commitStudent();if(!s)return;
