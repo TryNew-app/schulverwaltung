@@ -133,6 +133,9 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .nzph{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
 .nzph .chips{margin:2px 0}
 .nzph .chip{font-size:15px;padding:0 11px}
+.nztm{display:flex;align-items:center;gap:8px;margin:2px 0}
+.nztm b{min-width:64px;text-align:center}
+.step2{width:46px;min-height:44px;padding:0;font-size:24px}
 .nzright{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .nzphase{font-size:clamp(22px,5vw,60px);font-weight:700;color:var(--acc);text-align:center;line-height:1.15}
 .nzphase.done{color:#d62828}
@@ -142,11 +145,11 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .gcard{margin:0!important}
 .gh{font-weight:700;color:var(--acc);font-size:19px;margin-bottom:4px}
 .gn{padding:6px 0;font-size:20px;border-top:1px solid var(--line)}
-.coin{width:min(70vw,46vh,380px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#e8b830 60%,#b98a12);border:10px solid #d4a017;box-shadow:inset 0 0 0 6px rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:clamp(40px,min(11vw,8vh),100px);font-weight:700;color:#6b4a00}
+.coin{width:min(56vw,34vh,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#e8b830 60%,#b98a12);border:10px solid #d4a017;box-shadow:inset 0 0 0 6px rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:clamp(40px,min(11vw,8vh),100px);font-weight:700;color:#6b4a00}
 .coin.flip{animation:cflip 1s ease-out}
 @keyframes cflip{0%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(900deg) translateY(-40px)}100%{transform:rotateY(1800deg) translateY(0)}}
-.dice{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;color:var(--acc)}
-.die{height:auto;aspect-ratio:1}
+.dice{display:flex;flex-wrap:nowrap;gap:12px;justify-content:center;align-items:center;width:100%;color:var(--acc)}
+.die{flex:none;height:auto;aspect-ratio:1}
 .dice.roll .die{animation:droll .6s ease-out}
 @keyframes droll{0%{transform:rotate(-200deg) scale(.5);opacity:.3}100%{transform:none;opacity:1}}
 .lap{display:flex;gap:12px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -172,6 +175,11 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .pstick .card{margin:0 0 6px;padding:6px 10px}
 .pl{display:flex;flex-wrap:wrap;gap:4px}
 .pl button{font:inherit;font-weight:700;color:var(--acc);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-width:36px;min-height:42px;padding:0 4px}
+.nrow{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:8px;align-items:start;margin:6px 0}
+.nrow .dw{margin-top:0}
+.nrow>input{height:var(--fh)}
+.nrow>.btn{align-self:center}
+@media(max-width:600px){.nrow{grid-template-columns:minmax(0,1fr) auto}.nrow .dw{grid-column:1/-1}}
 .prow{padding:10px 2px;border-bottom:1px solid var(--line)}
 .prow:last-child{border-bottom:0}
 .prow .sn{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
@@ -264,7 +272,7 @@ function addYears(s,n){const d=pd(s);d.setFullYear(d.getFullYear()+n);return ds(
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 
 /* ---------- Daten ---------- */
-const NZD={floor:-60,talk:-35,level:'einzel',thr:-47,ignore:3,y2r:10,redRamp:15,recover:10,greenSec:60,superMin:3,cal:''};
+const NZD={floor:-60,talk:-35,level:'einzel',thr:-47,ignore:3,y2r:10,redRamp:15,recover:10,greenSec:60,superMin:3,phaseOff:false,cal:''};
 const NZ_FRAC={still:.35,einzel:.6,partner:.9,gruppe:1.15};
 const NZ_UNIT={ignore:'s',y2r:'s',redRamp:'s',recover:'s',greenSec:'s',superMin:'Min.'};
 const NZ_RANGE={ignore:[1,10],y2r:[3,60],redRamp:[3,60],recover:[3,60],greenSec:[5,600],superMin:[1,60]};
@@ -274,7 +282,7 @@ function nzNorm(o){
   for(const k in NZ_RANGE){const v=Math.round(+n[k]);n[k]=isFinite(v)?Math.min(NZ_RANGE[k][1],Math.max(NZ_RANGE[k][0],v)):NZD[k]}
   if(!['still','einzel','partner','gruppe','custom'].includes(n.level))n.level='einzel';
   if(n.talk<n.floor+6)n.talk=n.floor+6;
-  n.cal=String(n.cal||'');
+  n.cal=String(n.cal||'');n.phaseOff=!!n.phaseOff;
   if(!(o&&isFinite(+o.thr)))n.thr=nzThrFor(n,n.level==='custom'?'einzel':n.level);
   return n;
 }
@@ -282,7 +290,10 @@ function nzThrFor(c,level){return c.floor+NZ_FRAC[level]*(c.talk-c.floor)}
 const nzLo=c=>c.floor-5,nzHi=c=>c.talk+20;
 const nzPct=(c,d)=>Math.min(100,Math.max(0,(d-nzLo(c))/(nzHi(c)-nzLo(c))*100));
 
-function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],abi:[],pupils:[],prefs:{year:null,hj:1,clockMode:'digital',groupSize:4,diceN:2,lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
+const normEntries=(arr,legacy)=>{const l=Array.isArray(arr)?arr:(legacy&&String(legacy).trim()?[{t:legacy}]:[]);return l.map(x=>({id:x.id||uid(),d:validDate(x.d)?x.d:'',t:String(x.t||'')})).filter(x=>x.t.trim())};
+const cloneEnt=l=>(l||[]).map(x=>({id:uid(),d:x.d,t:x.t}));
+const entTxt=l=>(l||[]).map(x=>(x.d?fmt(x.d)+': ':'')+x.t).join(' · ');
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],abi:[],pupils:[],prefs:{year:null,hj:1,clockMode:'digital',groupSize:4,diceN:2,nzMin:5,lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
 function normDb(d){
   const b=emptyDb();if(!d||typeof d!=='object')return b;
   const s=d.settings||{};
@@ -294,17 +305,17 @@ function normDb(d){
     id:y.id||uid(),name:String(y.name||''),start:y.start||'',h2:y.h2||'',end:y.end||'',
     holidays:(Array.isArray(y.holidays)?y.holidays:[]).map(h=>({id:h.id||uid(),name:String(h.name||''),from:h.from||'',to:h.to||''})),
     classes:(Array.isArray(y.classes)?y.classes:[]).map(c=>({id:c.id||uid(),name:String(c.name||''),subject:String(c.subject||''),room:String(c.room||''),kurs:!!c.kurs,stufe:['EF','Q1','Q2'].includes(c.stufe)?c.stufe:'EF',h1:c.h1!==false,h2:c.h2!==false,
-      students:(Array.isArray(c.students)?c.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||''),last:String(t.last||''),first:String(t.first||''),note:String(t.note||'')}))})),
+      students:(Array.isArray(c.students)?c.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||''),last:String(t.last||''),first:String(t.first||''),notes:normEntries(t.notes,t.note),specials:normEntries(t.specials)}))})),
     plans:(Array.isArray(y.plans)&&y.plans.length?y.plans:[{from:y.start,cells:{}}]).map(p=>({id:p.id||uid(),from:p.from||y.start||'',cells:(p.cells&&typeof p.cells==='object')?p.cells:{}}))
   }));
   b.years.forEach(y=>{const m={};y.classes.forEach(c=>c.students.forEach(t=>{if(t.pid)m[(t.last+'|'+t.first).toLowerCase()]=t.pid}));
     y.classes.forEach(c=>c.students.forEach(t=>{if(!t.pid){const k=(t.last+'|'+t.first).toLowerCase();t.pid=m[k]||(m[k]=t.id)}}))});
   b.abi=(Array.isArray(d.abi)?d.abi:[]).map(a=>({id:a.id||uid(),year:+a.year||0,name:String(a.name||''),subject:String(a.subject||''),room:String(a.room||''),kurs:!!a.kurs,
-    students:(Array.isArray(a.students)?a.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||t.id||''),last:String(t.last||''),first:String(t.first||''),note:String(t.note||'')}))}));
-  b.pupils=(Array.isArray(d.pupils)?d.pupils:[]).map(q=>({id:String(q.id||uid()),last:String(q.last||''),first:String(q.first||''),note:String(q.note||''),
+    students:(Array.isArray(a.students)?a.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||t.id||''),last:String(t.last||''),first:String(t.first||''),notes:normEntries(t.notes,t.note),specials:normEntries(t.specials)}))}));
+  b.pupils=(Array.isArray(d.pupils)?d.pupils:[]).map(q=>({id:String(q.id||uid()),last:String(q.last||''),first:String(q.first||''),notes:normEntries(q.notes,q.note),specials:normEntries(q.specials),
     hist:(Array.isArray(q.hist)?q.hist:[]).map(h=>({yid:String(h.yid||''),cid:String(h.cid||''),y:String(h.y||''),sy:+h.sy||0,c:String(h.c||'')}))}));
   const p=d.prefs||{};
-  b.prefs={year:p.year||null,hj:p.hj===2?2:1,clockMode:p.clockMode==='analog'?'analog':'digital',groupSize:(+p.groupSize>=1&&+p.groupSize<=30)?Math.floor(+p.groupSize):4,diceN:(+p.diceN>=1&&+p.diceN<=6)?Math.floor(+p.diceN):2,noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
+  b.prefs={year:p.year||null,hj:p.hj===2?2:1,clockMode:p.clockMode==='analog'?'analog':'digital',groupSize:(+p.groupSize>=1&&+p.groupSize<=30)?Math.floor(+p.groupSize):4,diceN:(+p.diceN>=1&&+p.diceN<=6)?Math.floor(+p.diceN):2,nzMin:(+p.nzMin>=1&&+p.nzMin<=180)?Math.floor(+p.nzMin):5,noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
   return b;
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normDb(JSON.parse(raw))}catch(e){}return emptyDb()}
@@ -316,8 +327,8 @@ function syncPupils(){
     y.classes.forEach(c=>c.students.forEach(t=>{
       if(!t.pid)t.pid=t.id;
       let q=idx.get(t.pid);
-      if(!q){q={id:t.pid,last:'',first:'',note:'',hist:[]};P.push(q);idx.set(q.id,q)}
-      q.last=t.last;q.first=t.first;q.note=t.note;
+      if(!q){q={id:t.pid,last:'',first:'',notes:[],specials:[],hist:[]};P.push(q);idx.set(q.id,q)}
+      q.last=t.last;q.first=t.first;q.notes=(t.notes||[]).map(x=>({...x}));q.specials=(t.specials||[]).map(x=>({...x}));
       let h=q.hist.find(x=>x.yid===y.id&&x.cid===c.id);
       if(!h){h={yid:y.id,cid:c.id};q.hist.push(h)}
       h.y=y.name;h.sy=sy;h.c=c.name;
@@ -591,7 +602,7 @@ const PIPS={0:[],1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[
 const dieSvg=(v,w)=>`<svg class="die" viewBox="0 0 100 100" style="width:${w}" role="img" aria-label="Würfel ${v||'leer'}"><rect x="3" y="3" width="94" height="94" rx="18" fill="#fff" stroke="currentColor" stroke-width="4"/>${PIPS[v].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8.5" fill="currentColor"/>`).join('')}</svg>`;
 function fnDice(){
   const n=db.prefs.diceN,d=ui.dice&&ui.dice.length===n?ui.dice:null;
-  const w=n===1?'min(340px,55vw,40vh)':n===2?'min(280px,40vw,32vh)':'min(200px,28vw,24vh)';
+  const w=`min(${n===1?340:n===2?260:220}px,40vh,calc((100% - ${(n-1)*12}px)/${n}))`;
   const vals=d||Array.from({length:n},()=>0);
   return `<div class="card"><div class="muted" style="text-align:center">Anzahl der Würfel</div><div class="seg full" style="margin-top:6px">${[1,2,3,4,5,6].map(k=>`<button data-a="dn" data-v="${k}" class="${k===n?'on':''}">${k}</button>`).join('')}</div></div>
   <div class="card fvbox"><div class="dice${d?' roll':''}">${vals.map(v=>dieSvg(v,w)).join('')}</div></div>
@@ -724,8 +735,9 @@ const NZ_PH=[['still','Stillarbeit'],['einzel','Einzelarbeit'],['partner','Partn
 const nzPhaseName=c=>{const x=NZ_PH.find(p=>p[0]===c.level);return x?x[1]:'Eigene Schwelle'};
 function nzPhasePaint(){
   const el=$('#nzphase');if(!el)return;
-  let t=nzPhaseName(db.prefs.noise);
-  if(T.state==='run')t+=' · '+fmtT(tLeft());else if(T.state==='pause')t+=' · '+fmtT(T.left);else if(T.state==='done')t+=' · Zeit um';
+  const pt=[];if(!db.prefs.noise.phaseOff)pt.push(nzPhaseName(db.prefs.noise));
+  if(T.state==='run')pt.push(fmtT(tLeft()));else if(T.state==='pause')pt.push(fmtT(T.left));else if(T.state==='done')pt.push('Zeit um');
+  const t=pt.join(' · ');
   if(el.textContent!==t)el.textContent=t;
   el.classList.toggle('done',T.state==='done');
 }
@@ -735,8 +747,8 @@ function fnNoise(){
   return `<div class="nz">
     <div class="nzbar"><div class="nzstatus" id="nzstatus"></div>${meterHtml()}
       <button class="btn small" id="nzretry" data-a="nzretry" hidden style="margin-top:6px">Erneut versuchen</button></div>
-    <div class="nzph"><div class="chips">${NZ_PH.map(p=>`<button class="chip ${c.level===p[0]?'on':''}" data-a="nzlevel" data-v="${p[0]}">${p[1]}</button>`).join('')}</div>
-      <div class="chips">${idle?[5,10,15,20].map(m=>`<button class="chip" data-a="nzt" data-v="${m}">⏲ ${m} Min.</button>`).join(''):`<button class="chip on" data-a="nzt" data-v="0">⏲ Timer beenden</button>`}</div></div>
+    <div class="nzph"><div class="chips">${NZ_PH.map(p=>`<button class="chip ${c.level===p[0]&&!c.phaseOff?'on':''}" data-a="nzph" data-v="${p[0]}">${p[1]}</button>`).join('')}</div>
+      <div class="chips">${idle?`<div class="nztm"><button class="btn sec step2" data-a="nzmin" data-v="-1" aria-label="Eine Minute weniger">−</button><b>${db.prefs.nzMin} Min.</b><button class="btn sec step2" data-a="nzmin" data-v="1" aria-label="Eine Minute mehr">+</button><button class="chip on" data-a="nzt" data-v="${db.prefs.nzMin}">⏲ Start</button></div>`:`<button class="chip on" data-a="nzt" data-v="0">⏲ Timer beenden</button>`}</div></div>
     <div class="nzmain">
       <div class="nzlight card"><div class="lamp" id="lr"></div><div class="lamp" id="ly"></div><div class="lamp" id="lg"></div></div>
       <div class="nzright"><div class="nzphase" id="nzphase"></div><div class="nzword" id="nzword" aria-live="polite"></div></div>
@@ -812,8 +824,8 @@ function viewPupils(){
     const inf=pupilInfo(p),by={};
     p.hist.forEach(h=>{(by[h.y]=by[h.y]||{sy:h.sy,c:[]});if(!by[h.y].c.includes(h.c))by[h.y].c.push(h.c)});
     const yrs=Object.keys(by).sort((a,b)=>by[b].sy-by[a].sy).map(y=>`${esc(y)}: ${by[y].c.map(esc).join(', ')}`).join(' · ');
-    const key=(p.last+' '+p.first+' '+p.note).toLowerCase();
-    return `<div class="prow" data-q="${esc(key)}"><div class="sn"><b>${esc(p.last)}</b>${p.first?', '+esc(p.first):''}${p.note?` <span class="muted">· ${esc(p.note)}</span>`:''}</div>
+    const key=(p.last+' '+p.first+' '+entTxt(p.notes)+' '+entTxt(p.specials)).toLowerCase();
+    return `<div class="prow" data-q="${esc(key)}"><div class="sn"><b>${esc(p.last)}</b>${p.first?', '+esc(p.first):''}</div>${p.specials.length?`<div class="muted"><b>Besonderheiten:</b> ${esc(entTxt(p.specials))}</div>`:''}${p.notes.length?`<div class="muted">Bemerkungen: ${esc(entTxt(p.notes))}</div>`:''}
       ${inf.ein?`<div class="muted">Einschulung ${inf.ein} · Abi ${inf.abi}</div>`:''}${yrs?`<div class="muted">${yrs}</div>`:''}</div>`;
   };
   const g={};list.forEach(p=>{const k=pLetter(p);(g[k]=g[k]||[]).push(p)});
@@ -870,7 +882,7 @@ function viewClass(y,c){
     <label class="muted">Bemerkung<input id="nn" autocomplete="off"></label>
     <button class="btn" data-a="addst">Hinzufügen</button></div>
     <div style="margin-top:10px"><button class="btn sec small" data-a="bulk">Mehrere auf einmal einfügen</button></div></div>
-  ${st.length?`<div class="card">${st.map((s,i)=>`<button class="srow" data-a="editst" data-id="${s.id}"><span class="no">${i+1}</span><span class="sn"><b>${esc(s.last)}</b>${s.first?', '+esc(s.first):''}</span>${s.note?`<span class="sb">${esc(s.note)}</span>`:''}</button>`).join('')}</div>`:`<div class="card muted">Noch keine Lernenden.</div>`}
+  ${st.length?`<div class="card">${st.map((s,i)=>`<button class="srow" data-a="editst" data-id="${s.id}"><span class="no">${i+1}</span><span class="sn"><b>${esc(s.last)}</b>${s.first?', '+esc(s.first):''}</span>${(s.specials.length||s.notes.length)?`<span class="sb">${s.specials.length?`<b>★ ${esc(entTxt(s.specials))}</b> `:''}${esc(entTxt(s.notes))}</span>`:''}</button>`).join('')}</div>`:`<div class="card muted">Noch keine Lernenden.</div>`}
   <div class="row" style="margin-top:16px"><button class="btn danger small" data-a="delcls">Klasse löschen</button></div>`;
 }
 
@@ -994,11 +1006,12 @@ function modalHtml(){
     h=nzModal();
   }else if(m.t==='student'){
     const c=classById(y,ui.classId),s=m.id?c.students.find(x=>x.id===m.id):null;
+    const ents=(k,title,hint)=>`<div class="sect" style="margin:16px 0 6px">${title}</div>${m[k].map((x,i)=>`<div class="nrow"><span class="dw"><input type="date" data-se="${k}" data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Datum (freiwillig)"></span><input data-se="${k}" data-i="${i}" data-k="t" value="${esc(x.t)}" placeholder="${hint}" autocomplete="off"><button class="btn danger small" data-a="delent" data-k="${k}" data-i="${i}" aria-label="Eintrag entfernen">✕</button></div>`).join('')}${m[k].length?'':`<div class="muted">Noch kein Eintrag.</div>`}<div style="margin-top:8px"><button class="btn sec small" data-a="addent" data-k="${k}">+ ${hint} hinzufügen</button></div>`;
     h=`<h2>${s?'Lernende bearbeiten':'Lernende'}</h2><div class="fgrid">
     <label>Nachname<input id="m_last" value="${esc(s?s.last:'')}" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
     <label>Vorname<input id="m_first" value="${esc(s?s.first:'')}" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
-    <label class="full">Bemerkung<input id="m_note" value="${esc(s?s.note:'')}" autocomplete="off"></label></div>
-    <div class="row" style="margin-top:8px"><button class="btn" data-a="savest">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button><div class="sp"></div><button class="btn danger small" data-a="delst">Löschen</button></div>`;
+    </div>${ents('notes','Bemerkungen','Bemerkung')}${ents('specials','Besonderheiten','Besonderheit')}
+    <div class="row" style="margin-top:16px"><button class="btn" data-a="savest">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button><div class="sp"></div><button class="btn danger small" data-a="delst">Löschen</button></div>`;
   }else if(m.t==='bulk'){
     h=`<h2>Mehrere Lernende einfügen</h2><div class="muted">Eine Zeile pro lernender Person: <b>Nachname, Vorname, Bemerkung</b> (Bemerkung ist freiwillig). Du kannst auch eine Liste aus Excel oder Numbers einfügen.</div>
     <textarea id="m_bulk" placeholder="Müller, Anna&#10;Schmidt, Ben, Nachteilsausgleich" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
@@ -1008,7 +1021,7 @@ function modalHtml(){
     <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" data-a="${m.t==='newver'?'domakever':'dodate'}">${m.t==='newver'?'Anlegen':'Speichern'}</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='newyear'){
-    const rows=m.rows.map((r,i)=>`<div style="padding:6px 0"><div class="row" style="flex-wrap:nowrap"><input type="checkbox" data-ny="take" data-i="${i}" ${r.take?'checked':''} style="width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)" aria-label="${r.abi?'ins Abi-Archiv':'übernehmen'}"><span class="muted" style="flex:none;width:64px;overflow-wrap:anywhere;font-size:14px">${esc(r.old)} →</span>${r.abi?`<span class="sp"><b>Abi-Archiv „Abi ${r.abiYear}“</b></span>`:`<input data-ny="rn" data-i="${i}" value="${esc(r.name)}" autocomplete="off">`}</div>${r.note?`<div class="muted" style="margin-left:38px;font-size:14px">${esc(r.note)}</div>`:''}</div>`).join('');
+    const rows=m.rows.map((r,i)=>`<div style="padding:6px 0"><div class="row" style="flex-wrap:nowrap"><input type="checkbox" data-ny="take" data-i="${i}" ${r.take?'checked':''} style="width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)" aria-label="${r.abi?'ins Abi-Archiv':'übernehmen'}"><span class="muted" style="flex:none;width:64px;overflow-wrap:anywhere;font-size:14px">${esc(r.old)} →</span>${r.abi?`<span class="sp"><b>Abi-Archiv „Abi ${r.abiYear}“</b></span>`:`<input data-ny="rn" data-i="${i}" value="${esc(r.name)}" autocomplete="off">`}</div>${r.note?`<div class="muted" style="margin-left:38px;font-size:14px">${esc(r.note)}</div>`:''}${!r.kurs?(()=>{const sc=(db.years.find(x=>x.id===m.src)||{classes:[]}).classes.find(z=>z.id===r.cid),cnt=Object.keys(r.rep||{}).length;return `<div style="margin-left:38px;margin-top:4px"><button class="btn sec small" data-a="repopen" data-i="${i}">Nicht versetzt${cnt?' ('+cnt+')':''} ${r.open?'▾':'▸'}</button></div>${r.open&&sc?`<div class="card" style="margin:8px 0 4px 38px;padding:10px 12px"><div class="muted">Wer nicht versetzt wird, setzt das Jahr in einer Klasse derselben Stufe fort:</div><label class="muted" style="display:block;margin:6px 0">Klasse im neuen Schuljahr<input data-ny="repname" data-i="${i}" value="${esc(r.repName)}" autocomplete="off"></label>${[...sc.students].sort(byStud).map(st=>`<label class="cb"><input type="checkbox" data-ny="rep" data-i="${i}" data-sid="${st.id}" ${r.rep[st.id]?'checked':''}><span>${esc(st.last)}${st.first?', '+esc(st.first):''}</span></label>`).join('')}</div>`:''}`})():''}</div>`).join('');
     h=`<h2>Neues Schuljahr</h2><div class="fgrid">
     <label class="full">Name<input data-ny="name" value="${esc(m.name)}" autocomplete="off"></label>
     <label>Beginn<span class="dw"><input type="date" data-ny="start" value="${m.start}"></span></label>
@@ -1034,13 +1047,14 @@ function fit(){
 }
 function render(){
   if(NZ.state!=='off'&&!(ui.tab==='funk'&&ui.fn==='noise'))nzStop();
-  const y0=$('#sc').scrollTop;
+  const y0=$('#sc').scrollTop,ov0=document.querySelector('.overlay'),o0=ov0?ov0.scrollTop:0;
   document.body.className='t-'+ui.tab;
   let html;
   try{html=({funk:viewFunk,kl:viewKl,pl:viewPl,set:viewSet})[ui.tab]()+modalHtml()}
   catch(err){ui.modal=null;ui.classId=null;html=`<div class="card err"><b>Anzeigefehler</b><div class="muted" style="margin-top:6px">${esc(err&&err.message)}</div><div class="muted">Bitte tippe unten auf einen Reiter, um weiterzumachen.</div></div>`}
   $('#hd').innerHTML=headerHtml();
   $('#app').innerHTML=html;
+  {const ov1=document.querySelector('.overlay');if(ov1&&o0)ov1.scrollTop=o0}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===ui.tab));
   fit();$('#sc').scrollTop=y0;
   if(ui.tab==='funk'&&ui.fn==='noise')nzPaint();
@@ -1104,20 +1118,24 @@ function applyField(el,commit){
   else if(f==='rnd.class'&&commit){ui.rndClass=el.value;db.prefs.lastRnd=el.value;save();ui.rndNote='';render()}
 }
 document.addEventListener('input',e=>{
+  {const se=e.target.dataset&&e.target.dataset.se;if(se&&ui.modal&&ui.modal[se])ui.modal[se][+e.target.dataset.i][e.target.dataset.k]=e.target.value}
   if(e.target.id==='pq'){ui.pq=e.target.value;filterPupils()}
   if(e.target.dataset.f&&e.target.type!=='checkbox'&&e.target.type!=='date'&&e.target.type!=='time'&&e.target.tagName!=='SELECT')applyField(e.target,false);
   const m=ui.modal;if(m&&m.t==='newyear'){
     const d=e.target.dataset;
     if(d.ny&&['name','start','h2','end'].includes(d.ny)&&e.target.type!=='date')m[d.ny]=e.target.value;
     if(d.ny==='rn')m.rows[+d.i].name=e.target.value;
+    if(d.ny==='repname')m.rows[+d.i].repName=e.target.value;
   }
 });
 document.addEventListener('change',e=>{
+  {const se=e.target.dataset&&e.target.dataset.se;if(se&&ui.modal&&ui.modal[se])ui.modal[se][+e.target.dataset.i][e.target.dataset.k]=e.target.value}
   applyField(e.target,true);
   const m=ui.modal;if(m&&m.t==='newyear'){
     const d=e.target.dataset;if(!d.ny)return;
     if(['name','start','h2','end'].includes(d.ny))m[d.ny]=e.target.value;
     else if(d.ny==='take')m.rows[+d.i].take=e.target.checked;
+    else if(d.ny==='rep'){const r=m.rows[+d.i];if(e.target.checked)r.rep[d.sid]=true;else delete r.rep[d.sid];render()}
     else if(d.ny==='rn')m.rows[+d.i].name=e.target.value;
     else if(d.ny==='src'){m.src=e.target.value;m.rows=promoteRows(m.src);render()}
   }
@@ -1150,7 +1168,7 @@ function promoteRows(srcId){
     }
     const st=stageOf(c.name),abi=!!st&&st.g>=13,to10=!!st&&st.g===10;
     return{cid:c.id,old:c.name,name:abi?'':nextName(c.name),take:true,abi,abiYear:abi?abiYearOf(s):0,merge:to10,
-      note:to10?'Alle 10er werden zu einer EF zusammengelegt (ohne Fach, ohne Raum).':''};
+      note:to10?'Alle 10er werden zu einer EF zusammengelegt (ohne Fach, ohne Raum).':'',rep:{},repName:c.name,open:false};
   });
 }
 function defaultNewYear(){
@@ -1176,7 +1194,9 @@ function act(a,b){
   if(a==='fn'){ui.fn=v;if(v==='stud')ui.rndClass=null;render();scTop();if(v==='noise')nzStart()}
   else if(a==='nzretry'){NZ.state='off';nzStart();nzPaint()}
   else if(a==='nzset'){ui.modal={t:'noise'};render()}
-  else if(a==='nzlevel'){const c=db.prefs.noise;c.level=v;c.thr=nzThrFor(c,v);save();render();nzPaint()}
+  else if(a==='nzlevel'){const c=db.prefs.noise;c.level=v;c.thr=nzThrFor(c,v);c.phaseOff=false;save();render();nzPaint()}
+  else if(a==='nzph'){const c=db.prefs.noise;if(c.level===v&&!c.phaseOff)c.phaseOff=true;else{c.level=v;c.thr=nzThrFor(c,v);c.phaseOff=false}save();render();nzPaint()}
+  else if(a==='nzmin'){db.prefs.nzMin=Math.min(180,Math.max(1,db.prefs.nzMin+(+v)));save();render()}
   else if(a==='nzreset'){const c=db.prefs.noise;db.prefs.noise=nzNorm({floor:c.floor,talk:c.talk,cal:c.cal});save();render();nzPaint()}
   else if(a==='nzcal'){
     if(NZ.state!=='on'){NZ.msg='Das Mikrofon ist noch nicht bereit.';NZ.msgUntil=Date.now()+4000;ui.modal=null;render();nzPaint();return}
@@ -1230,6 +1250,7 @@ function act(a,b){
   /* Klassen */
   else if(a==='pjump'){const tg=$('#pl-'+v),sc=$('#sc'),st=$('.pstick');if(tg&&sc)sc.scrollTop+=tg.getBoundingClientRect().top-sc.getBoundingClientRect().top-(st?st.offsetHeight:0)-4}
   else if(a==='kurs'){const c=classById(y,ui.classId);if(c){c.kurs=v==='1';save();render()}}
+  else if(a==='repopen'){const r=ui.modal.rows[+b.dataset.i];r.open=!r.open;render()}
   else if(a==='klv'){ui.klv=v;ui.classId=null;render();scTop()}
   else if(a==='abiopen'){ui.abiOpen=ui.abiOpen===id?null:id;render()}
   else if(a==='abidel'){const x=db.abi.find(z=>z.id===id);if(x&&confirm(`${x.name} (Abi ${x.year}) mit ${x.students.length} Lernenden aus dem Archiv löschen? Die Einträge im Schülerarchiv bleiben erhalten.`)){db.abi=db.abi.filter(z=>z!==x);ui.abiOpen=null;save();render()}}
@@ -1243,7 +1264,7 @@ function act(a,b){
   else if(a==='back'){ui.classId=null;ui.dupNote=false;render()}
   else if(a==='dupcls'){
     const c=classById(y,ui.classId);if(!c)return;
-    const nc={id:uid(),name:c.name,subject:'',room:c.room||'',kurs:c.kurs,stufe:c.stufe,h1:c.h1,h2:c.h2,students:c.students.map(t=>({id:uid(),pid:t.pid||t.id,last:t.last,first:t.first,note:t.note}))};
+    const nc={id:uid(),name:c.name,subject:'',room:c.room||'',kurs:c.kurs,stufe:c.stufe,h1:c.h1,h2:c.h2,students:c.students.map(t=>({id:uid(),pid:t.pid||t.id,last:t.last,first:t.first,notes:cloneEnt(t.notes),specials:cloneEnt(t.specials)}))};
     y.classes.push(nc);save();ui.classId=nc.id;ui.dupNote=true;render();scTop();
   }
   else if(a==='actcls'){const c=classById(y,id);if(c){c[db.prefs.hj===1?'h1':'h2']=true;save();render()}}
@@ -1259,12 +1280,14 @@ function act(a,b){
     const c=classById(y,ui.classId);if(!c)return;
     const last=$('#nl').value.trim(),first=$('#nf').value.trim(),note=$('#nn').value.trim();
     if(!last&&!first)return;
-    c.students.push({id:uid(),pid:pidFor(y,last,first),last,first,note});save();ui.focus='#nl';render();
+    c.students.push({id:uid(),pid:pidFor(y,last,first),last,first,notes:note?[{id:uid(),d:'',t:note}]:[],specials:[]});save();ui.focus='#nl';render();
   }
-  else if(a==='editst'){ui.modal={t:'student',id};render()}
+  else if(a==='editst'){const c=classById(y,ui.classId),st=c&&c.students.find(x=>x.id===id);ui.modal={t:'student',id,notes:(st?st.notes:[]).map(x=>({...x})),specials:(st?st.specials:[]).map(x=>({...x}))};render()}
+  else if(a==='addent'){const k=b.dataset.k,m=ui.modal;m[k].push({id:uid(),d:'',t:''});ui.focus=`[data-se="${k}"][data-i="${m[k].length-1}"][data-k="t"]`;render()}
+  else if(a==='delent'){const k=b.dataset.k,i=+b.dataset.i,m=ui.modal;if(m[k][i].t.trim()&&!confirm('Diesen Eintrag löschen?'))return;m[k].splice(i,1);render()}
   else if(a==='savest'){
     const c=classById(y,ui.classId),s=c.students.find(x=>x.id===ui.modal.id);
-    if(s){s.last=$('#m_last').value.trim();s.first=$('#m_first').value.trim();s.note=$('#m_note').value.trim();save()}
+    if(s){s.last=$('#m_last').value.trim();s.first=$('#m_first').value.trim();const cl=l=>l.map(x=>({id:x.id,d:validDate(x.d)?x.d:'',t:String(x.t||'').trim()})).filter(x=>x.t);s.notes=cl(ui.modal.notes);s.specials=cl(ui.modal.specials);save()}
     ui.modal=null;render();
   }
   else if(a==='delst'){
@@ -1278,7 +1301,7 @@ function act(a,b){
       line=line.trim();if(!line)return;
       const p=(line.includes('\t')?line.split('\t'):line.includes(';')?line.split(';'):line.split(',')).map(x=>x.trim());
       if(!p[0]&&!p[1])return;
-      c.students.push({id:uid(),pid:pidFor(y,p[0]||'',p[1]||''),last:p[0]||'',first:p[1]||'',note:p.slice(2).filter(Boolean).join(', ')});n++;
+      c.students.push({id:uid(),pid:pidFor(y,p[0]||'',p[1]||''),last:p[0]||'',first:p[1]||'',notes:(nt=>nt?[{id:uid(),d:'',t:nt}]:[])(p.slice(2).filter(Boolean).join(', ')),specials:[]});n++;
     });
     save();ui.modal=null;render();if(n)alert(n+' Lernende hinzugefügt.');
   }
@@ -1356,17 +1379,27 @@ function act(a,b){
     if(!validDate(m.start)||!validDate(m.end)||m.end<=m.start){alert('Bitte prüfe Beginn und Ende des Schuljahres.');return}
     const ny={id:uid(),name:m.name.trim(),start:m.start,h2:validDate(m.h2)?m.h2:'',end:m.end,holidays:[],classes:[],plans:[{id:uid(),from:m.start,cells:{}}]};
     const src=db.years.find(x=>x.id===m.src);
+    const reps=[];
     if(src)m.rows.filter(r=>r.take).forEach(r=>{
       const oc=classById(src,r.cid);if(!oc)return;
-      const cp=()=>oc.students.map(s=>({id:uid(),pid:s.pid||s.id,last:s.last,first:s.first,note:s.note}));
-      if(r.abi){db.abi.push({id:uid(),year:r.abiYear,name:oc.name,subject:oc.subject||'',room:oc.room||'',kurs:!!oc.kurs,students:cp()});return}
+      const rp=r.rep||{},keep=oc.students.filter(t=>!rp[t.id]),go=oc.students.filter(t=>rp[t.id]);
+      const mk=t=>({id:uid(),pid:t.pid||t.id,last:t.last,first:t.first,notes:cloneEnt(t.notes),specials:cloneEnt(t.specials)});
+      const cp=()=>keep.map(mk);
+      if(go.length&&!r.kurs)reps.push({name:(r.repName||'').trim()||oc.name,subject:oc.subject||'',room:oc.room||'',students:go.map(mk)});
+      if(r.abi){if(keep.length||!go.length)db.abi.push({id:uid(),year:r.abiYear,name:oc.name,subject:oc.subject||'',room:oc.room||'',kurs:!!oc.kurs,students:cp()});return}
       if(!r.name.trim())return;
       const nm=r.name.trim();
       if(r.kurs){ny.classes.push({id:uid(),name:nm,subject:oc.subject||'',room:oc.room||'',kurs:true,stufe:r.stufe,h1:true,h2:true,students:cp()});return}
+      if(!keep.length&&go.length)return;
       const subj=r.merge?'':(oc.subject||''),room=r.merge?'':(oc.room||'');
       const ex=ny.classes.find(z=>!z.kurs&&z.name.toLowerCase()===nm.toLowerCase()&&z.subject===subj);
       if(ex){cp().forEach(t=>{if(!ex.students.some(z=>z.pid===t.pid))ex.students.push(t)});return}
       ny.classes.push({id:uid(),name:nm,subject:subj,room,kurs:false,stufe:'EF',h1:true,h2:true,students:cp()});
+    });
+    reps.forEach(g=>{
+      let ex=ny.classes.find(z=>!z.kurs&&z.name.toLowerCase()===g.name.toLowerCase()&&z.subject===g.subject);
+      if(!ex){ex={id:uid(),name:g.name,subject:g.subject,room:g.room,kurs:false,stufe:'EF',h1:true,h2:true,students:[]};ny.classes.push(ex)}
+      g.students.forEach(t=>{if(!ex.students.some(z=>z.pid===t.pid))ex.students.push(t)});
     });
     db.years.push(ny);db.prefs.year=ny.id;db.prefs.hj=1;ui.planVer=null;ui.classId=null;save();ui.modal=null;render();
   }
