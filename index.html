@@ -130,7 +130,27 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .nzlight{flex:none;background:#241a33;border-radius:40px;padding:24px 28px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:18px;margin:0}
 .lamp{width:min(15vh,26vw,190px);aspect-ratio:1;border-radius:50%;opacity:.14}
 #lr{background:#ff2d2d}#ly{background:#ffd600}#lg{background:#2ecc40}
-.nzword{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,11vw,170px);font-weight:700;line-height:1.1;text-align:center}
+.nzph{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
+.nzph .chips{margin:2px 0}
+.nzph .chip{font-size:15px;padding:0 11px}
+.nzright{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.nzphase{font-size:clamp(22px,5vw,60px);font-weight:700;color:var(--acc);text-align:center;line-height:1.15}
+.nzphase.done{color:#d62828}
+.nzword{min-width:0;min-height:1.2em;font-size:clamp(34px,11vw,170px);font-weight:700;line-height:1.1;text-align:center}
+/* Gruppen, Münze, Würfel, Stoppuhr */
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.gcard{margin:0!important}
+.gh{font-weight:700;color:var(--acc);font-size:19px;margin-bottom:4px}
+.gn{padding:6px 0;font-size:20px;border-top:1px solid var(--line)}
+.coin{width:min(70vw,46vh,380px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#e8b830 60%,#b98a12);border:10px solid #d4a017;box-shadow:inset 0 0 0 6px rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:clamp(40px,min(11vw,8vh),100px);font-weight:700;color:#6b4a00}
+.coin.flip{animation:cflip 1s ease-out}
+@keyframes cflip{0%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(900deg) translateY(-40px)}100%{transform:rotateY(1800deg) translateY(0)}}
+.dice{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;color:var(--acc)}
+.die{height:auto;aspect-ratio:1}
+.dice.roll .die{animation:droll .6s ease-out}
+@keyframes droll{0%{transform:rotate(-200deg) scale(.5);opacity:.3}100%{transform:none;opacity:1}}
+.lap{display:flex;gap:12px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lap:last-child{border-bottom:0}
 .nzword.sup{color:#2e9d4f}.nzword.loud{color:#d62828}
 .nzstatus{font-size:14px;color:var(--mute);min-height:20px}
 .nzstatus.big{font-size:clamp(22px,4vw,36px);font-weight:700;color:var(--acc);text-align:center;padding:6px 0}
@@ -245,14 +265,14 @@ function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
 
 /* ---------- Daten ---------- */
 const NZD={floor:-60,talk:-35,level:'einzel',thr:-47,ignore:3,y2r:10,redRamp:15,recover:10,greenSec:60,superMin:3,cal:''};
-const NZ_FRAC={still:.35,einzel:.6,partner:.9};
+const NZ_FRAC={still:.35,einzel:.6,partner:.9,gruppe:1.15};
 const NZ_UNIT={ignore:'s',y2r:'s',redRamp:'s',recover:'s',greenSec:'s',superMin:'Min.'};
 const NZ_RANGE={ignore:[1,10],y2r:[3,60],redRamp:[3,60],recover:[3,60],greenSec:[5,600],superMin:[1,60]};
 function nzNorm(o){
   const n=Object.assign({},NZD,(o&&typeof o==='object')?o:{});
   for(const k of ['floor','talk','thr'])if(!isFinite(+n[k]))n[k]=NZD[k];else n[k]=+n[k];
   for(const k in NZ_RANGE){const v=Math.round(+n[k]);n[k]=isFinite(v)?Math.min(NZ_RANGE[k][1],Math.max(NZ_RANGE[k][0],v)):NZD[k]}
-  if(!['still','einzel','partner','custom'].includes(n.level))n.level='einzel';
+  if(!['still','einzel','partner','gruppe','custom'].includes(n.level))n.level='einzel';
   if(n.talk<n.floor+6)n.talk=n.floor+6;
   n.cal=String(n.cal||'');
   if(!(o&&isFinite(+o.thr)))n.thr=nzThrFor(n,n.level==='custom'?'einzel':n.level);
@@ -262,7 +282,7 @@ function nzThrFor(c,level){return c.floor+NZ_FRAC[level]*(c.talk-c.floor)}
 const nzLo=c=>c.floor-5,nzHi=c=>c.talk+20;
 const nzPct=(c,d)=>Math.min(100,Math.max(0,(d-nzLo(c))/(nzHi(c)-nzLo(c))*100));
 
-function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],abi:[],pupils:[],prefs:{year:null,hj:1,clockMode:'digital',lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],abi:[],pupils:[],prefs:{year:null,hj:1,clockMode:'digital',groupSize:4,diceN:2,lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
 function normDb(d){
   const b=emptyDb();if(!d||typeof d!=='object')return b;
   const s=d.settings||{};
@@ -273,18 +293,18 @@ function normDb(d){
   b.years=(Array.isArray(d.years)?d.years:[]).map(y=>({
     id:y.id||uid(),name:String(y.name||''),start:y.start||'',h2:y.h2||'',end:y.end||'',
     holidays:(Array.isArray(y.holidays)?y.holidays:[]).map(h=>({id:h.id||uid(),name:String(h.name||''),from:h.from||'',to:h.to||''})),
-    classes:(Array.isArray(y.classes)?y.classes:[]).map(c=>({id:c.id||uid(),name:String(c.name||''),subject:String(c.subject||''),room:String(c.room||''),h1:c.h1!==false,h2:c.h2!==false,
+    classes:(Array.isArray(y.classes)?y.classes:[]).map(c=>({id:c.id||uid(),name:String(c.name||''),subject:String(c.subject||''),room:String(c.room||''),kurs:!!c.kurs,stufe:['EF','Q1','Q2'].includes(c.stufe)?c.stufe:'EF',h1:c.h1!==false,h2:c.h2!==false,
       students:(Array.isArray(c.students)?c.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||''),last:String(t.last||''),first:String(t.first||''),note:String(t.note||'')}))})),
     plans:(Array.isArray(y.plans)&&y.plans.length?y.plans:[{from:y.start,cells:{}}]).map(p=>({id:p.id||uid(),from:p.from||y.start||'',cells:(p.cells&&typeof p.cells==='object')?p.cells:{}}))
   }));
   b.years.forEach(y=>{const m={};y.classes.forEach(c=>c.students.forEach(t=>{if(t.pid)m[(t.last+'|'+t.first).toLowerCase()]=t.pid}));
     y.classes.forEach(c=>c.students.forEach(t=>{if(!t.pid){const k=(t.last+'|'+t.first).toLowerCase();t.pid=m[k]||(m[k]=t.id)}}))});
-  b.abi=(Array.isArray(d.abi)?d.abi:[]).map(a=>({id:a.id||uid(),year:+a.year||0,name:String(a.name||''),subject:String(a.subject||''),room:String(a.room||''),
+  b.abi=(Array.isArray(d.abi)?d.abi:[]).map(a=>({id:a.id||uid(),year:+a.year||0,name:String(a.name||''),subject:String(a.subject||''),room:String(a.room||''),kurs:!!a.kurs,
     students:(Array.isArray(a.students)?a.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||t.id||''),last:String(t.last||''),first:String(t.first||''),note:String(t.note||'')}))}));
   b.pupils=(Array.isArray(d.pupils)?d.pupils:[]).map(q=>({id:String(q.id||uid()),last:String(q.last||''),first:String(q.first||''),note:String(q.note||''),
     hist:(Array.isArray(q.hist)?q.hist:[]).map(h=>({yid:String(h.yid||''),cid:String(h.cid||''),y:String(h.y||''),sy:+h.sy||0,c:String(h.c||'')}))}));
   const p=d.prefs||{};
-  b.prefs={year:p.year||null,hj:p.hj===2?2:1,clockMode:p.clockMode==='analog'?'analog':'digital',noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
+  b.prefs={year:p.year||null,hj:p.hj===2?2:1,clockMode:p.clockMode==='analog'?'analog':'digital',groupSize:(+p.groupSize>=1&&+p.groupSize<=30)?Math.floor(+p.groupSize):4,diceN:(+p.diceN>=1&&+p.diceN<=6)?Math.floor(+p.diceN):2,noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
   return b;
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normDb(JSON.parse(raw))}catch(e){}return emptyDb()}
@@ -309,7 +329,7 @@ const lastBackup=()=>{try{return localStorage.getItem('schulalltag-backup')}catc
 function markBackup(){try{localStorage.setItem('schulalltag-backup',today())}catch(e){}}
 
 /* ---------- Zustand ---------- */
-const ui={tab:'funk',fn:null,timer:{state:'idle',left:0,end:0,flash:false},classId:null,dupNote:false,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null,klv:'klassen',abiOpen:null,pq:''};
+const ui={tab:'funk',fn:null,timer:{state:'idle',left:0,end:0,flash:false},classId:null,dupNote:false,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null,klv:'klassen',abiOpen:null,pq:'',grp:null,coin:null,coinTally:{K:0,Z:0},dice:null};
 
 /* ---------- Hilfsfunktionen Schuljahr / Plan ---------- */
 function yearOn(d){return db.years.find(y=>validDate(y.start)&&validDate(y.end)&&y.start<=d&&d<=y.end)||null}
@@ -426,7 +446,11 @@ const FN=[
   {id:'nn',ic:'🔢',t:'Zufallszahl bis …'},
   {id:'stud',ic:'🙋',t:'Zufällige Auswahl'},
   {id:'timer',ic:'⏲️',t:'Timer'},
-  {id:'noise',ic:'🚦',t:'Lärmampel'}];
+  {id:'noise',ic:'🚦',t:'Lärmampel'},
+  {id:'groups',ic:'🧑‍🤝‍🧑',t:'Gruppen einteilen'},
+  {id:'coin',ic:'🪙',t:'Münzwurf'},
+  {id:'dice',ic:'🎲',t:'Würfel'},
+  {id:'stop',ic:'⏱️',t:'Stoppuhr'}];
 const T=ui.timer;
 const fmtT=sec=>p2(Math.floor(sec/60))+':'+p2(sec%60);
 function tLeft(){
@@ -441,9 +465,9 @@ function liveShort(){
   return s.k==='lesson'?`noch ${s.rem} Min.`:s.k==='free'?`Freistunde · noch ${s.rem} Min.`:s.k==='before'?`Beginn ${s.at}`:s.k==='pause'?'Pause':s.k==='end'?'Feierabend':'';
 }
 function viewFunk(){
-  if(ui.fn&&FN.some(f=>f.id===ui.fn))return `<div class="fv">${({live:fnLive,clock:fnClock,nn:fnNN,stud:fnStud,timer:fnTimer,noise:fnNoise})[ui.fn]()}</div>`;
+  if(ui.fn&&FN.some(f=>f.id===ui.fn))return `<div class="fv">${({live:fnLive,clock:fnClock,nn:fnNN,stud:fnStud,timer:fnTimer,noise:fnNoise,groups:fnGroups,coin:fnCoin,dice:fnDice,stop:fnStop})[ui.fn]()}</div>`;
   ui.fn=null;
-  return `<div class="ftiles">${FN.map(f=>`<button class="ftile" data-a="fn" data-v="${f.id}"><span class="fic">${f.ic}</span><span class="ft">${f.t}</span>${f.id==='live'?`<span class="fs" id="tl-live">${esc(liveShort())}</span>`:f.id==='clock'?`<span class="fs" id="tl-clock">${esc(clockShort())}</span>`:f.id==='timer'?`<span class="fs" id="tl-timer">${esc(timerSub())}</span>`:'<span class="fs"></span>'}</button>`).join('')}</div>`;
+  return `<div class="ftiles">${FN.map(f=>`<button class="ftile" data-a="fn" data-v="${f.id}"><span class="fic">${f.ic}</span><span class="ft">${f.t}</span>${f.id==='live'?`<span class="fs" id="tl-live">${esc(liveShort())}</span>`:f.id==='stop'?`<span class="fs" id="tl-stop">${esc(swSub())}</span>`:f.id==='clock'?`<span class="fs" id="tl-clock">${esc(clockShort())}</span>`:f.id==='timer'?`<span class="fs" id="tl-timer">${esc(timerSub())}</span>`:'<span class="fs"></span>'}</button>`).join('')}</div>`;
 }
 const DOW=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const clockShort=()=>{const n=now();return p2(n.getHours())+':'+p2(n.getMinutes())};
@@ -510,6 +534,81 @@ function fnTimer(){
   else if(st==='pause')ctrl=`<div class="row" style="gap:12px"><button class="btn big xl sp" style="margin:0" data-a="tresume">Weiter</button><button class="btn sec big xl sp" style="margin:0" data-a="treset">Zurücksetzen</button></div>`;
   else ctrl=`<div class="row" style="gap:12px"><button class="btn big xl sp" style="margin:0" data-a="tstart">Noch einmal (${mins} Min.)</button><button class="btn sec big xl sp" style="margin:0" data-a="treset">Zurücksetzen</button></div>`;
   return `<div class="card fvbox tbox ${st==='done'?'done':''} ${flash?'flash':''}"><div class="tmr fit" id="tmr">${fmtT(tLeft())}</div></div>${ctrl}`;
+}
+
+/* ---------- Gruppen, Münze, Würfel, Stoppuhr ---------- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fnGroups(){
+  const {y,list}=liveYearClasses();
+  if(!y||!list.length)return `<div class="card"><div class="muted">Lege zuerst Klassen mit Lernenden an.</div></div>`;
+  const selId=list.some(c=>c.id===ui.rndClass)?ui.rndClass:(liveClassGuess(y)||db.prefs.lastRnd||null);
+  const sel=list.find(c=>c.id===selId)||list[0];
+  const k=db.prefs.groupSize,n=sel.students.length,g=ui.grp&&ui.grp.cid===sel.id?ui.grp:null;
+  return `<div class="card"><select data-f="rnd.class" style="width:100%;height:var(--fh)">${list.map(c=>`<option value="${c.id}"${c.id===sel.id?' selected':''}>${esc(classLabel(c))} (${c.students.length})</option>`).join('')}</select>
+    <div class="row" style="justify-content:center;gap:14px;margin-top:12px"><button class="btn sec step" data-a="gstep" data-v="-1" aria-label="Eine Person weniger">−</button>
+    <label class="muted" style="text-align:center">Lernende pro Gruppe<input id="gsize" data-f="pref.gsize" type="number" inputmode="numeric" min="1" max="30" value="${k}" style="display:block;width:96px;text-align:center;font-size:24px;font-weight:700;margin-top:2px"></label>
+    <button class="btn sec step" data-a="gstep" data-v="1" aria-label="Eine Person mehr">+</button></div>
+    <div class="chips" style="justify-content:center;margin-top:12px">${[2,3,4,5,6].map(m=>`<button class="chip ${m===k?'on':''}" data-a="gset" data-v="${m}">${m}</button>`).join('')}</div>
+    <div class="muted" style="text-align:center">${n?`${n} Lernende ergeben ${Math.ceil(n/k)} Gruppe${Math.ceil(n/k)===1?'':'n'}. Die Gruppen sind möglichst gleich groß.`:'In dieser Klasse sind noch keine Lernenden eingetragen.'}</div></div>
+  <button class="btn big xl" data-a="mkgroups"${n?'':' disabled'}>${g?'Neu mischen':'Gruppen bilden'}</button>
+  ${g?`<div class="ggrid">${g.list.map((m,i)=>`<div class="card gcard"><div class="gh">Gruppe ${i+1}</div>${m.map(nm=>`<div class="gn fit">${esc(nm)}</div>`).join('')}</div>`).join('')}</div>
+  <button class="btn sec big" data-a="gimg">Als Bild weitergeben</button>`:''}`;
+}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function shareImage(cv,name){
+  cv.toBlob(async bl=>{
+    if(!bl)return;const f=new File([bl],name,{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(err){if(err&&err.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  },'image/png');
+}
+function groupsImage(){
+  const g=ui.grp;if(!g||!g.list.length)return;
+  const W=1200,pad=40,gap=24,cols=Math.min(3,g.list.length),cw=(W-2*pad-(cols-1)*gap)/cols,F='-apple-system,system-ui,sans-serif';
+  const rows=[];for(let i=0;i<g.list.length;i+=cols)rows.push(g.list.slice(i,i+cols));
+  const rh=r=>70+Math.max(...r.map(m=>m.length))*46+20;
+  const H=pad*2+80+rows.reduce((a,r)=>a+rh(r),0)+(rows.length-1)*gap;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';
+  x.fillStyle='#4a2a73';x.font='700 44px '+F;x.fillText('Gruppen '+g.cls,pad,pad);
+  let y=pad+80;
+  rows.forEach(r=>{const h=rh(r);
+    r.forEach((m,i)=>{const X=pad+i*(cw+gap);
+      x.fillStyle='#f0e6fa';rr(x,X,y,cw,h,22);x.fill();
+      x.fillStyle='#6a2f9a';x.font='700 34px '+F;x.fillText('Gruppe '+(g.list.indexOf(m)+1),X+22,y+18);
+      x.fillStyle='#1f1830';let yy=y+70;
+      m.forEach(nm=>{let fs=30;x.font=fs+'px '+F;while(x.measureText(nm).width>cw-44&&fs>12){fs--;x.font=fs+'px '+F}x.fillText(nm,X+22,yy+(30-fs)/2);yy+=46});
+    });y+=h+gap});
+  shareImage(cv,'gruppen-'+String(g.cls).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'-')+'.png');
+}
+function fnCoin(){
+  const c=ui.coin,t=ui.coinTally;
+  return `<div class="card fvbox"><div class="coin${c?' flip':''}" id="coin">${c?c.r:'?'}</div></div>
+  <div class="muted" style="text-align:center;font-size:19px">Kopf: <b>${t.K}</b> · Zahl: <b>${t.Z}</b>${t.K+t.Z?` <button class="btn sec small" data-a="coinreset" style="margin-left:10px">Zähler zurücksetzen</button>`:''}</div>
+  <button class="btn big xl" data-a="flip">Münze werfen</button>`;
+}
+const PIPS={0:[],1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+const dieSvg=(v,w)=>`<svg class="die" viewBox="0 0 100 100" style="width:${w}" role="img" aria-label="Würfel ${v||'leer'}"><rect x="3" y="3" width="94" height="94" rx="18" fill="#fff" stroke="currentColor" stroke-width="4"/>${PIPS[v].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8.5" fill="currentColor"/>`).join('')}</svg>`;
+function fnDice(){
+  const n=db.prefs.diceN,d=ui.dice&&ui.dice.length===n?ui.dice:null;
+  const w=n===1?'min(340px,55vw,40vh)':n===2?'min(280px,40vw,32vh)':'min(200px,28vw,24vh)';
+  const vals=d||Array.from({length:n},()=>0);
+  return `<div class="card"><div class="muted" style="text-align:center">Anzahl der Würfel</div><div class="seg full" style="margin-top:6px">${[1,2,3,4,5,6].map(k=>`<button data-a="dn" data-v="${k}" class="${k===n?'on':''}">${k}</button>`).join('')}</div></div>
+  <div class="card fvbox"><div class="dice${d?' roll':''}">${vals.map(v=>dieSvg(v,w)).join('')}</div></div>
+  ${d&&n>1?`<div style="text-align:center;font-size:26px;font-weight:700;color:var(--acc)">Summe: ${d.reduce((a,b)=>a+b,0)}</div>`:''}
+  <button class="btn big xl" data-a="roll">Würfeln</button>`;
+}
+const SW={state:'idle',t0:0,acc:0,laps:[]};
+const swMs=()=>SW.state==='run'?SW.acc+Date.now()-SW.t0:SW.acc;
+function fmtSW(ms){const t=Math.floor(ms/100)%10,s=Math.floor(ms/1000)%60,m=Math.floor(ms/60000)%60,h=Math.floor(ms/3600000);return (h?h+':'+p2(m):p2(m))+':'+p2(s)+','+t}
+const swSub=()=>SW.state==='run'?fmtSW(swMs()).slice(0,-2):SW.state==='pause'?fmtSW(swMs()).slice(0,-2)+' · Stopp':'';
+function fnStop(){
+  const st=SW.state;
+  const ctrl=st==='run'?`<div class="row" style="gap:12px"><button class="btn big xl sp" style="margin:0" data-a="swlap">Runde</button><button class="btn sec big xl sp" style="margin:0" data-a="swstop">Stopp</button></div>`
+    :st==='pause'?`<div class="row" style="gap:12px"><button class="btn big xl sp" style="margin:0" data-a="swgo">Weiter</button><button class="btn sec big xl sp" style="margin:0" data-a="swreset">Zurücksetzen</button></div>`
+    :`<button class="btn big xl" data-a="swgo">Start</button>`;
+  const laps=SW.laps.map((t,i)=>`<div class="lap"><span>Runde ${i+1}</span><span>+${fmtSW(t-(i?SW.laps[i-1]:0))}</span><b>${fmtSW(t)}</b></div>`).reverse().join('');
+  return `<div class="card fvbox tbox"><div class="tmr fit" id="swt">${fmtSW(swMs())}</div></div>${ctrl}${laps?`<div class="card">${laps}</div>`:''}`;
 }
 
 /* ---------- Lärmampel ---------- */
@@ -619,23 +718,36 @@ function nzPaint(){
     st.classList.toggle('big',!!NZ.cal);
   }
   const rt=$('#nzretry');if(rt)rt.hidden=NZ.state!=='err';
+  nzPhasePaint();
+}
+const NZ_PH=[['still','Stillarbeit'],['einzel','Einzelarbeit'],['partner','Partnerarbeit'],['gruppe','Gruppenarbeit']];
+const nzPhaseName=c=>{const x=NZ_PH.find(p=>p[0]===c.level);return x?x[1]:'Eigene Schwelle'};
+function nzPhasePaint(){
+  const el=$('#nzphase');if(!el)return;
+  let t=nzPhaseName(db.prefs.noise);
+  if(T.state==='run')t+=' · '+fmtT(tLeft());else if(T.state==='pause')t+=' · '+fmtT(T.left);else if(T.state==='done')t+=' · Zeit um';
+  if(el.textContent!==t)el.textContent=t;
+  el.classList.toggle('done',T.state==='done');
 }
 function meterHtml(){return `<div class="nzmeter"><div class="nzfill"></div><div class="nzthr"></div></div>`}
 function fnNoise(){
+  const c=db.prefs.noise,idle=T.state==='idle';
   return `<div class="nz">
     <div class="nzbar"><div class="nzstatus" id="nzstatus"></div>${meterHtml()}
       <button class="btn small" id="nzretry" data-a="nzretry" hidden style="margin-top:6px">Erneut versuchen</button></div>
+    <div class="nzph"><div class="chips">${NZ_PH.map(p=>`<button class="chip ${c.level===p[0]?'on':''}" data-a="nzlevel" data-v="${p[0]}">${p[1]}</button>`).join('')}</div>
+      <div class="chips">${idle?[5,10,15,20].map(m=>`<button class="chip" data-a="nzt" data-v="${m}">⏲ ${m} Min.</button>`).join(''):`<button class="chip on" data-a="nzt" data-v="0">⏲ Timer beenden</button>`}</div></div>
     <div class="nzmain">
       <div class="nzlight card"><div class="lamp" id="lr"></div><div class="lamp" id="ly"></div><div class="lamp" id="lg"></div></div>
-      <div class="nzword" id="nzword" aria-live="polite"></div>
+      <div class="nzright"><div class="nzphase" id="nzphase"></div><div class="nzword" id="nzword" aria-live="polite"></div></div>
     </div></div>`;
 }
 function nzModal(){
   const c=db.prefs.noise;
   const sl=(k,label,hint)=>`<label class="nzs"><span>${label}: <b id="nzv-${k}">${c[k]} ${NZ_UNIT[k]}</b></span><input type="range" data-f="nz.${k}" min="${NZ_RANGE[k][0]}" max="${NZ_RANGE[k][1]}" step="1" value="${c[k]}"><span class="muted">${hint}</span></label>`;
   return `<h2>Einstellungen Lärmampel</h2>
-  <div class="sect" style="margin-top:10px">Lautstärke-Ziel</div>
-  <div class="seg full"><button data-a="nzlevel" data-v="still" class="${c.level==='still'?'on':''}">Stillarbeit</button><button data-a="nzlevel" data-v="einzel" class="${c.level==='einzel'?'on':''}">Einzelarbeit</button><button data-a="nzlevel" data-v="partner" class="${c.level==='partner'?'on':''}">Partnerarbeit</button></div>
+  <div class="sect" style="margin-top:10px">Arbeitsphase (Lautstärke-Ziel)</div>
+  <div class="seg full"><button data-a="nzlevel" data-v="still" class="${c.level==='still'?'on':''}">Stillarbeit</button><button data-a="nzlevel" data-v="einzel" class="${c.level==='einzel'?'on':''}">Einzelarbeit</button><button data-a="nzlevel" data-v="partner" class="${c.level==='partner'?'on':''}">Partnerarbeit</button><button data-a="nzlevel" data-v="gruppe" class="${c.level==='gruppe'?'on':''}">Gruppenarbeit</button></div>
   <label class="nzs" style="margin-top:12px"><span>Schwelle genau einstellen</span>${meterHtml()}<input type="range" data-f="nz.thr" min="0" max="100" step="1" value="${Math.round(nzPct(c,c.thr))}"><span class="muted">Links ist leiser, rechts lauter. Der Strich im Balken ist die Schwelle.</span></label>
   <div class="sect">Kalibrierung</div>
   <div class="muted">${c.cal?'Zuletzt kalibriert am '+fmt(c.cal)+'.':'Noch nicht kalibriert, es gelten Standardwerte.'} Dabei misst die App erst 5 Sekunden Stille und dann 5 Sekunden normales Sprechen. Danach passen die Stufen zu deinem Raum und deinem iPad.</div>
@@ -732,7 +844,7 @@ function viewKl(){
   const act=y.classes.filter(c=>active(c,hj)).sort(byName),inact=y.classes.filter(c=>!active(c,hj)).sort(byName);
   const groups=groupBySubject(act),showHead=showHeads(groups);
   return klNav()+`<div class="muted">Klassen im ${hj}. Halbjahr, Schuljahr ${esc(y.name)}. Tippe auf eine Klasse, um Lernende einzutragen.</div>
-  ${act.length?groups.map(g=>(showHead?`<div class="sect" style="margin-top:14px">${esc(g.name)}</div>`:'')+`<div class="tiles">${g.list.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span>${(c.room||'').trim()?`<span class="muted ci">${esc(c.room.trim())}</span>`:''}<span class="muted">${c.students.length} Lernende${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`).join(''):`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
+  ${act.length?groups.map(g=>(showHead?`<div class="sect" style="margin-top:14px">${esc(g.name)}</div>`:'')+`<div class="tiles">${g.list.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span>${(c.room||'').trim()?`<span class="muted ci">${esc(c.room.trim())}</span>`:''}<span class="muted">${c.students.length} Lernende${c.kurs?' · Kurs '+c.stufe:''}${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`).join(''):`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
   <div class="card"><h2>Klasse hinzufügen</h2><div class="row" style="margin-top:8px"><input id="newcls" class="sp" placeholder="z. B. 5a, EF, Q1" autocomplete="off" autocapitalize="off"><button class="btn" data-a="addcls">Hinzufügen</button></div>
   ${hj===2?`<div class="muted" style="margin-top:6px">Eine neue Klasse gilt dann nur im 2. Halbjahr.</div>`:''}</div>
   ${inact.length?`<div class="sect">In diesem Halbjahr nicht aktiv</div><div class="card">${inact.map(c=>`<div class="row" style="padding:6px 0"><span class="sp"><b>${esc(classLabel(c))}</b> <span class="muted">${c.students.length} Lernende</span></span><button class="btn sec small" data-a="actcls" data-id="${c.id}">Hier aktivieren</button></div>`).join('')}</div>`:''}`;
@@ -746,6 +858,9 @@ function viewClass(y,c){
     <label>Fach<select data-f="cls.subject"><option value="">– kein Fach –</option>${db.settings.subjects.map(x=>`<option value="${x.id}"${x.id===c.subject?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
     <label>Raum<input data-f="cls.room" value="${esc(c.room)}" autocomplete="off"></label></div>
     ${db.settings.subjects.length?'':`<div class="muted">Es sind noch keine Fächer angelegt. <button class="btn sec small" data-a="goset">Fächer in den Einstellungen anlegen</button></div>`}
+    <div class="muted" style="margin-top:12px">Art:</div>
+    <div class="seg" style="margin-top:6px"><button data-a="kurs" data-v="0" class="${c.kurs?'':'on'}">Klasse</button><button data-a="kurs" data-v="1" class="${c.kurs?'on':''}">Kurs (Oberstufe)</button></div>
+    ${c.kurs?`<label class="muted" style="display:block;margin-top:8px">Stufe des Kurses<select data-f="cls.stufe" style="display:block;margin-top:4px;height:var(--fh)">${['EF','Q1','Q2'].map(x=>`<option${x===c.stufe?' selected':''}>${x}</option>`).join('')}</select></label><div class="muted" style="margin-top:6px">Ein Kurs wird im neuen Schuljahr unverändert in die nächste Stufe übernommen (EF, dann Q1, dann Q2).</div>`:''}
     <div class="muted" style="margin-top:12px">Diese Klasse gibt es im:</div>
     <div class="chips"><button class="chip ${c.h1?'on':''}" data-a="tgh" data-v="1">1. Halbjahr</button><button class="chip ${c.h2?'on':''}" data-a="tgh" data-v="2">2. Halbjahr</button></div></div>
   <div class="sect">Lernende (${st.length})</div>
@@ -893,7 +1008,7 @@ function modalHtml(){
     <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" data-a="${m.t==='newver'?'domakever':'dodate'}">${m.t==='newver'?'Anlegen':'Speichern'}</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='newyear'){
-    const rows=m.rows.map((r,i)=>`<div class="row" style="padding:6px 0;flex-wrap:nowrap"><input type="checkbox" data-ny="take" data-i="${i}" ${r.take?'checked':''} style="width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)" aria-label="${r.abi?'ins Abi-Archiv':'übernehmen'}"><span class="muted" style="flex:none;width:64px">${esc(r.old)} →</span>${r.abi?`<span class="sp"><b>Abi-Archiv „Abi ${r.abiYear}“</b></span>`:`<input data-ny="rn" data-i="${i}" value="${esc(r.name)}" autocomplete="off">`}</div>`).join('');
+    const rows=m.rows.map((r,i)=>`<div style="padding:6px 0"><div class="row" style="flex-wrap:nowrap"><input type="checkbox" data-ny="take" data-i="${i}" ${r.take?'checked':''} style="width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)" aria-label="${r.abi?'ins Abi-Archiv':'übernehmen'}"><span class="muted" style="flex:none;width:64px;overflow-wrap:anywhere;font-size:14px">${esc(r.old)} →</span>${r.abi?`<span class="sp"><b>Abi-Archiv „Abi ${r.abiYear}“</b></span>`:`<input data-ny="rn" data-i="${i}" value="${esc(r.name)}" autocomplete="off">`}</div>${r.note?`<div class="muted" style="margin-left:38px;font-size:14px">${esc(r.note)}</div>`:''}</div>`).join('');
     h=`<h2>Neues Schuljahr</h2><div class="fgrid">
     <label class="full">Name<input data-ny="name" value="${esc(m.name)}" autocomplete="off"></label>
     <label>Beginn<span class="dw"><input type="date" data-ny="start" value="${m.start}"></span></label>
@@ -901,7 +1016,7 @@ function modalHtml(){
     <label>Ende<span class="dw"><input type="date" data-ny="end" value="${m.end}"></span></label></div>
     ${db.years.length?`<div class="sect" style="margin-top:16px">Klassen übernehmen</div>
     <label class="muted">Aus Schuljahr<select data-ny="src" style="width:100%;height:var(--fh);margin-top:4px"><option value="">Nichts übernehmen, leer starten</option>${[...db.years].sort((a,b)=>a.start<b.start?-1:1).map(x=>`<option value="${x.id}"${x.id===m.src?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
-    ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken gesetzt = Klasse mit allen Lernenden übernehmen. Die Klassen rücken automatisch eine Stufe hoch (nach Klasse 10 folgen EF, Q1, Q2). Haben mehrere Klassen danach denselben Namen (alle 10er werden zu „EF“), werden sie zu einer großen Klasse zusammengelegt. Die Q2 kommt ins Abi-Archiv. Du kannst jeden Namen ändern oder den Haken entfernen.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
+    ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken gesetzt = übernehmen. Klassen bis 10 rücken eine Stufe hoch und behalten ihren Buchstaben. Alle 10er werden zu einer großen EF zusammengelegt. Diese EF läuft als eine Klasse weiter zur Q1 und Q2 und kommt danach gemeinsam ins Abi-Archiv. Kurse der Oberstufe legst du selbst an. Sie werden unverändert in die nächste Stufe übernommen. Du kannst jeden Namen ändern oder den Haken entfernen.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
     <div class="row" style="margin-top:14px"><button class="btn" data-a="donewy">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }
   return `<div class="overlay" data-a="ovl"><div class="sheet${m.t==='cell'||m.t==='noise'?' wide':''}">${h}</div></div>`;
@@ -938,11 +1053,15 @@ function timerTick(){
   const tt=$('#tl-timer');if(tt){const t=timerSub();if(tt.textContent!==t)tt.textContent=t}
 }
 setInterval(()=>{
-  timerTick();clockTick();
+  timerTick();clockTick();nzPhasePaint();
   const el=$('#live');
   if(el){const h=liveHtml();if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;fit()}}
   const tl=$('#tl-live');if(tl){const t=liveShort();if(tl.textContent!==t)tl.textContent=t}
 },250);
+setInterval(()=>{
+  const e=$('#swt');if(e){const t=fmtSW(swMs());if(e.textContent!==t){const l=e.textContent.length!==t.length;e.textContent=t;if(l)fit()}}
+  const tl=$('#tl-stop');if(tl){const t=swSub();if(tl.textContent!==t)tl.textContent=t}
+},100);
 
 /* ---------- Eingaben ---------- */
 /* Zeit- und Datumsfelder: Die Seite wird erst neu aufgebaut, wenn die Auswahl geschlossen ist,
@@ -974,8 +1093,10 @@ function applyField(el,commit){
     save();nzPaint();
   }
   else if(f==='pref.tmin'){const n=Math.floor(+el.value);if(n>=1&&n<=180){db.prefs.timerMin=n;save();const d=$('#tmr');if(d&&T.state==='idle')d.textContent=fmtT(n*60)}}
+  else if(f==='pref.gsize'){const n=Math.floor(+el.value);if(n>=1&&n<=30){db.prefs.groupSize=n;save();if(commit)render()}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
   else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;ui.dupNote=false;save();render()}}
+  else if(f==='cls.stufe'&&y&&commit){const c=classById(y,ui.classId);if(c){c.stufe=el.value;save()}}
   else if(f==='cls.room'&&y){const c=classById(y,ui.classId);if(c){c.room=el.value;save()}}
   else if(f==='subj.name'){const x=db.settings.subjects.find(z=>z.id===id);if(x){x.name=el.value;save()}}
   else if(f==='cls.name'&&y){const c=classById(y,ui.classId);if(c){c.name=el.value;save()}}
@@ -1021,7 +1142,16 @@ function nextName(n){
 }
 function promoteRows(srcId){
   const s=db.years.find(x=>x.id===srcId);if(!s)return [];
-  return s.classes.filter(c=>c.h2).sort(byName).map(c=>{const st=stageOf(c.name),abi=!!st&&st.g>=13;return{cid:c.id,old:c.name,name:abi?'':nextName(c.name),take:true,abi,abiYear:abi?abiYearOf(s):0}});
+  return s.classes.filter(c=>c.h2).sort(byName).map(c=>{
+    if(c.kurs){
+      const nx={EF:'Q1',Q1:'Q2'}[c.stufe];
+      return{cid:c.id,old:c.name,name:c.name,take:!!nx,abi:!nx,abiYear:nx?0:abiYearOf(s),kurs:true,stufe:nx||'Q2',
+        note:nx?`Kurs ${c.stufe} → ${nx}, bleibt unverändert`:'Kurs endet nach der Q2. Mit Haken kommt er ins Abi-Archiv.'};
+    }
+    const st=stageOf(c.name),abi=!!st&&st.g>=13,to10=!!st&&st.g===10;
+    return{cid:c.id,old:c.name,name:abi?'':nextName(c.name),take:true,abi,abiYear:abi?abiYearOf(s):0,merge:to10,
+      note:to10?'Alle 10er werden zu einer EF zusammengelegt (ohne Fach, ohne Raum).':''};
+  });
 }
 function defaultNewYear(){
   const last=[...db.years].sort((a,b)=>a.start<b.start?-1:1).slice(-1)[0];
@@ -1053,6 +1183,25 @@ function act(a,b){
     NZ.cal={phase:'quiet',t0:Date.now(),s:[]};NZ.msg='';ui.modal=null;render();nzPaint();
   }
   else if(a==='clk'){db.prefs.clockMode=v==='analog'?'analog':'digital';save();render()}
+  else if(a==='gstep'||a==='gset'){const n=a==='gstep'?db.prefs.groupSize+(+v):+v;db.prefs.groupSize=Math.min(30,Math.max(1,n));save();render()}
+  else if(a==='mkgroups'){
+    const sel=$('[data-f="rnd.class"]');if(!sel)return;
+    const {y:ly}=liveYearClasses();const c=ly&&classById(ly,sel.value);if(!c||!c.students.length)return;
+    ui.rndClass=c.id;db.prefs.lastRnd=c.id;save();
+    const names=shuffle(c.students.map(t=>(t.first+' '+t.last).trim())),G=Math.ceil(names.length/db.prefs.groupSize),out=Array.from({length:G},()=>[]);
+    names.forEach((nm,i)=>out[i%G].push(nm));
+    ui.grp={cid:c.id,cls:c.name,list:out};render();
+  }
+  else if(a==='gimg')groupsImage();
+  else if(a==='flip'){const r=Math.random()<.5?'Kopf':'Zahl';ui.coin={r};ui.coinTally[r==='Kopf'?'K':'Z']++;render()}
+  else if(a==='coinreset'){ui.coin=null;ui.coinTally={K:0,Z:0};render()}
+  else if(a==='dn'){db.prefs.diceN=+v;ui.dice=null;save();render()}
+  else if(a==='roll'){ui.dice=Array.from({length:db.prefs.diceN},()=>rnd(6));render()}
+  else if(a==='swgo'){SW.t0=Date.now();SW.state='run';render()}
+  else if(a==='swstop'){SW.acc=swMs();SW.state='pause';render()}
+  else if(a==='swlap'){SW.laps.push(swMs());render()}
+  else if(a==='swreset'){SW.state='idle';SW.acc=0;SW.laps=[];render()}
+  else if(a==='nzt'){if(+v>0){T.state='run';T.end=Date.now()+(+v)*60000}else T.state='idle';T.flash=false;render()}
   else if(a==='fnback'){ui.fn=null;render();scTop()}
   else if(a==='tset'){db.prefs.timerMin=+v;save();render()}
   else if(a==='tstep'){db.prefs.timerMin=Math.min(180,Math.max(1,db.prefs.timerMin+(+v)));save();render()}
@@ -1080,6 +1229,7 @@ function act(a,b){
   }
   /* Klassen */
   else if(a==='pjump'){const tg=$('#pl-'+v),sc=$('#sc'),st=$('.pstick');if(tg&&sc)sc.scrollTop+=tg.getBoundingClientRect().top-sc.getBoundingClientRect().top-(st?st.offsetHeight:0)-4}
+  else if(a==='kurs'){const c=classById(y,ui.classId);if(c){c.kurs=v==='1';save();render()}}
   else if(a==='klv'){ui.klv=v;ui.classId=null;render();scTop()}
   else if(a==='abiopen'){ui.abiOpen=ui.abiOpen===id?null:id;render()}
   else if(a==='abidel'){const x=db.abi.find(z=>z.id===id);if(x&&confirm(`${x.name} (Abi ${x.year}) mit ${x.students.length} Lernenden aus dem Archiv löschen? Die Einträge im Schülerarchiv bleiben erhalten.`)){db.abi=db.abi.filter(z=>z!==x);ui.abiOpen=null;save();render()}}
@@ -1087,13 +1237,13 @@ function act(a,b){
   else if(a==='addcls'){
     const inp=$('#newcls'),name=inp.value.trim();if(!name||!y)return;
     if(y.classes.some(c=>c.name.toLowerCase()===name.toLowerCase()&&active(c,db.prefs.hj))&&!confirm(`Es gibt schon eine Klasse ${name}. Trotzdem hinzufügen, zum Beispiel für ein anderes Fach?`))return;
-    y.classes.push({id:uid(),name,subject:'',room:'',h1:db.prefs.hj===1,h2:true,students:[]});save();ui.focus='#newcls';render();
+    y.classes.push({id:uid(),name,subject:'',room:'',kurs:false,stufe:'EF',h1:db.prefs.hj===1,h2:true,students:[]});save();ui.focus='#newcls';render();
   }
   else if(a==='opencls'){ui.classId=id;ui.dupNote=false;render();scTop()}
   else if(a==='back'){ui.classId=null;ui.dupNote=false;render()}
   else if(a==='dupcls'){
     const c=classById(y,ui.classId);if(!c)return;
-    const nc={id:uid(),name:c.name,subject:'',room:c.room||'',h1:c.h1,h2:c.h2,students:c.students.map(t=>({id:uid(),pid:t.pid||t.id,last:t.last,first:t.first,note:t.note}))};
+    const nc={id:uid(),name:c.name,subject:'',room:c.room||'',kurs:c.kurs,stufe:c.stufe,h1:c.h1,h2:c.h2,students:c.students.map(t=>({id:uid(),pid:t.pid||t.id,last:t.last,first:t.first,note:t.note}))};
     y.classes.push(nc);save();ui.classId=nc.id;ui.dupNote=true;render();scTop();
   }
   else if(a==='actcls'){const c=classById(y,id);if(c){c[db.prefs.hj===1?'h1':'h2']=true;save();render()}}
@@ -1209,11 +1359,14 @@ function act(a,b){
     if(src)m.rows.filter(r=>r.take).forEach(r=>{
       const oc=classById(src,r.cid);if(!oc)return;
       const cp=()=>oc.students.map(s=>({id:uid(),pid:s.pid||s.id,last:s.last,first:s.first,note:s.note}));
-      if(r.abi){db.abi.push({id:uid(),year:r.abiYear,name:oc.name,subject:oc.subject||'',room:oc.room||'',students:cp()});return}
+      if(r.abi){db.abi.push({id:uid(),year:r.abiYear,name:oc.name,subject:oc.subject||'',room:oc.room||'',kurs:!!oc.kurs,students:cp()});return}
       if(!r.name.trim())return;
-      const nm=r.name.trim(),ex=ny.classes.find(z=>z.name.toLowerCase()===nm.toLowerCase()&&z.subject===(oc.subject||''));
-      if(ex){cp().forEach(t=>{if(!ex.students.some(z=>z.pid===t.pid))ex.students.push(t)});if(!ex.room&&oc.room)ex.room=oc.room;return}
-      ny.classes.push({id:uid(),name:nm,subject:oc.subject||'',room:oc.room||'',h1:true,h2:true,students:cp()});
+      const nm=r.name.trim();
+      if(r.kurs){ny.classes.push({id:uid(),name:nm,subject:oc.subject||'',room:oc.room||'',kurs:true,stufe:r.stufe,h1:true,h2:true,students:cp()});return}
+      const subj=r.merge?'':(oc.subject||''),room=r.merge?'':(oc.room||'');
+      const ex=ny.classes.find(z=>!z.kurs&&z.name.toLowerCase()===nm.toLowerCase()&&z.subject===subj);
+      if(ex){cp().forEach(t=>{if(!ex.students.some(z=>z.pid===t.pid))ex.students.push(t)});return}
+      ny.classes.push({id:uid(),name:nm,subject:subj,room,kurs:false,stufe:'EF',h1:true,h2:true,students:cp()});
     });
     db.years.push(ny);db.prefs.year=ny.id;db.prefs.hj=1;ui.planVer=null;ui.classId=null;save();ui.modal=null;render();
   }
