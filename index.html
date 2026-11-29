@@ -312,7 +312,7 @@ function normDb(d){
     y.classes.forEach(c=>c.students.forEach(t=>{if(!t.pid){const k=(t.last+'|'+t.first).toLowerCase();t.pid=m[k]||(m[k]=t.id)}}))});
   b.abi=(Array.isArray(d.abi)?d.abi:[]).map(a=>({id:a.id||uid(),year:+a.year||0,name:String(a.name||''),subject:String(a.subject||''),room:String(a.room||''),kurs:!!a.kurs,
     students:(Array.isArray(a.students)?a.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||t.id||''),last:String(t.last||''),first:String(t.first||''),notes:normEntries(t.notes,t.note),specials:normEntries(t.specials)}))}));
-  b.pupils=(Array.isArray(d.pupils)?d.pupils:[]).map(q=>({id:String(q.id||uid()),last:String(q.last||''),first:String(q.first||''),notes:normEntries(q.notes,q.note),specials:normEntries(q.specials),
+  b.pupils=(Array.isArray(d.pupils)?d.pupils:[]).map(q=>({id:String(q.id||uid()),last:String(q.last||''),first:String(q.first||''),notes:normEntries(q.notes,q.note),specials:normEntries(q.specials),left:(q.left&&typeof q.left==='object')?{y:String(q.left.y||''),c:String(q.left.c||''),d:validDate(q.left.d)?q.left.d:''}:null,
     hist:(Array.isArray(q.hist)?q.hist:[]).map(h=>({yid:String(h.yid||''),cid:String(h.cid||''),y:String(h.y||''),sy:+h.sy||0,c:String(h.c||'')}))}));
   const p=d.prefs||{};
   b.prefs={year:p.year||null,hj:p.hj===2?2:1,clockMode:p.clockMode==='analog'?'analog':'digital',groupSize:(+p.groupSize>=1&&+p.groupSize<=30)?Math.floor(+p.groupSize):4,diceN:(+p.diceN>=1&&+p.diceN<=6)?Math.floor(+p.diceN):2,nzMin:(+p.nzMin>=1&&+p.nzMin<=180)?Math.floor(+p.nzMin):5,noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
@@ -327,7 +327,7 @@ function syncPupils(){
     y.classes.forEach(c=>c.students.forEach(t=>{
       if(!t.pid)t.pid=t.id;
       let q=idx.get(t.pid);
-      if(!q){q={id:t.pid,last:'',first:'',notes:[],specials:[],hist:[]};P.push(q);idx.set(q.id,q)}
+      if(!q){q={id:t.pid,last:'',first:'',notes:[],specials:[],left:null,hist:[]};P.push(q);idx.set(q.id,q)}
       q.last=t.last;q.first=t.first;q.notes=(t.notes||[]).map(x=>({...x}));q.specials=(t.specials||[]).map(x=>({...x}));
       let h=q.hist.find(x=>x.yid===y.id&&x.cid===c.id);
       if(!h){h={yid:y.id,cid:c.id};q.hist.push(h)}
@@ -824,9 +824,9 @@ function viewPupils(){
     const inf=pupilInfo(p),by={};
     p.hist.forEach(h=>{(by[h.y]=by[h.y]||{sy:h.sy,c:[]});if(!by[h.y].c.includes(h.c))by[h.y].c.push(h.c)});
     const yrs=Object.keys(by).sort((a,b)=>by[b].sy-by[a].sy).map(y=>`${esc(y)}: ${by[y].c.map(esc).join(', ')}`).join(' · ');
-    const key=(p.last+' '+p.first+' '+entTxt(p.notes)+' '+entTxt(p.specials)).toLowerCase();
-    return `<div class="prow" data-q="${esc(key)}"><div class="sn"><b>${esc(p.last)}</b>${p.first?', '+esc(p.first):''}</div>${p.specials.length?`<div class="muted"><b>Besonderheiten:</b> ${esc(entTxt(p.specials))}</div>`:''}${p.notes.length?`<div class="muted">Bemerkungen: ${esc(entTxt(p.notes))}</div>`:''}
-      ${inf.ein?`<div class="muted">Einschulung ${inf.ein} · Abi ${inf.abi}</div>`:''}${yrs?`<div class="muted">${yrs}</div>`:''}</div>`;
+    const key=(p.last+' '+p.first+' '+entTxt(p.notes)+' '+entTxt(p.specials)+(p.left?' schule verlassen':'')).toLowerCase();
+    return `<div class="prow" data-q="${esc(key)}"><div class="sn"><b>${esc(p.last)}</b>${p.first?', '+esc(p.first):''}</div>${p.left?`<div class="muted"><b>Schule verlassen</b> nach Klasse ${esc(p.left.c)} (${esc(p.left.y)})${p.left.d?', '+fmt(p.left.d):''}</div>`:''}${p.specials.length?`<div class="muted"><b>Besonderheiten:</b> ${esc(entTxt(p.specials))}</div>`:''}${p.notes.length?`<div class="muted">Bemerkungen: ${esc(entTxt(p.notes))}</div>`:''}
+      ${inf.ein?`<div class="muted">Einschulung ${inf.ein}${p.left?'':' · Abi '+inf.abi}</div>`:''}${yrs?`<div class="muted">${yrs}</div>`:''}</div>`;
   };
   const g={};list.forEach(p=>{const k=pLetter(p);(g[k]=g[k]||[]).push(p)});
   const keys=Object.keys(g).sort((a,b)=>a==='#'?1:b==='#'?-1:a.localeCompare(b));
@@ -1011,7 +1011,15 @@ function modalHtml(){
     <label>Nachname<input id="m_last" value="${esc(s?s.last:'')}" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
     <label>Vorname<input id="m_first" value="${esc(s?s.first:'')}" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
     </div>${ents('notes','Bemerkungen','Bemerkung')}${ents('specials','Besonderheiten','Besonderheit')}
+    <div class="sect" style="margin-top:20px">Klassenwechsel</div>
+    <div class="row"><button class="btn sec small" data-a="stmove">Nicht versetzt / andere Klasse …</button><button class="btn danger small" data-a="stleave">Hat die Schule verlassen</button></div>
     <div class="row" style="margin-top:16px"><button class="btn" data-a="savest">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button><div class="sp"></div><button class="btn danger small" data-a="delst">Löschen</button></div>`;
+  }else if(m.t==='move'){
+    const c=classById(y,ui.classId),s=c&&c.students.find(x=>x.id===m.id);
+    const opts=y.classes.filter(x=>x.id!==ui.classId).sort(byName);
+    h=`<h2>Nicht versetzt</h2><div class="muted" style="margin-bottom:10px">In welche Klasse kommt <b>${esc(s?((s.first+' '+s.last).trim()):'')}</b>? Die Person wird aus ${esc(c?c.name:'')} dorthin verschoben, zum Beispiel in die Klasse, die das Jahr wiederholt wird. Alle Einträge und das Schülerarchiv bleiben erhalten.</div>
+    <label class="muted">Neue Klasse<select id="m_to" style="width:100%;height:var(--fh);margin-top:4px">${opts.map(x=>`<option value="${x.id}"${x.id===m.to?' selected':''}>${esc(classLabel(x))}${x.kurs?' (Kurs)':''}</option>`).join('')}</select></label>
+    <div class="row" style="margin-top:16px"><button class="btn" data-a="domove">Verschieben</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='bulk'){
     h=`<h2>Mehrere Lernende einfügen</h2><div class="muted">Eine Zeile pro lernender Person: <b>Nachname, Vorname, Bemerkung</b> (Bemerkung ist freiwillig). Du kannst auch eine Liste aus Excel oder Numbers einfügen.</div>
     <textarea id="m_bulk" placeholder="Müller, Anna&#10;Schmidt, Ben, Nachteilsausgleich" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
@@ -1021,7 +1029,7 @@ function modalHtml(){
     <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" data-a="${m.t==='newver'?'domakever':'dodate'}">${m.t==='newver'?'Anlegen':'Speichern'}</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='newyear'){
-    const rows=m.rows.map((r,i)=>`<div style="padding:6px 0"><div class="row" style="flex-wrap:nowrap"><input type="checkbox" data-ny="take" data-i="${i}" ${r.take?'checked':''} style="width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)" aria-label="${r.abi?'ins Abi-Archiv':'übernehmen'}"><span class="muted" style="flex:none;width:64px;overflow-wrap:anywhere;font-size:14px">${esc(r.old)} →</span>${r.abi?`<span class="sp"><b>Abi-Archiv „Abi ${r.abiYear}“</b></span>`:`<input data-ny="rn" data-i="${i}" value="${esc(r.name)}" autocomplete="off">`}</div>${r.note?`<div class="muted" style="margin-left:38px;font-size:14px">${esc(r.note)}</div>`:''}${!r.kurs?(()=>{const sc=(db.years.find(x=>x.id===m.src)||{classes:[]}).classes.find(z=>z.id===r.cid),cnt=Object.keys(r.rep||{}).length;return `<div style="margin-left:38px;margin-top:4px"><button class="btn sec small" data-a="repopen" data-i="${i}">Nicht versetzt${cnt?' ('+cnt+')':''} ${r.open?'▾':'▸'}</button></div>${r.open&&sc?`<div class="card" style="margin:8px 0 4px 38px;padding:10px 12px"><div class="muted">Wer nicht versetzt wird, setzt das Jahr in einer Klasse derselben Stufe fort:</div><label class="muted" style="display:block;margin:6px 0">Klasse im neuen Schuljahr<input data-ny="repname" data-i="${i}" value="${esc(r.repName)}" autocomplete="off"></label>${[...sc.students].sort(byStud).map(st=>`<label class="cb"><input type="checkbox" data-ny="rep" data-i="${i}" data-sid="${st.id}" ${r.rep[st.id]?'checked':''}><span>${esc(st.last)}${st.first?', '+esc(st.first):''}</span></label>`).join('')}</div>`:''}`})():''}</div>`).join('');
+    const rows=m.rows.map((r,i)=>`<div style="padding:6px 0"><div class="row" style="flex-wrap:nowrap"><input type="checkbox" data-ny="take" data-i="${i}" ${r.take?'checked':''} style="width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)" aria-label="${r.abi?'ins Abi-Archiv':'übernehmen'}"><span class="muted" style="flex:none;width:64px;overflow-wrap:anywhere;font-size:14px">${esc(r.old)} →</span>${r.abi?`<span class="sp"><b>Abi-Archiv „Abi ${r.abiYear}“</b></span>`:`<input data-ny="rn" data-i="${i}" value="${esc(r.name)}" autocomplete="off">`}</div>${r.note?`<div class="muted" style="margin-left:38px;font-size:14px">${esc(r.note)}</div>`:''}</div>`).join('');
     h=`<h2>Neues Schuljahr</h2><div class="fgrid">
     <label class="full">Name<input data-ny="name" value="${esc(m.name)}" autocomplete="off"></label>
     <label>Beginn<span class="dw"><input type="date" data-ny="start" value="${m.start}"></span></label>
@@ -1125,7 +1133,6 @@ document.addEventListener('input',e=>{
     const d=e.target.dataset;
     if(d.ny&&['name','start','h2','end'].includes(d.ny)&&e.target.type!=='date')m[d.ny]=e.target.value;
     if(d.ny==='rn')m.rows[+d.i].name=e.target.value;
-    if(d.ny==='repname')m.rows[+d.i].repName=e.target.value;
   }
 });
 document.addEventListener('change',e=>{
@@ -1135,7 +1142,6 @@ document.addEventListener('change',e=>{
     const d=e.target.dataset;if(!d.ny)return;
     if(['name','start','h2','end'].includes(d.ny))m[d.ny]=e.target.value;
     else if(d.ny==='take')m.rows[+d.i].take=e.target.checked;
-    else if(d.ny==='rep'){const r=m.rows[+d.i];if(e.target.checked)r.rep[d.sid]=true;else delete r.rep[d.sid];render()}
     else if(d.ny==='rn')m.rows[+d.i].name=e.target.value;
     else if(d.ny==='src'){m.src=e.target.value;m.rows=promoteRows(m.src);render()}
   }
@@ -1168,7 +1174,7 @@ function promoteRows(srcId){
     }
     const st=stageOf(c.name),abi=!!st&&st.g>=13,to10=!!st&&st.g===10;
     return{cid:c.id,old:c.name,name:abi?'':nextName(c.name),take:true,abi,abiYear:abi?abiYearOf(s):0,merge:to10,
-      note:to10?'Alle 10er werden zu einer EF zusammengelegt (ohne Fach, ohne Raum).':'',rep:{},repName:c.name,open:false};
+      note:to10?'Alle 10er werden zu einer EF zusammengelegt (ohne Fach, ohne Raum).':''};
   });
 }
 function defaultNewYear(){
@@ -1183,6 +1189,12 @@ function defaultNewYear(){
     start=Y+'-08-01';h2=(Y+1)+'-02-01';end=(Y+1)+'-07-31';name=Y+'/'+String(Y+1).slice(2);
   }
   return {t:'newyear',name,start,h2,end,src:last?last.id:'',rows:last?promoteRows(last.id):[]};
+}
+function commitStudent(){
+  const y=curYear(),c=y&&classById(y,ui.classId),m=ui.modal;if(!c||!m||m.t!=='student')return null;
+  const s=c.students.find(x=>x.id===m.id);if(!s)return null;
+  const cl=l=>l.map(x=>({id:x.id,d:validDate(x.d)?x.d:'',t:String(x.t||'').trim()})).filter(x=>x.t);
+  s.last=$('#m_last').value.trim();s.first=$('#m_first').value.trim();s.notes=cl(m.notes);s.specials=cl(m.specials);save();return s;
 }
 function pidFor(y,last,first){const k=(last+'|'+first).toLowerCase();for(const c of y.classes)for(const t of c.students)if((t.last+'|'+t.first).toLowerCase()===k)return t.pid||t.id;return uid()}
 function nextMonday(from){const d=mondayOf(from);if(d<from||ds(d)===ds(from))d.setDate(d.getDate()+7);return ds(d)}
@@ -1250,7 +1262,6 @@ function act(a,b){
   /* Klassen */
   else if(a==='pjump'){const tg=$('#pl-'+v),sc=$('#sc'),st=$('.pstick');if(tg&&sc)sc.scrollTop+=tg.getBoundingClientRect().top-sc.getBoundingClientRect().top-(st?st.offsetHeight:0)-4}
   else if(a==='kurs'){const c=classById(y,ui.classId);if(c){c.kurs=v==='1';save();render()}}
-  else if(a==='repopen'){const r=ui.modal.rows[+b.dataset.i];r.open=!r.open;render()}
   else if(a==='klv'){ui.klv=v;ui.classId=null;render();scTop()}
   else if(a==='abiopen'){ui.abiOpen=ui.abiOpen===id?null:id;render()}
   else if(a==='abidel'){const x=db.abi.find(z=>z.id===id);if(x&&confirm(`${x.name} (Abi ${x.year}) mit ${x.students.length} Lernenden aus dem Archiv löschen? Die Einträge im Schülerarchiv bleiben erhalten.`)){db.abi=db.abi.filter(z=>z!==x);ui.abiOpen=null;save();render()}}
@@ -1283,6 +1294,26 @@ function act(a,b){
     c.students.push({id:uid(),pid:pidFor(y,last,first),last,first,notes:note?[{id:uid(),d:'',t:note}]:[],specials:[]});save();ui.focus='#nl';render();
   }
   else if(a==='editst'){const c=classById(y,ui.classId),st=c&&c.students.find(x=>x.id===id);ui.modal={t:'student',id,notes:(st?st.notes:[]).map(x=>({...x})),specials:(st?st.specials:[]).map(x=>({...x}))};render()}
+  else if(a==='stmove'){
+    const s=commitStudent();if(!s)return;
+    const c=classById(y,ui.classId),opts=y.classes.filter(x=>x.id!==ui.classId);
+    if(!opts.length){alert('Es gibt in diesem Schuljahr keine andere Klasse. Lege zuerst die Klasse an, in die die Person kommen soll.');return}
+    const st=stageOf(c.name),guess=st?opts.find(x=>!x.kurs&&(stageOf(x.name)||{}).g===st.g-1):null;
+    ui.modal={t:'move',id:s.id,to:(guess||opts[0]).id};render();
+  }
+  else if(a==='domove'){
+    const c=classById(y,ui.classId),s=c&&c.students.find(x=>x.id===ui.modal.id),t=classById(y,$('#m_to').value);if(!s||!t)return;
+    c.students=c.students.filter(x=>x!==s);
+    if(!t.students.some(x=>(x.pid||x.id)===(s.pid||s.id)))t.students.push(s);
+    save();ui.modal=null;render();
+  }
+  else if(a==='stleave'){
+    const s=commitStudent();if(!s)return;const c=classById(y,ui.classId);
+    if(!confirm(`${(s.first+' '+s.last).trim()} hat die Schule verlassen? Die Person verschwindet aus allen Klassen dieses Schuljahres und steht nur noch im Schülerarchiv mit dem Vermerk „Schule verlassen nach Klasse ${c.name}“.`))return;
+    syncPupils();const pid=s.pid||s.id,q=db.pupils.find(x=>x.id===pid);if(q)q.left={y:y.name,c:c.name,d:today()};
+    y.classes.forEach(cc=>{cc.students=cc.students.filter(x=>(x.pid||x.id)!==pid)});
+    save();ui.modal=null;render();
+  }
   else if(a==='addent'){const k=b.dataset.k,m=ui.modal;m[k].push({id:uid(),d:'',t:''});ui.focus=`[data-se="${k}"][data-i="${m[k].length-1}"][data-k="t"]`;render()}
   else if(a==='delent'){const k=b.dataset.k,i=+b.dataset.i,m=ui.modal;if(m[k][i].t.trim()&&!confirm('Diesen Eintrag löschen?'))return;m[k].splice(i,1);render()}
   else if(a==='savest'){
@@ -1379,27 +1410,17 @@ function act(a,b){
     if(!validDate(m.start)||!validDate(m.end)||m.end<=m.start){alert('Bitte prüfe Beginn und Ende des Schuljahres.');return}
     const ny={id:uid(),name:m.name.trim(),start:m.start,h2:validDate(m.h2)?m.h2:'',end:m.end,holidays:[],classes:[],plans:[{id:uid(),from:m.start,cells:{}}]};
     const src=db.years.find(x=>x.id===m.src);
-    const reps=[];
     if(src)m.rows.filter(r=>r.take).forEach(r=>{
       const oc=classById(src,r.cid);if(!oc)return;
-      const rp=r.rep||{},keep=oc.students.filter(t=>!rp[t.id]),go=oc.students.filter(t=>rp[t.id]);
-      const mk=t=>({id:uid(),pid:t.pid||t.id,last:t.last,first:t.first,notes:cloneEnt(t.notes),specials:cloneEnt(t.specials)});
-      const cp=()=>keep.map(mk);
-      if(go.length&&!r.kurs)reps.push({name:(r.repName||'').trim()||oc.name,subject:oc.subject||'',room:oc.room||'',students:go.map(mk)});
-      if(r.abi){if(keep.length||!go.length)db.abi.push({id:uid(),year:r.abiYear,name:oc.name,subject:oc.subject||'',room:oc.room||'',kurs:!!oc.kurs,students:cp()});return}
+      const cp=()=>oc.students.map(t=>({id:uid(),pid:t.pid||t.id,last:t.last,first:t.first,notes:cloneEnt(t.notes),specials:cloneEnt(t.specials)}));
+      if(r.abi){db.abi.push({id:uid(),year:r.abiYear,name:oc.name,subject:oc.subject||'',room:oc.room||'',kurs:!!oc.kurs,students:cp()});return}
       if(!r.name.trim())return;
       const nm=r.name.trim();
       if(r.kurs){ny.classes.push({id:uid(),name:nm,subject:oc.subject||'',room:oc.room||'',kurs:true,stufe:r.stufe,h1:true,h2:true,students:cp()});return}
-      if(!keep.length&&go.length)return;
       const subj=r.merge?'':(oc.subject||''),room=r.merge?'':(oc.room||'');
       const ex=ny.classes.find(z=>!z.kurs&&z.name.toLowerCase()===nm.toLowerCase()&&z.subject===subj);
       if(ex){cp().forEach(t=>{if(!ex.students.some(z=>z.pid===t.pid))ex.students.push(t)});return}
       ny.classes.push({id:uid(),name:nm,subject:subj,room,kurs:false,stufe:'EF',h1:true,h2:true,students:cp()});
-    });
-    reps.forEach(g=>{
-      let ex=ny.classes.find(z=>!z.kurs&&z.name.toLowerCase()===g.name.toLowerCase()&&z.subject===g.subject);
-      if(!ex){ex={id:uid(),name:g.name,subject:g.subject,room:g.room,kurs:false,stufe:'EF',h1:true,h2:true,students:[]};ny.classes.push(ex)}
-      g.students.forEach(t=>{if(!ex.students.some(z=>z.pid===t.pid))ex.students.push(t)});
     });
     db.years.push(ny);db.prefs.year=ny.id;db.prefs.hj=1;ui.planVer=null;ui.classId=null;save();ui.modal=null;render();
   }
