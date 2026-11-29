@@ -175,6 +175,23 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .pstick .card{margin:0 0 6px;padding:6px 10px}
 .pl{display:flex;flex-wrap:wrap;gap:4px}
 .pl button{font:inherit;font-weight:700;color:var(--acc);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-width:36px;min-height:42px;padding:0 4px}
+.spwrap{display:flex;gap:8px;background:var(--card);border-radius:14px;padding:10px;margin:0}
+.spwrap.b-top{flex-direction:column}.spwrap.b-bottom{flex-direction:column-reverse}.spwrap.b-left{flex-direction:row}.spwrap.b-right{flex-direction:row-reverse}
+.spboard{flex:none;background:#3b3050;color:#fff;border-radius:8px;text-align:center;font-weight:700;letter-spacing:.12em;padding:6px 10px}
+.b-left .spboard,.b-right .spboard{writing-mode:vertical-rl;padding:10px 6px}
+.spw{flex:1;min-width:0;overflow-x:auto}
+.spb{position:relative;width:max(100%,calc(var(--W)*58px))}
+.spb.ed{background-image:linear-gradient(to right,#e6dff0 1px,transparent 1px),linear-gradient(to bottom,#e6dff0 1px,transparent 1px)}
+.spt{position:absolute;display:grid;gap:2px;padding:2px;background:#e9def5;border:2px solid #b79ad6;border-radius:8px;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+.spt.ed{cursor:grab;touch-action:none}
+.spt.sel{border-color:var(--acc);box-shadow:0 0 0 3px rgba(106,47,154,.3)}
+.spt.bad{border-color:#d62828;background:#fbe3e3}
+.sst{background:rgba(255,255,255,.55);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;overflow:hidden;line-height:1.15;font-size:clamp(9px,1.25vw,15px);padding:1px}
+.sst.on{background:#fff}
+.sst[data-a]{cursor:pointer}
+.sst.sel{outline:3px solid var(--acc);outline-offset:-2px}
+.sst .l1,.sst .l2{display:block;white-space:nowrap;overflow:hidden;max-width:100%}
+.sst .l2{font-weight:700}
 .nrow{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:8px;align-items:start;margin:6px 0}
 .nrow .dw{margin-top:0}
 .nrow>input{height:var(--fh)}
@@ -293,7 +310,12 @@ const nzPct=(c,d)=>Math.min(100,Math.max(0,(d-nzLo(c))/(nzHi(c)-nzLo(c))*100));
 const normEntries=(arr,legacy)=>{const l=Array.isArray(arr)?arr:(legacy&&String(legacy).trim()?[{t:legacy}]:[]);return l.map(x=>({id:x.id||uid(),d:validDate(x.d)?x.d:'',t:String(x.t||'')})).filter(x=>x.t.trim())};
 const cloneEnt=l=>(l||[]).map(x=>({id:uid(),d:x.d,t:x.t}));
 const entTxt=l=>(l||[]).map(x=>(x.d?fmt(x.d)+': ':'')+x.t).join(' · ');
-function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],abi:[],pupils:[],prefs:{year:null,hj:1,clockMode:'digital',groupSize:4,diceN:2,nzMin:5,lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
+const clampN=(v,a,b,d)=>{v=Math.floor(+v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+const normRooms=a=>(Array.isArray(a)?a:[]).map(r=>({id:r.id||uid(),name:String(r.name||'Raum'),W:clampN(r.W,6,24,12),H:clampN(r.H,4,16,8),board:['top','bottom','left','right'].includes(r.board)?r.board:'top',
+  tables:(Array.isArray(r.tables)?r.tables:[]).map(t=>({id:t.id||uid(),x:clampN(t.x,0,40,0),y:clampN(t.y,0,40,0),w:clampN(t.w,1,6,1),h:clampN(t.h,1,6,1)}))}));
+const normSeating=a=>(Array.isArray(a)?a:[]).map(p=>({id:p.id||uid(),from:validDate(p.from)?p.from:'',room:String(p.room||''),
+  assign:(p.assign&&typeof p.assign==='object')?Object.fromEntries(Object.entries(p.assign).map(([k,v])=>[k,String(v)])):{}}));
+function emptyDb(){return{v:1,settings:{school:'',teacher:'',subjects:[],ab:false,abAnchor:{monday:'',type:'A'},slots:[]},years:[],abi:[],pupils:[],rooms:[],prefs:{year:null,hj:1,clockMode:'digital',groupSize:4,diceN:2,nzMin:5,lastMax:10,lastRnd:'',timerMin:5,noise:nzNorm({}),drawn:{},mode:'weg'}}}
 function normDb(d){
   const b=emptyDb();if(!d||typeof d!=='object')return b;
   const s=d.settings||{};
@@ -304,7 +326,7 @@ function normDb(d){
   b.years=(Array.isArray(d.years)?d.years:[]).map(y=>({
     id:y.id||uid(),name:String(y.name||''),start:y.start||'',h2:y.h2||'',end:y.end||'',
     holidays:(Array.isArray(y.holidays)?y.holidays:[]).map(h=>({id:h.id||uid(),name:String(h.name||''),from:h.from||'',to:h.to||''})),
-    classes:(Array.isArray(y.classes)?y.classes:[]).map(c=>({id:c.id||uid(),name:String(c.name||''),subject:String(c.subject||''),room:String(c.room||''),kurs:!!c.kurs,stufe:['EF','Q1','Q2'].includes(c.stufe)?c.stufe:'EF',h1:c.h1!==false,h2:c.h2!==false,
+    classes:(Array.isArray(y.classes)?y.classes:[]).map(c=>({id:c.id||uid(),name:String(c.name||''),subject:String(c.subject||''),room:String(c.room||''),kurs:!!c.kurs,stufe:['EF','Q1','Q2'].includes(c.stufe)?c.stufe:'EF',seating:normSeating(c.seating),h1:c.h1!==false,h2:c.h2!==false,
       students:(Array.isArray(c.students)?c.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||''),last:String(t.last||''),first:String(t.first||''),notes:normEntries(t.notes,t.note),specials:normEntries(t.specials)}))})),
     plans:(Array.isArray(y.plans)&&y.plans.length?y.plans:[{from:y.start,cells:{}}]).map(p=>({id:p.id||uid(),from:p.from||y.start||'',cells:(p.cells&&typeof p.cells==='object')?p.cells:{}}))
   }));
@@ -314,6 +336,7 @@ function normDb(d){
     students:(Array.isArray(a.students)?a.students:[]).map(t=>({id:t.id||uid(),pid:String(t.pid||t.id||''),last:String(t.last||''),first:String(t.first||''),notes:normEntries(t.notes,t.note),specials:normEntries(t.specials)}))}));
   b.pupils=(Array.isArray(d.pupils)?d.pupils:[]).map(q=>({id:String(q.id||uid()),last:String(q.last||''),first:String(q.first||''),notes:normEntries(q.notes,q.note),specials:normEntries(q.specials),left:(q.left&&typeof q.left==='object')?{y:String(q.left.y||''),c:String(q.left.c||''),d:validDate(q.left.d)?q.left.d:''}:null,
     hist:(Array.isArray(q.hist)?q.hist:[]).map(h=>({yid:String(h.yid||''),cid:String(h.cid||''),y:String(h.y||''),sy:+h.sy||0,c:String(h.c||'')}))}));
+  b.rooms=normRooms(d.rooms);
   const p=d.prefs||{};
   b.prefs={year:p.year||null,hj:p.hj===2?2:1,clockMode:p.clockMode==='analog'?'analog':'digital',groupSize:(+p.groupSize>=1&&+p.groupSize<=30)?Math.floor(+p.groupSize):4,diceN:(+p.diceN>=1&&+p.diceN<=6)?Math.floor(+p.diceN):2,nzMin:(+p.nzMin>=1&&+p.nzMin<=180)?Math.floor(+p.nzMin):5,noise:nzNorm(p.noise),lastRnd:String(p.lastRnd||''),lastMax:+p.lastMax>0?Math.floor(+p.lastMax):10,timerMin:(+p.timerMin>=1&&+p.timerMin<=180)?Math.floor(+p.timerMin):5,drawn:(p.drawn&&typeof p.drawn==='object')?p.drawn:{},mode:p.mode==='ohne'?'ohne':'weg'};
   return b;
@@ -340,7 +363,7 @@ const lastBackup=()=>{try{return localStorage.getItem('schulalltag-backup')}catc
 function markBackup(){try{localStorage.setItem('schulalltag-backup',today())}catch(e){}}
 
 /* ---------- Zustand ---------- */
-const ui={tab:'funk',fn:null,timer:{state:'idle',left:0,end:0,flash:false},classId:null,dupNote:false,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null,klv:'klassen',abiOpen:null,pq:'',grp:null,coin:null,coinTally:{K:0,Z:0},dice:null};
+const ui={tab:'funk',fn:null,timer:{state:'idle',left:0,end:0,flash:false},classId:null,dupNote:false,modal:null,planVer:null,planWt:null,r32:null,rN:null,rS:null,rndClass:null,rndNote:'',focus:null,klv:'klassen',abiOpen:null,pq:'',sp:null,grp:null,coin:null,coinTally:{K:0,Z:0},dice:null};
 
 /* ---------- Hilfsfunktionen Schuljahr / Plan ---------- */
 function yearOn(d){return db.years.find(y=>validDate(y.start)&&validDate(y.end)&&y.start<=d&&d<=y.end)||null}
@@ -851,7 +874,8 @@ function viewKl(){
   if(ui.klv==='abi')return viewAbi();
   if(ui.klv==='pupils')return viewPupils();
   const y=curYear();if(!y)return noYear();
-  if(ui.classId){const c=classById(y,ui.classId);if(c)return viewClass(y,c);ui.classId=null}
+  if(ui.classId){const c=classById(y,ui.classId);if(c)return ui.sp?viewSeat(y,c):viewClass(y,c);ui.classId=null}
+  ui.sp=null;
   const hj=db.prefs.hj;
   const act=y.classes.filter(c=>active(c,hj)).sort(byName),inact=y.classes.filter(c=>!active(c,hj)).sort(byName);
   const groups=groupBySubject(act),showHead=showHeads(groups);
@@ -875,6 +899,7 @@ function viewClass(y,c){
     ${c.kurs?`<label class="muted" style="display:block;margin-top:8px">Stufe des Kurses<select data-f="cls.stufe" style="display:block;margin-top:4px;height:var(--fh)">${['EF','Q1','Q2'].map(x=>`<option${x===c.stufe?' selected':''}>${x}</option>`).join('')}</select></label><div class="muted" style="margin-top:6px">Ein Kurs wird im neuen Schuljahr unverändert in die nächste Stufe übernommen (EF, dann Q1, dann Q2).</div>`:''}
     <div class="muted" style="margin-top:12px">Diese Klasse gibt es im:</div>
     <div class="chips"><button class="chip ${c.h1?'on':''}" data-a="tgh" data-v="1">1. Halbjahr</button><button class="chip ${c.h2?'on':''}" data-a="tgh" data-v="2">2. Halbjahr</button></div></div>
+  ${(()=>{const pl=[...seats(c)].sort((a,b)=>a.from<b.from?-1:1),cur=planAt(c,today());return `<div class="sect">Sitzpläne</div><div class="card">${pl.length?pl.map(p=>{const r=roomById(p.room),n=Object.keys(cleanAssign(c,p)).length;return `<button class="srow" data-a="spopen" data-id="${p.id}"><span class="sn"><b>ab ${esc(fmt(p.from))}</b> · ${esc(r?r.name:'Raum fehlt')}</span><span class="sb">${n} von ${c.students.length} platziert${cur&&cur.id===p.id?' · aktuell':''}</span></button>`}).join(''):`<div class="muted">Noch kein Sitzplan angelegt.</div>`}<div style="margin-top:10px"><button class="btn sec small" data-a="spnew">+ Sitzplan anlegen</button></div></div>`})()}
   <div class="sect">Lernende (${st.length})</div>
   <div class="card"><div class="addst">
     <label class="muted">Nachname<input id="nl" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="off"></label>
@@ -886,6 +911,127 @@ function viewClass(y,c){
   <div class="row" style="margin-top:16px"><button class="btn danger small" data-a="delcls">Klasse löschen</button></div>`;
 }
 
+/* ---------- Sitzpläne ---------- */
+const seats=c=>c.seating||(c.seating=[]);
+const roomById=id=>db.rooms.find(r=>r.id===id)||null;
+const ovl=(x1,y1,w1,h1,x2,y2,w2,h2)=>x1<x2+w2&&x2<x1+w1&&y1<y2+h2&&y2<y1+h1;
+function roomSeats(r){const o=[];r.tables.forEach(t=>{for(let j=0;j<t.h;j++)for(let i=0;i<t.w;i++)o.push({key:t.id+':'+(j*t.w+i),tid:t.id,x:t.x+i,y:t.y+j})});return o}
+function cleanAssign(c,p){
+  const r=roomById(p.room),o={};if(!r)return o;
+  const keys=new Set(roomSeats(r).map(x=>x.key)),ids=new Set(c.students.map(x=>x.id)),seen=new Set();
+  Object.entries(p.assign||{}).forEach(([k,sid])=>{if(keys.has(k)&&ids.has(sid)&&!seen.has(sid)){o[k]=sid;seen.add(sid)}});
+  return o;
+}
+function planAt(c,date){let r=null;[...seats(c)].sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0).forEach(p=>{if((p.from||'')<=date)r=p});return r||[...seats(c)].sort((a,b)=>a.from<b.from?-1:1)[0]||null}
+function freeSpot(r,w,h,ign){for(let y=0;y+h<=r.H;y++)for(let x=0;x+w<=r.W;x++)if(!r.tables.some(t=>t.id!==ign&&ovl(x,y,w,h,t.x,t.y,t.w,t.h)))return{x,y};return null}
+function presetTables(kind,W,H){
+  const T=[],add=(x,y,w,h)=>{if(x>=0&&y>=0&&x+w<=W&&y+h<=H)T.push({id:uid(),x,y,w,h})};
+  if(kind==='rows1'){for(let y=1;y<H;y+=2)for(let x=1;x<W;x+=2)add(x,y,1,1)}
+  else if(kind==='rows2'){for(let y=1;y<H;y+=2)for(let x=1;x+2<=W;x+=4)add(x,y,2,1)}
+  else if(kind==='groups'){for(let y=1;y+2<=H;y+=3)for(let x=1;x+2<=W;x+=4)add(x,y,2,2)}
+  else if(kind==='u'){for(let y=1;y<=H-2;y++){add(1,y,1,1);add(W-2,y,1,1)}for(let x=2;x<=W-3;x++)add(x,H-2,1,1)}
+  return T;
+}
+function spCtx(){const y=curYear(),c=y&&ui.classId?classById(y,ui.classId):null,p=c&&ui.sp?seats(c).find(x=>x.id===ui.sp.pid):null;return{y,c,p,r:p?roomById(p.room):null}}
+const stName=t=>(t.first+' '+t.last).trim();
+function viewSeat(y,c){
+  const {p,r}=spCtx();
+  if(!p){ui.sp=null;return viewClass(y,c)}
+  const sp=ui.sp,ed=sp.mode==='edit';
+  const top=`<div class="row"><button class="btn sec small" data-a="spback">‹ Zurück zur Klasse</button><div class="sp"></div><button class="btn sec small" data-a="spedit">Datum / Raum ändern</button></div>`;
+  if(!r)return top+`<div class="card warn">Der Raum dieses Sitzplans gibt es nicht mehr. Bitte wähle über „Datum / Raum ändern“ einen anderen.</div>`;
+  p.assign=cleanAssign(c,p);
+  const W=r.W,H=r.H,sts={};c.students.forEach(t=>{sts[t.id]=t});
+  const all=roomSeats(r);
+  const seated=new Set(Object.values(p.assign)),un=c.students.filter(t=>!seated.has(t.id)).sort(byStud);
+  const tbl=r.tables.map(t=>{
+    let cells='';for(let j=0;j<t.h;j++)for(let i=0;i<t.w;i++){
+      const k=t.id+':'+(j*t.w+i),st=sts[p.assign[k]];
+      cells+=`<div class="sst${st?' on':''}${sp.sel===k?' sel':''}"${ed?'':` data-a="seat" data-k="${k}"`}>${st?`<span class="l1" data-wf>${esc(st.first)}</span><span class="l2" data-wf>${esc(st.last)}</span>`:''}</div>`;
+    }
+    return `<div class="spt${ed?' ed':''}${ed&&sp.selT===t.id?' sel':''}" data-tid="${t.id}" style="left:${t.x/W*100}%;top:${t.y/H*100}%;width:${t.w/W*100}%;height:${t.h/H*100}%;grid-template-columns:repeat(${t.w},1fr);grid-template-rows:repeat(${t.h},1fr)">${cells}</div>`;
+  }).join('');
+  const plan=`<div class="spwrap b-${r.board}"><div class="spboard">TAFEL</div><div class="spw"><div class="spb${ed?' ed':''}" style="--W:${W};aspect-ratio:${W*3}/${H*2};${ed?`background-size:${100/W}% ${100/H}%`:''}">${tbl}</div></div></div>`;
+  const head=`<div class="card"><div class="row"><div class="sp"><b>${esc(classLabel(c))}</b><div class="muted">${esc(r.name)} · gilt ab ${esc(fmt(p.from))}</div></div>
+    <div class="seg"><button data-a="spmode" data-v="place" class="${ed?'':'on'}">Plätze besetzen</button><button data-a="spmode" data-v="edit" class="${ed?'on':''}">Raum bearbeiten</button></div></div></div>`;
+  let tools;
+  if(!ed){
+    const hint=sp.pick?'Jetzt den Platz antippen.':sp.sel?'Jetzt den Zielplatz antippen. Besetzte Plätze werden getauscht.':'Unten eine Person antippen, dann den Platz. Zwei besetzte Plätze nacheinander antippen tauscht sie.';
+    tools=`<div class="card"><div class="muted">${hint}</div>
+      <div class="muted" style="margin-top:6px">${all.length} Plätze · ${c.students.length} Lernende${all.length<c.students.length?' · <b style="color:#d62828">Es fehlen Plätze</b>':''}</div>
+      <div class="sect" style="margin-top:12px">Noch ohne Platz (${un.length})</div>
+      <div class="chips">${un.map(t=>`<button class="chip ${sp.pick===t.id?'on':''}" data-a="spick" data-id="${t.id}">${esc(stName(t))}</button>`).join('')||'<span class="muted">Alle haben einen Platz.</span>'}</div>
+      ${sp.sel?`<div class="row" style="margin-top:10px"><button class="btn sec small" data-a="spunseat">Person vom Platz nehmen</button><button class="btn sec small" data-a="spnosel">Auswahl aufheben</button></div>`:''}
+      <div class="row" style="margin-top:14px"><button class="btn sec small" data-a="sprand">Zufällig setzen</button><button class="btn sec small" data-a="spclear">Alle abräumen</button><button class="btn small" data-a="spimg">Als Bild weitergeben</button></div></div>
+      <div class="row" style="margin-top:16px"><button class="btn danger small" data-a="spdel">Diesen Sitzplan löschen</button></div>`;
+  }else{
+    const selT=r.tables.find(t=>t.id===sp.selT);
+    tools=`<div class="card"><label class="muted">Name des Raums<input data-f="room.name" value="${esc(r.name)}" autocomplete="off"></label>
+      <div class="muted" style="margin-top:6px">Änderungen am Raum gelten für alle Klassen, die diesen Raum nutzen.</div>
+      <div class="sect" style="margin-top:12px">Tisch hinzufügen</div>
+      <div class="chips">${[['1x1','Einzeltisch'],['2x1','Doppeltisch'],['3x1','3er-Reihe'],['2x2','Vierergruppe'],['3x2','Sechsergruppe']].map(x=>`<button class="chip" data-a="tadd" data-v="${x[0]}">+ ${x[1]}</button>`).join('')}</div>
+      ${selT?`<div class="row" style="margin-top:10px"><span class="sp"><b>Markierter Tisch</b> (${selT.w}×${selT.h})</span><button class="btn sec small" data-a="trot">Drehen</button><button class="btn danger small" data-a="tdel">Entfernen</button></div>`:`<div class="muted" style="margin-top:10px">Einen Tisch mit dem Finger verschieben. Antippen markiert ihn zum Drehen oder Entfernen.</div>`}
+      <div class="sect" style="margin-top:14px">Raumgröße</div>
+      <div class="row" style="gap:18px">${[['W','Breite'],['H','Tiefe']].map(x=>`<div class="row" style="gap:8px"><span class="muted">${x[1]}</span><button class="btn sec step2" data-a="rsize" data-d="${x[0]}" data-v="-1" aria-label="${x[1]} kleiner">−</button><b>${r[x[0]]}</b><button class="btn sec step2" data-a="rsize" data-d="${x[0]}" data-v="1" aria-label="${x[1]} größer">+</button></div>`).join('')}</div>
+      <div class="sect" style="margin-top:14px">Tafel</div>
+      <div class="chips">${[['top','oben'],['bottom','unten'],['left','links'],['right','rechts']].map(x=>`<button class="chip ${r.board===x[0]?'on':''}" data-a="rboard" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+      <div class="sect" style="margin-top:14px">Schnellstart (ersetzt alle Tische)</div>
+      <div class="chips">${[['rows1','Einzeltische in Reihen'],['rows2','Doppeltische in Reihen'],['groups','Gruppentische'],['u','U-Form']].map(x=>`<button class="chip" data-a="rpreset" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+      <div class="row" style="margin-top:16px"><button class="btn sec small" data-a="rdup">Als eigenen Raum kopieren</button><button class="btn danger small" data-a="rdel">Raum löschen</button></div></div>`;
+  }
+  return top+head+plan+tools;
+}
+/* Tische mit dem Finger verschieben */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest&&e.target.closest('.spt.ed');if(!el||!ui.sp||ui.sp.mode!=='edit')return;
+  const {r}=spCtx();if(!r)return;const t=r.tables.find(x=>x.id===el.dataset.tid);if(!t)return;
+  const box=el.parentElement.getBoundingClientRect();
+  drag={el,t,r,sx:e.clientX,sy:e.clientY,cw:box.width/r.W,ch:box.height/r.H,x:t.x,y:t.y,moved:false,bad:false,id:e.pointerId};
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.moved&&Math.abs(e.clientX-drag.sx)<6&&Math.abs(e.clientY-drag.sy)<6)return;
+  drag.moved=true;
+  const {t,r}=drag,nx=Math.min(r.W-t.w,Math.max(0,t.x+Math.round((e.clientX-drag.sx)/drag.cw))),ny=Math.min(r.H-t.h,Math.max(0,t.y+Math.round((e.clientY-drag.sy)/drag.ch)));
+  drag.x=nx;drag.y=ny;drag.el.style.left=nx/r.W*100+'%';drag.el.style.top=ny/r.H*100+'%';drag.el.style.zIndex=5;
+  drag.bad=r.tables.some(o=>o.id!==t.id&&ovl(nx,ny,t.w,t.h,o.x,o.y,o.w,o.h));drag.el.classList.toggle('bad',drag.bad);
+});
+function endDrag(e){
+  if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=null;
+  if(!d.moved){ui.sp.selT=ui.sp.selT===d.t.id?null:d.t.id;render();return}
+  if(!d.bad){d.t.x=d.x;d.t.y=d.y;ui.sp.selT=d.t.id;save()}
+  render();
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+function seatImage(){
+  const {c,p,r}=spCtx();if(!c||!p||!r)return;
+  p.assign=cleanAssign(c,p);
+  const cw=110,ch=74,pad=40,titleH=80,bs=46,gap=16,gw=r.W*cw,gh=r.H*ch,F='-apple-system,system-ui,sans-serif';
+  let ox=pad,oy=pad+titleH,Wd=gw+2*pad,Hd=gh+2*pad+titleH;
+  if(r.board==='top'){Hd+=bs+gap;oy+=bs+gap}else if(r.board==='bottom')Hd+=bs+gap;else if(r.board==='left'){Wd+=bs+gap;ox+=bs+gap}else Wd+=bs+gap;
+  const cv=document.createElement('canvas');cv.width=Wd;cv.height=Hd;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,Wd,Hd);x.textBaseline='top';
+  x.fillStyle='#4a2a73';x.font='700 44px '+F;x.fillText('Sitzplan '+classLabel(c),pad,pad);
+  x.fillStyle='#6b6280';x.font='28px '+F;x.fillText(r.name+' · gilt ab '+fmt(p.from),pad,pad+48);
+  x.fillStyle='#3b3050';x.font='700 26px '+F;x.textAlign='center';x.textBaseline='middle';
+  const bx={top:[ox,pad+titleH,gw,bs],bottom:[ox,oy+gh+gap,gw,bs],left:[pad,oy,bs,gh],right:[ox+gw+gap,oy,bs,gh]}[r.board];
+  rr(x,bx[0],bx[1],bx[2],bx[3],10);x.fill();x.fillStyle='#fff';
+  if(r.board==='left'||r.board==='right'){x.save();x.translate(bx[0]+bx[2]/2,bx[1]+bx[3]/2);x.rotate(Math.PI/2);x.fillText('TAFEL',0,0);x.restore()}else x.fillText('TAFEL',bx[0]+bx[2]/2,bx[1]+bx[3]/2);
+  const sts={};c.students.forEach(t=>{sts[t.id]=t});
+  r.tables.forEach(t=>{
+    x.fillStyle='#e9def5';x.strokeStyle='#b79ad6';x.lineWidth=3;rr(x,ox+t.x*cw+3,oy+t.y*ch+3,t.w*cw-6,t.h*ch-6,12);x.fill();x.stroke();
+    for(let j=0;j<t.h;j++)for(let i=0;i<t.w;i++){
+      const sx=ox+(t.x+i)*cw,sy=oy+(t.y+j)*ch,st=sts[p.assign[t.id+':'+(j*t.w+i)]];
+      x.fillStyle=st?'#fff':'rgba(255,255,255,.55)';rr(x,sx+8,sy+8,cw-16,ch-16,8);x.fill();
+      if(st){x.fillStyle='#1f1830';x.textAlign='center';x.textBaseline='middle';
+        [[st.first,22,false,-12],[st.last,22,true,12]].forEach(([tx,fs,b,dy])=>{let f=fs;x.font=(b?'700 ':'')+f+'px '+F;while(x.measureText(tx).width>cw-26&&f>10){f--;x.font=(b?'700 ':'')+f+'px '+F}x.fillText(tx,sx+cw/2,sy+ch/2+dy)});}
+    }
+  });
+  shareImage(cv,'sitzplan-'+String(c.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'-')+'-'+String(r.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'-')+'.png');
+}
 /* Stundenplan */
 function viewPl(){
   const y=curYear();if(!y)return noYear();
@@ -1020,6 +1166,20 @@ function modalHtml(){
     h=`<h2>Nicht versetzt</h2><div class="muted" style="margin-bottom:10px">In welche Klasse kommt <b>${esc(s?((s.first+' '+s.last).trim()):'')}</b>? Die Person wird aus ${esc(c?c.name:'')} dorthin verschoben, zum Beispiel in die Klasse, die das Jahr wiederholt wird. Alle Einträge und das Schülerarchiv bleiben erhalten.</div>
     <label class="muted">Neue Klasse<select id="m_to" style="width:100%;height:var(--fh);margin-top:4px">${opts.map(x=>`<option value="${x.id}"${x.id===m.to?' selected':''}>${esc(classLabel(x))}${x.kurs?' (Kurs)':''}</option>`).join('')}</select></label>
     <div class="row" style="margin-top:16px"><button class="btn" data-a="domove">Verschieben</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+  }else if(m.t==='spnew'){
+    const c=classById(y,ui.classId);
+    h=`<h2>Sitzplan anlegen</h2><div class="muted">Der Sitzplan gilt ab dem gewählten Datum, bis ein neuerer Plan beginnt.</div>
+    <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label>
+    <label class="full">Raum<select id="m_room" style="height:var(--fh)">${db.rooms.map(r=>`<option value="${r.id}"${r.id===m.room?' selected':''}>${esc(r.name)}</option>`).join('')}<option value="new"${m.room==='new'?' selected':''}>+ Neuer Raum</option></select></label>
+    <label class="full">Name des neuen Raums (nur bei „Neuer Raum“)<input id="m_rname" value="${esc(m.rname)}" autocomplete="off"></label></div>
+    ${seats(c).length?`<label class="cb" style="margin-top:8px"><input type="checkbox" id="m_copy" checked><span>Sitzordnung vom bisherigen Plan übernehmen (wenn derselbe Raum)</span></label>`:''}
+    <div class="row" style="margin-top:12px"><button class="btn" data-a="dospnew">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+  }else if(m.t==='spedit'){
+    h=`<h2>Sitzplan ändern</h2>
+    <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label>
+    <label class="full">Raum<select id="m_room" style="height:var(--fh)">${db.rooms.map(r=>`<option value="${r.id}"${r.id===m.room?' selected':''}>${esc(r.name)}</option>`).join('')}</select></label></div>
+    <div class="muted">Wenn du den Raum wechselst, bleiben nur die Plätze besetzt, die es im neuen Raum auch gibt.</div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-a="dospedit">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='bulk'){
     h=`<h2>Mehrere Lernende einfügen</h2><div class="muted">Eine Zeile pro lernender Person: <b>Nachname, Vorname, Bemerkung</b> (Bemerkung ist freiwillig). Du kannst auch eine Liste aus Excel oder Numbers einfügen.</div>
     <textarea id="m_bulk" placeholder="Müller, Anna&#10;Schmidt, Ben, Nachteilsausgleich" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
@@ -1118,6 +1278,7 @@ function applyField(el,commit){
   else if(f==='pref.gsize'){const n=Math.floor(+el.value);if(n>=1&&n<=30){db.prefs.groupSize=n;save();if(commit)render()}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
   else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;ui.dupNote=false;save();render()}}
+  else if(f==='room.name'){const {r}=spCtx();if(r){r.name=el.value;save()}}
   else if(f==='cls.stufe'&&y&&commit){const c=classById(y,ui.classId);if(c){c.stufe=el.value;save()}}
   else if(f==='cls.room'&&y){const c=classById(y,ui.classId);if(c){c.room=el.value;save()}}
   else if(f==='subj.name'){const x=db.settings.subjects.find(z=>z.id===id);if(x){x.name=el.value;save()}}
@@ -1271,8 +1432,8 @@ function act(a,b){
     if(y.classes.some(c=>c.name.toLowerCase()===name.toLowerCase()&&active(c,db.prefs.hj))&&!confirm(`Es gibt schon eine Klasse ${name}. Trotzdem hinzufügen, zum Beispiel für ein anderes Fach?`))return;
     y.classes.push({id:uid(),name,subject:'',room:'',kurs:false,stufe:'EF',h1:db.prefs.hj===1,h2:true,students:[]});save();ui.focus='#newcls';render();
   }
-  else if(a==='opencls'){ui.classId=id;ui.dupNote=false;render();scTop()}
-  else if(a==='back'){ui.classId=null;ui.dupNote=false;render()}
+  else if(a==='opencls'){ui.sp=null;ui.classId=id;ui.dupNote=false;render();scTop()}
+  else if(a==='back'){ui.sp=null;ui.classId=null;ui.dupNote=false;render()}
   else if(a==='dupcls'){
     const c=classById(y,ui.classId);if(!c)return;
     const nc={id:uid(),name:c.name,subject:'',room:c.room||'',kurs:c.kurs,stufe:c.stufe,h1:c.h1,h2:c.h2,students:c.students.map(t=>({id:uid(),pid:t.pid||t.id,last:t.last,first:t.first,notes:cloneEnt(t.notes),specials:cloneEnt(t.specials)}))};
@@ -1294,6 +1455,112 @@ function act(a,b){
     c.students.push({id:uid(),pid:pidFor(y,last,first),last,first,notes:note?[{id:uid(),d:'',t:note}]:[],specials:[]});save();ui.focus='#nl';render();
   }
   else if(a==='editst'){const c=classById(y,ui.classId),st=c&&c.students.find(x=>x.id===id);ui.modal={t:'student',id,notes:(st?st.notes:[]).map(x=>({...x})),specials:(st?st.specials:[]).map(x=>({...x}))};render()}
+  /* Sitzpläne */
+  else if(a==='spnew'){
+    const c=classById(y,ui.classId),rn=(c.room||'').trim().toLowerCase(),m=db.rooms.find(r=>r.name.toLowerCase()===rn);
+    ui.modal={t:'spnew',date:today(),room:m?m.id:'new',rname:c.room||''};render();
+  }
+  else if(a==='dospnew'){
+    const c=classById(y,ui.classId),d=$('#m_date').value;
+    if(!validDate(d)){alert('Bitte wähle ein Datum.');return}
+    if(seats(c).some(p=>p.from===d)){alert('Für dieses Datum gibt es schon einen Sitzplan.');return}
+    let rid=$('#m_room').value,isNew=false;
+    if(rid==='new'){
+      const nm=$('#m_rname').value.trim();
+      if(!nm){alert('Bitte gib dem Raum einen Namen.');return}
+      if(db.rooms.some(r=>r.name.toLowerCase()===nm.toLowerCase())){alert('Diesen Raum gibt es schon. Wähle ihn oben aus.');return}
+      const r={id:uid(),name:nm,W:12,H:8,board:'top',tables:presetTables('rows2',12,8)};db.rooms.push(r);rid=r.id;isNew=true;
+    }
+    const prev=planAt(c,d),cp=$('#m_copy');
+    const np={id:uid(),from:d,room:rid,assign:(cp&&cp.checked&&prev&&prev.room===rid)?{...cleanAssign(c,prev)}:{}};
+    seats(c).push(np);ui.sp={pid:np.id,mode:isNew?'edit':'place',pick:null,sel:null,selT:null};save();ui.modal=null;render();scTop();
+  }
+  else if(a==='spopen'){ui.sp={pid:id,mode:'place',pick:null,sel:null,selT:null};render();scTop()}
+  else if(a==='spback'){ui.sp=null;render();scTop()}
+  else if(a==='spmode'){ui.sp.mode=v;ui.sp.pick=null;ui.sp.sel=null;ui.sp.selT=null;render()}
+  else if(a==='spedit'){const {p}=spCtx();ui.modal={t:'spedit',date:p.from,room:p.room};render()}
+  else if(a==='dospedit'){
+    const {c,p}=spCtx(),d=$('#m_date').value;
+    if(!validDate(d)){alert('Bitte wähle ein Datum.');return}
+    if(seats(c).some(x=>x!==p&&x.from===d)){alert('Für dieses Datum gibt es schon einen Sitzplan.');return}
+    p.from=d;p.room=$('#m_room').value;ui.sp.sel=null;ui.sp.selT=null;save();ui.modal=null;render();
+  }
+  else if(a==='spdel'){
+    const {c,p}=spCtx();
+    if(p&&confirm('Diesen Sitzplan löschen? Der Raum bleibt gespeichert.')){c.seating=seats(c).filter(x=>x!==p);ui.sp=null;save();render()}
+  }
+  else if(a==='spick'){ui.sp.sel=null;ui.sp.pick=ui.sp.pick===id?null:id;render()}
+  else if(a==='spnosel'){ui.sp.sel=null;render()}
+  else if(a==='seat'){
+    const {c,p}=spCtx(),k=b.dataset.k,sp=ui.sp;if(!p)return;
+    if(sp.pick){Object.keys(p.assign).forEach(x=>{if(p.assign[x]===sp.pick)delete p.assign[x]});p.assign[k]=sp.pick;sp.pick=null;save()}
+    else if(sp.sel){
+      if(sp.sel!==k){const a1=p.assign[sp.sel],a2=p.assign[k];if(a2)p.assign[sp.sel]=a2;else delete p.assign[sp.sel];p.assign[k]=a1;save()}
+      sp.sel=null;
+    }
+    else if(p.assign[k])sp.sel=k;
+    render();
+  }
+  else if(a==='spunseat'){const {p}=spCtx();if(p&&ui.sp.sel){delete p.assign[ui.sp.sel];ui.sp.sel=null;save();render()}}
+  else if(a==='sprand'){
+    const {c,p,r}=spCtx();if(!p||!r)return;
+    if(Object.keys(cleanAssign(c,p)).length&&!confirm('Alle Lernenden neu zufällig setzen? Die jetzige Sitzordnung geht verloren.'))return;
+    const ks=shuffle(roomSeats(r).map(x=>x.key));p.assign={};shuffle(c.students).forEach((t,i)=>{if(ks[i])p.assign[ks[i]]=t.id});
+    ui.sp.sel=null;ui.sp.pick=null;save();render();
+  }
+  else if(a==='spclear'){const {c,p}=spCtx();if(p&&Object.keys(cleanAssign(c,p)).length&&confirm('Alle Plätze leeren?')){p.assign={};ui.sp.sel=null;save();render()}}
+  else if(a==='spimg')seatImage();
+  else if(a==='tadd'){
+    const {r}=spCtx();if(!r)return;const [w,h]=v.split('x').map(Number),sp=freeSpot(r,w,h);
+    if(!sp){alert('Dafür ist kein Platz mehr frei. Mach den Raum größer.');return}
+    const t={id:uid(),x:sp.x,y:sp.y,w,h};r.tables.push(t);ui.sp.selT=t.id;save();render();
+  }
+  else if(a==='tdel'){
+    const {c,p,r}=spCtx(),t=r&&r.tables.find(x=>x.id===ui.sp.selT);if(!t)return;
+    const used=Object.keys(cleanAssign(c,p)).some(k=>k.startsWith(t.id+':'));
+    if(used&&!confirm('Tisch entfernen? Die Personen an diesem Tisch werden vom Platz genommen.'))return;
+    r.tables=r.tables.filter(x=>x!==t);ui.sp.selT=null;save();render();
+  }
+  else if(a==='trot'){
+    const {r}=spCtx(),t=r&&r.tables.find(x=>x.id===ui.sp.selT);if(!t||t.w===t.h)return;
+    const nw=t.h,nh=t.w;
+    if(t.x+nw>r.W||t.y+nh>r.H||r.tables.some(o=>o!==t&&ovl(t.x,t.y,nw,nh,o.x,o.y,o.w,o.h))){alert('Zum Drehen ist hier nicht genug Platz. Verschiebe den Tisch zuerst.');return}
+    /* Belegung mitdrehen (alle Pläne, die diesen Raum nutzen) */
+    db.years.forEach(yy=>yy.classes.forEach(cc=>seats(cc).forEach(pp=>{
+      if(pp.room!==r.id)return;const na={};
+      Object.entries(pp.assign).forEach(([k,sid])=>{
+        if(!k.startsWith(t.id+':')){na[k]=sid;return}
+        const idx=+k.split(':')[1],rr0=Math.floor(idx/t.w),cc0=idx%t.w;
+        na[t.id+':'+(cc0*nh+(nh-1-rr0))]=sid;
+      });
+      pp.assign=na;
+    })));
+    t.w=nw;t.h=nh;save();render();
+  }
+  else if(a==='rsize'){
+    const {r}=spCtx();if(!r)return;const d=b.dataset.d,nv=Math.min(d==='W'?24:16,Math.max(d==='W'?6:4,r[d]+(+v)));
+    if(nv===r[d])return;
+    if(!r.tables.every(t=>t.x+t.w<=(d==='W'?nv:r.W)&&t.y+t.h<=(d==='H'?nv:r.H))){alert('Dafür musst du zuerst Tische nach innen verschieben.');return}
+    r[d]=nv;save();render();
+  }
+  else if(a==='rboard'){const {r}=spCtx();if(r){r.board=v;save();render()}}
+  else if(a==='rpreset'){
+    const {r}=spCtx();if(!r)return;
+    if(r.tables.length&&!confirm('Alle Tische ersetzen? Die Plätze der Lernenden in diesem Raum werden dabei geleert.'))return;
+    r.tables=presetTables(v,r.W,r.H);ui.sp.selT=null;ui.sp.sel=null;save();render();
+  }
+  else if(a==='rdup'){
+    const {p,r}=spCtx();if(!r)return;
+    const n={id:uid(),name:r.name+' (Kopie)',W:r.W,H:r.H,board:r.board,tables:r.tables.map(t=>({...t}))};
+    db.rooms.push(n);p.room=n.id;save();render();
+  }
+  else if(a==='rdel'){
+    const {r}=spCtx();if(!r)return;
+    let n=0;db.years.forEach(yy=>yy.classes.forEach(cc=>seats(cc).forEach(pp=>{if(pp.room===r.id)n++})));
+    if(!confirm(`Raum „${r.name}“ löschen? ${n===1?'Der Sitzplan, der':'Die '+n+' Sitzpläne, die'} diesen Raum nutzen, werden dabei auch gelöscht.`))return;
+    db.rooms=db.rooms.filter(x=>x!==r);db.years.forEach(yy=>yy.classes.forEach(cc=>{cc.seating=seats(cc).filter(pp=>pp.room!==r.id)}));
+    ui.sp=null;save();render();
+  }
   else if(a==='stmove'){
     const s=commitStudent();if(!s)return;
     const c=classById(y,ui.classId),opts=y.classes.filter(x=>x.id!==ui.classId);
@@ -1435,7 +1702,7 @@ function act(a,b){
 }
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-t]');
-  if(t){if(t.dataset.t==='kl'&&ui.tab==='kl')ui.klv='klassen';if((t.dataset.t==='funk'&&ui.tab==='funk')||(ui.fn==='noise'&&t.dataset.t!=='funk'))ui.fn=null;ui.tab=t.dataset.t;ui.classId=null;ui.dupNote=false;ui.modal=null;render();scTop();return}
+  if(t){if(t.dataset.t==='kl'&&ui.tab==='kl')ui.klv='klassen';if((t.dataset.t==='funk'&&ui.tab==='funk')||(ui.fn==='noise'&&t.dataset.t!=='funk'))ui.fn=null;ui.tab=t.dataset.t;ui.classId=null;ui.sp=null;ui.dupNote=false;ui.modal=null;render();scTop();return}
   const b=ev.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='ovl'&&ev.target!==b)return;
   act(b.dataset.a,b);
