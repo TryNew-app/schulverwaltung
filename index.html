@@ -147,6 +147,11 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .clka{width:min(100%,54vh,720px);height:auto;aspect-ratio:1;color:var(--acc)}
 .clkbox{padding:12px}
 /* Archive */
+[hidden]{display:none!important}
+.pstick{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:6px 16px 6px}
+.pstick .card{margin:0 0 6px;padding:6px 10px}
+.pl{display:flex;flex-wrap:wrap;gap:4px}
+.pl button{font:inherit;font-weight:700;color:var(--acc);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-width:36px;min-height:42px;padding:0 4px}
 .prow{padding:10px 2px;border-bottom:1px solid var(--line)}
 .prow:last-child{border-bottom:0}
 .prow .sn{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
@@ -677,22 +682,36 @@ function pupilInfo(q){
   const f=hs[0],l=hs[hs.length-1];
   return{ein:f.sy-(f.g-5),abi:l.sy-(l.g-5)+9};
 }
+const pLetter=q=>{const c=(q.last||q.first||'#').trim().charAt(0).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();return /[A-Z]/.test(c)?c:'#'};
+const pId=k=>k==='#'?'x':k;
+function filterPupils(){
+  const q=(ui.pq||'').trim().toLowerCase();
+  document.querySelectorAll('.prow').forEach(r=>{r.hidden=!!q&&!r.dataset.q.includes(q)});
+  document.querySelectorAll('.pgrp').forEach(g=>{
+    const any=!!g.querySelector('.prow:not([hidden])'),k=g.dataset.l;
+    g.hidden=!any;const h=$('#pl-'+pId(k));if(h)h.hidden=!any;
+    const bt=document.querySelector('.pl [data-l="'+k+'"]');if(bt)bt.hidden=!any;
+  });
+}
 function viewPupils(){
   syncPupils();
   const list=[...db.pupils].sort((a,b)=>(a.last+' '+a.first).localeCompare(b.last+' '+b.first,'de'));
-  const q=(ui.pq||'').trim().toLowerCase();
   const row=p=>{
     const inf=pupilInfo(p),by={};
     p.hist.forEach(h=>{(by[h.y]=by[h.y]||{sy:h.sy,c:[]});if(!by[h.y].c.includes(h.c))by[h.y].c.push(h.c)});
     const yrs=Object.keys(by).sort((a,b)=>by[b].sy-by[a].sy).map(y=>`${esc(y)}: ${by[y].c.map(esc).join(', ')}`).join(' · ');
     const key=(p.last+' '+p.first+' '+p.note).toLowerCase();
-    return `<div class="prow" data-q="${esc(key)}"${q&&!key.includes(q)?' hidden':''}><div class="sn"><b>${esc(p.last)}</b>${p.first?', '+esc(p.first):''}${p.note?` <span class="muted">· ${esc(p.note)}</span>`:''}</div>
+    return `<div class="prow" data-q="${esc(key)}"><div class="sn"><b>${esc(p.last)}</b>${p.first?', '+esc(p.first):''}${p.note?` <span class="muted">· ${esc(p.note)}</span>`:''}</div>
       ${inf.ein?`<div class="muted">Einschulung ${inf.ein} · Abi ${inf.abi}</div>`:''}${yrs?`<div class="muted">${yrs}</div>`:''}</div>`;
   };
+  const g={};list.forEach(p=>{const k=pLetter(p);(g[k]=g[k]||[]).push(p)});
+  const keys=Object.keys(g).sort((a,b)=>a==='#'?1:b==='#'?-1:a.localeCompare(b));
   return klNav()+`<div class="muted">Hier landen alle Lernenden, die du einer Klasse hinzufügst. Sie bleiben im Archiv, auch wenn du sie aus der Klasse oder die Klasse löschst.</div>
-  <div class="card"><input id="pq" type="search" placeholder="Name suchen" value="${esc(ui.pq||'')}" autocomplete="off" autocorrect="off" spellcheck="false"></div>
-  <div class="muted" style="margin-bottom:6px">${list.length} Einträge. Einschulung = Beginn der Klasse 5, Abi = voraussichtliches Jahr. Beides wird aus den Klassen berechnet.</div>
-  ${list.length?`<div class="card">${list.map(row).join('')}</div>`:`<div class="card muted">Noch niemand. Sobald du Lernende einer Klasse hinzufügst, erscheinen sie hier.</div>`}`;
+  <div class="muted" style="margin:6px 0">${list.length} Einträge. Einschulung = Beginn der Klasse 5, Abi = voraussichtliches Jahr. Beides wird aus den Klassen berechnet.</div>
+  <div class="pstick"><div class="card"><input id="pq" type="search" placeholder="Name suchen" value="${esc(ui.pq||'')}" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+  <div class="pl">${keys.map(k=>`<button data-a="pjump" data-v="${pId(k)}" data-l="${k}">${k}</button>`).join('')}</div></div>
+  ${list.length?keys.map(k=>`<div class="sect" id="pl-${pId(k)}" style="margin:14px 0 6px">${k}</div><div class="card pgrp" data-l="${k}">${g[k].map(row).join('')}</div>`).join(''):`<div class="card muted">Noch niemand. Sobald du Lernende einer Klasse hinzufügst, erscheinen sie hier.</div>`}
+  <div style="height:65vh" aria-hidden="true"></div>`;
 }
 function viewAbi(){
   const g={};db.abi.forEach(a=>{(g[a.year]=g[a.year]||[]).push(a)});
@@ -882,7 +901,7 @@ function modalHtml(){
     <label>Ende<span class="dw"><input type="date" data-ny="end" value="${m.end}"></span></label></div>
     ${db.years.length?`<div class="sect" style="margin-top:16px">Klassen übernehmen</div>
     <label class="muted">Aus Schuljahr<select data-ny="src" style="width:100%;height:var(--fh);margin-top:4px"><option value="">Nichts übernehmen, leer starten</option>${[...db.years].sort((a,b)=>a.start<b.start?-1:1).map(x=>`<option value="${x.id}"${x.id===m.src?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
-    ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken gesetzt = Klasse mit allen Lernenden übernehmen. Die Klassen rücken automatisch eine Stufe hoch (nach Klasse 10 folgen EF, Q1, Q2). Die Q2 kommt ins Abi-Archiv. Du kannst jeden Namen ändern oder den Haken entfernen.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
+    ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken gesetzt = Klasse mit allen Lernenden übernehmen. Die Klassen rücken automatisch eine Stufe hoch (nach Klasse 10 folgen EF, Q1, Q2). Haben mehrere Klassen danach denselben Namen (alle 10er werden zu „EF“), werden sie zu einer großen Klasse zusammengelegt. Die Q2 kommt ins Abi-Archiv. Du kannst jeden Namen ändern oder den Haken entfernen.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
     <div class="row" style="margin-top:14px"><button class="btn" data-a="donewy">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }
   return `<div class="overlay" data-a="ovl"><div class="sheet${m.t==='cell'||m.t==='noise'?' wide':''}">${h}</div></div>`;
@@ -910,6 +929,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===ui.tab));
   fit();$('#sc').scrollTop=y0;
   if(ui.tab==='funk'&&ui.fn==='noise')nzPaint();
+  if(ui.tab==='kl'&&ui.klv==='pupils')filterPupils();
   if(ui.focus){const el=$(ui.focus);if(el)el.focus();ui.focus=null}
 }
 function timerTick(){
@@ -963,7 +983,7 @@ function applyField(el,commit){
   else if(f==='rnd.class'&&commit){ui.rndClass=el.value;db.prefs.lastRnd=el.value;save();ui.rndNote='';render()}
 }
 document.addEventListener('input',e=>{
-  if(e.target.id==='pq'){ui.pq=e.target.value;const q=ui.pq.trim().toLowerCase();document.querySelectorAll('.prow').forEach(r=>{r.hidden=!!q&&!r.dataset.q.includes(q)})}
+  if(e.target.id==='pq'){ui.pq=e.target.value;filterPupils()}
   if(e.target.dataset.f&&e.target.type!=='checkbox'&&e.target.type!=='date'&&e.target.type!=='time'&&e.target.tagName!=='SELECT')applyField(e.target,false);
   const m=ui.modal;if(m&&m.t==='newyear'){
     const d=e.target.dataset;
@@ -1059,6 +1079,7 @@ function act(a,b){
     render();
   }
   /* Klassen */
+  else if(a==='pjump'){const tg=$('#pl-'+v),sc=$('#sc'),st=$('.pstick');if(tg&&sc)sc.scrollTop+=tg.getBoundingClientRect().top-sc.getBoundingClientRect().top-(st?st.offsetHeight:0)-4}
   else if(a==='klv'){ui.klv=v;ui.classId=null;render();scTop()}
   else if(a==='abiopen'){ui.abiOpen=ui.abiOpen===id?null:id;render()}
   else if(a==='abidel'){const x=db.abi.find(z=>z.id===id);if(x&&confirm(`${x.name} (Abi ${x.year}) mit ${x.students.length} Lernenden aus dem Archiv löschen? Die Einträge im Schülerarchiv bleiben erhalten.`)){db.abi=db.abi.filter(z=>z!==x);ui.abiOpen=null;save();render()}}
@@ -1190,7 +1211,9 @@ function act(a,b){
       const cp=()=>oc.students.map(s=>({id:uid(),pid:s.pid||s.id,last:s.last,first:s.first,note:s.note}));
       if(r.abi){db.abi.push({id:uid(),year:r.abiYear,name:oc.name,subject:oc.subject||'',room:oc.room||'',students:cp()});return}
       if(!r.name.trim())return;
-      ny.classes.push({id:uid(),name:r.name.trim(),subject:oc.subject||'',room:oc.room||'',h1:true,h2:true,students:cp()});
+      const nm=r.name.trim(),ex=ny.classes.find(z=>z.name.toLowerCase()===nm.toLowerCase()&&z.subject===(oc.subject||''));
+      if(ex){cp().forEach(t=>{if(!ex.students.some(z=>z.pid===t.pid))ex.students.push(t)});if(!ex.room&&oc.room)ex.room=oc.room;return}
+      ny.classes.push({id:uid(),name:nm,subject:oc.subject||'',room:oc.room||'',h1:true,h2:true,students:cp()});
     });
     db.years.push(ny);db.prefs.year=ny.id;db.prefs.hj=1;ui.planVer=null;ui.classId=null;save();ui.modal=null;render();
   }
