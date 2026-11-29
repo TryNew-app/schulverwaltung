@@ -1166,7 +1166,7 @@ function modalHtml(){
     <div class="row" style="margin-top:16px"><button class="btn" data-a="domove">Verschieben</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='spnew'){
     const c=classById(y,ui.classId);
-    h=`<h2>Sitzplan anlegen</h2><div class="muted">Der Sitzplan gilt ab dem gewählten Datum, bis ein neuerer Plan beginnt.</div>
+    h=`<h2>Sitzplan anlegen</h2><div class="muted">Der Sitzplan gilt ab dem gewählten Datum, bis ein neuerer Plan beginnt. Jeder Raum ist eine gespeicherte Vorlage: Wähle einen vorhandenen Raum, dann stehen die Tische sofort so wie dort, nur ohne Namen. Ein neuer Raum wird beim Anlegen automatisch als Vorlage gespeichert.</div>
     <div class="fgrid"><label class="full">Gilt ab<span class="dw"><input type="date" id="m_date" value="${m.date}"></span></label>
     <label class="full">Raum<select id="m_room" style="height:var(--fh)">${db.rooms.map(r=>`<option value="${r.id}"${r.id===m.room?' selected':''}>${esc(r.name)}</option>`).join('')}<option value="new"${m.room==='new'?' selected':''}>+ Neuer Raum</option></select></label>
     <label class="full">Name des neuen Raums (nur bei „Neuer Raum“)<input id="m_rname" value="${esc(m.rname)}" autocomplete="off"></label></div>
