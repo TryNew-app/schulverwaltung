@@ -64,6 +64,8 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chip{font:inherit;font-size:16px;background:#fff;color:var(--fg);border:1.5px solid var(--line);border-radius:12px;padding:0 14px;min-height:44px}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.fgh{margin:34px 0 12px;padding:6px 0 8px;font-size:21px;font-weight:700;color:var(--acc);border-bottom:3px solid var(--acc);border-radius:2px}
+.fgh:first-of-type{margin-top:18px}
 .sect{display:flex;align-items:center;gap:12px;margin:24px 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
 .sect::after{content:'';flex:1;height:2px;background:var(--line)}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0}
@@ -895,7 +897,7 @@ function viewKl(){
   const act=y.classes.filter(c=>active(c,hj)).sort(byName),inact=y.classes.filter(c=>!active(c,hj)).sort(byName);
   const groups=groupBySubject(act),showHead=showHeads(groups);
   return klNav()+`<div class="muted">Klassen im ${hj}. Halbjahr, Schuljahr ${esc(y.name)}. Tippe auf eine Klasse, um Lernende einzutragen.</div>
-  ${act.length?groups.map(g=>(showHead?`<div class="sect" style="margin-top:14px">${esc(g.name)}</div>`:'')+`<div class="tiles">${g.list.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span>${(c.room||'').trim()?`<span class="muted ci">${esc(c.room.trim())}</span>`:''}<span class="muted">${c.students.length} Lernende${c.kurs?' · Kurs '+c.stufe:''}${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`).join(''):`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
+  ${act.length?groups.map(g=>(showHead?`<div class="fgh">${esc(g.name)}</div>`:'')+`<div class="tiles">${g.list.map(c=>`<button class="tile" data-a="opencls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span>${(c.room||'').trim()?`<span class="muted ci">${esc(c.room.trim())}</span>`:''}<span class="muted">${c.students.length} Lernende${c.kurs?' · Kurs '+c.stufe:''}${(!c.h1||!c.h2)?' · nur '+(c.h1?'1.':'2.')+' HJ':''}</span></button>`).join('')}</div>`).join(''):`<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`}
   <div class="card"><h2>Klasse hinzufügen</h2><div class="row" style="margin-top:8px"><input id="newcls" class="sp" placeholder="z. B. 5a, EF, Q1" autocomplete="off" autocapitalize="off"><button class="btn" data-a="addcls">Hinzufügen</button></div>
   ${hj===2?`<div class="muted" style="margin-top:6px">Eine neue Klasse gilt dann nur im 2. Halbjahr.</div>`:''}</div>
   ${inact.length?`<div class="sect">In diesem Halbjahr nicht aktiv</div><div class="card">${inact.map(c=>`<div class="row" style="padding:6px 0"><span class="sp"><b>${esc(classLabel(c))}</b> <span class="muted">${c.students.length} Lernende</span></span><button class="btn sec small" data-a="actcls" data-id="${c.id}">Hier aktivieren</button></div>`).join('')}</div>`:''}`;
