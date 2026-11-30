@@ -131,7 +131,7 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .nzbar{background:var(--card);border-radius:14px;padding:8px 14px}
 .nzmain{display:flex;gap:20px;flex:1;align-items:stretch;min-height:0}
 .nzlight{flex:none;background:#241a33;border-radius:40px;padding:24px 28px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:18px;margin:0}
-.lamp{width:min(15vh,26vw,190px);aspect-ratio:1;border-radius:50%;opacity:.14}
+.lamp{width:min(12.5vh,26vw,190px);aspect-ratio:1;border-radius:50%;opacity:.14}
 #lr{background:#ff2d2d}#ly{background:#ffd600}#lg{background:#2ecc40}
 .nzph{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
 .nzph .chips{margin:2px 0}
@@ -163,6 +163,15 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .nzmeter{position:relative;height:20px;border-radius:10px;background:#e6e0ef;overflow:hidden;margin:6px 0 2px}
 .nzfill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);transition:width .1s linear}
 .nzthr{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#1f1830;border-radius:3px}
+.nzsl{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:2px}
+.nzsl label{display:flex;align-items:center;gap:10px;min-width:0}
+.nzsl span{flex:none;font-size:15px;font-weight:600;color:var(--acc)}
+.nzsl input[type=range]{flex:1;min-width:0;min-height:44px;padding:0;accent-color:var(--acc);border:0;background:none}
+@media(max-width:700px){.nzsl{grid-template-columns:1fr;gap:0}}
+.nz.side{padding-right:356px}
+.overlay.side{background:transparent;pointer-events:none;overflow:hidden;padding:0}
+.overlay.side .sheet{pointer-events:auto;position:absolute;top:0;right:0;bottom:0;width:340px;max-width:none;margin:0;border-radius:16px 0 0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:-6px 0 24px rgba(30,15,50,.25);padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+@media(max-width:700px){.nz.side{padding-right:0;padding-bottom:42vh}.nz.side .nzph{display:none}.nz.side .lamp{width:min(14vw,9vh)}.nz.side .nzlight{padding:12px 14px;gap:8px}.overlay.side .sheet{top:auto;left:0;right:0;width:auto;max-height:40vh;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(30,15,50,.25)}}
 .nzs{display:block;margin:12px 0}
 .nzs>span:first-child{display:block;margin-bottom:2px}
 .nzs input[type=range]{display:block;width:100%;min-height:44px;padding:0;accent-color:var(--acc);border:0;background:none}
@@ -343,23 +352,22 @@ function addYears(s,n){const d=pd(s);d.setFullYear(d.getFullYear()+n);return ds(
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 
 /* ---------- Daten ---------- */
-const NZD={floor:-60,talk:-35,level:'einzel',thr:-47,ignore:3,y2r:10,redRamp:15,recover:10,greenSec:60,superMin:3,phaseOff:false,cal:''};
-const NZ_FRAC={still:.35,einzel:.6,partner:.9,gruppe:1.15};
+const NZD={level:'einzel',thr:-47,gain:0,ignore:3,y2r:10,redRamp:15,recover:10,greenSec:60,superMin:3,phaseOff:false};
 const NZ_UNIT={ignore:'s',y2r:'s',redRamp:'s',recover:'s',greenSec:'s',superMin:'Min.'};
 const NZ_RANGE={ignore:[1,10],y2r:[3,60],redRamp:[3,60],recover:[3,60],greenSec:[5,600],superMin:[1,60]};
 function nzNorm(o){
   const n=Object.assign({},NZD,(o&&typeof o==='object')?o:{});
-  for(const k of ['floor','talk','thr'])if(!isFinite(+n[k]))n[k]=NZD[k];else n[k]=+n[k];
+  n.thr=isFinite(+n.thr)?Math.min(-10,Math.max(-80,Math.round(+n.thr))):NZD.thr;
+  n.gain=isFinite(+n.gain)?Math.min(30,Math.max(-30,Math.round(+n.gain))):0;
   for(const k in NZ_RANGE){const v=Math.round(+n[k]);n[k]=isFinite(v)?Math.min(NZ_RANGE[k][1],Math.max(NZ_RANGE[k][0],v)):NZD[k]}
-  if(!['still','einzel','partner','gruppe','custom'].includes(n.level))n.level='einzel';
-  if(n.talk<n.floor+6)n.talk=n.floor+6;
-  n.cal=String(n.cal||'');n.phaseOff=!!n.phaseOff;
-  if(!(o&&isFinite(+o.thr)))n.thr=nzThrFor(n,n.level==='custom'?'einzel':n.level);
+  if(!['still','einzel','partner','gruppe'].includes(n.level)){n.level='einzel';n.phaseOff=true}
+  n.phaseOff=!!n.phaseOff;
+  delete n.floor;delete n.talk;delete n.cal;
   return n;
 }
-function nzThrFor(c,level){return c.floor+NZ_FRAC[level]*(c.talk-c.floor)}
-const nzLo=c=>c.floor-5,nzHi=c=>c.talk+20;
-const nzPct=(c,d)=>Math.min(100,Math.max(0,(d-nzLo(c))/(nzHi(c)-nzLo(c))*100));
+/* Anzeige-Skala des Balkens: feste Werte von -80 bis -10 (die Kalibrierung verschiebt die Messung) */
+const nzLo=()=>-80,nzHi=()=>-10;
+const nzPct=(c,d)=>Math.min(100,Math.max(0,(d-nzLo())/(nzHi()-nzLo())*100));
 
 const normEntries=(arr,legacy)=>{const l=Array.isArray(arr)?arr:(legacy&&String(legacy).trim()?[{t:legacy}]:[]);return l.map(x=>({id:x.id||uid(),d:validDate(x.d)?x.d:'',t:String(x.t||'')})).filter(x=>x.t.trim())};
 const cloneEnt=l=>(l||[]).map(x=>({id:uid(),d:x.d,t:x.t}));
@@ -529,7 +537,7 @@ function headerHtml(){
     if(ui.tab==='kl'&&!ui.classId)right+=`<div class="seg"><button data-a="hj" data-v="1" class="${db.prefs.hj===1?'on':''}">1. Halbjahr</button><button data-a="hj" data-v="2" class="${db.prefs.hj===2?'on':''}">2. Halbjahr</button></div>`;
   }
   if(ui.tab==='funk'&&!ui.fn){const t=[db.settings.school,db.settings.teacher].filter(Boolean).map(esc).join(' · ');if(t)right=`<span class="hsub">${t}</span>`}
-  if(ui.tab==='funk'&&ui.fn){const f=FN.find(x=>x.id===ui.fn),nzb=ui.fn==='noise'?`<button class="hback" data-a="nzset" aria-label="Einstellungen">⚙<span class="lg"> Einstellungen</span></button><button class="hback" data-a="nzcal">Kalibrieren</button>`:'';return `<div class="hin"><button class="hback" data-a="fnback">‹ Funktionen</button><h1${ui.fn==='noise'?' class="hnz"':''}>${esc(f?f.t:'')}</h1><div class="sp"></div>${nzb}</div>`}
+  if(ui.tab==='funk'&&ui.fn){const f=FN.find(x=>x.id===ui.fn),nzb=ui.fn==='noise'?`<button class="hback" data-a="nzset" aria-label="Einstellungen">⚙<span class="lg"> Einstellungen</span></button>`:'';return `<div class="hin"><button class="hback" data-a="fnback">‹ Funktionen</button><h1${ui.fn==='noise'?' class="hnz"':''}>${esc(f?f.t:'')}</h1><div class="sp"></div>${nzb}</div>`}
   return `<div class="hin"><h1>${T[ui.tab]}</h1><div class="sp"></div>${right}</div>`;
 }
 
@@ -737,11 +745,11 @@ function nzStop(){
   try{if(NZ.src)NZ.src.disconnect()}catch(e){}
   try{if(NZ.ctx&&NZ.ctx.close)NZ.ctx.close()}catch(e){}
   try{if(NZ.wl){NZ.wl.release();NZ.wl=null}}catch(e){}
-  NZ.stream=null;NZ.src=null;NZ.an=null;NZ.ctx=null;NZ.buf=null;NZ.state='off';NZ.hist=[];NZ.cal=null;NZ.lvl=-120;NZ.v=0;NZ.qs=0;NZ.err='';
+  NZ.stream=null;NZ.src=null;NZ.an=null;NZ.ctx=null;NZ.buf=null;NZ.state='off';NZ.hist=[];NZ.lvl=-120;NZ.v=0;NZ.qs=0;NZ.err='';
 }
 function nzStart(){
   if(NZ.state==='ask'||NZ.state==='on')return;
-  NZ.state='ask';NZ.err='';NZ.v=0;NZ.qs=0;NZ.hist=[];NZ.cal=null;
+  NZ.state='ask';NZ.err='';NZ.v=0;NZ.qs=0;NZ.hist=[];
   const tok=++NZ.token;
   const fail=m=>{if(tok!==NZ.token)return;NZ.state='err';NZ.err=m;nzPaint()};
   try{const AC=window.AudioContext||window.webkitAudioContext;NZ.ctx=new AC();if(NZ.ctx.resume)NZ.ctx.resume()}
@@ -767,24 +775,9 @@ function nzTick(){
   const t=Date.now(),dt=Math.min(.5,Math.max(0,(t-NZ.last)/1000));NZ.last=t;
   NZ.an.getFloatTimeDomainData(NZ.buf);
   let sum=0;for(let i=0;i<NZ.buf.length;i++)sum+=NZ.buf[i]*NZ.buf[i];
-  const d=20*Math.log10(Math.max(Math.sqrt(sum/NZ.buf.length),1e-6));
+  const c=db.prefs.noise,d=20*Math.log10(Math.max(Math.sqrt(sum/NZ.buf.length),1e-6))+c.gain;
   NZ.lvl=d;NZ.hist.push({t,d});
   while(NZ.hist.length&&t-NZ.hist[0].t>15000)NZ.hist.shift();
-  const c=db.prefs.noise;
-  if(NZ.cal){
-    const k=NZ.cal;k.s.push(d);
-    if(t-k.t0>=5000){
-      if(k.phase==='quiet'){k.floor=k.s.reduce((a,b)=>a+b,0)/k.s.length;k.phase='talk';k.t0=t;k.s=[]}
-      else{
-        const s=[...k.s].sort((a,b)=>a-b),talk=s[Math.floor(.8*(s.length-1))];
-        c.floor=k.floor;c.talk=talk;let m='Kalibriert.';
-        if(c.talk<c.floor+6){c.talk=c.floor+6;m='Beim Sprechen war es kaum lauter als in der Stille. Bitte wiederhole die Kalibrierung und sprich etwas lauter.'}
-        c.cal=today();if(c.level!=='custom')c.thr=nzThrFor(c,c.level);
-        save();NZ.cal=null;NZ.msg=m;NZ.msgUntil=t+7000;NZ.v=0;NZ.qs=0;
-      }
-    }
-    nzPaint();return;
-  }
   const w=NZ.hist.filter(h=>t-h.t<=c.ignore*1000);
   const avg=w.reduce((a,h)=>a+h.d,0)/Math.max(1,w.length);
   {const e=avg-c.thr;if(e>0)NZ.qs=0;else if(e<-2&&NZ.v>=0)NZ.qs+=dt}
@@ -797,7 +790,7 @@ function nzLamp(el,col,on,i){
   el.style.boxShadow=on?`0 0 ${Math.round(14+70*i)}px ${Math.round(4+26*i)}px ${col}`:'none';
 }
 function nzPaint(){
-  const c=db.prefs.noise,v=NZ.v,live=NZ.state==='on'&&!NZ.cal;
+  const c=db.prefs.noise,v=NZ.v,live=NZ.state==='on';
   nzLamp($('#lg'),'#2ecc40',live&&v>=0,Math.max(0,v));
   nzLamp($('#ly'),'#ffd600',live&&v<0&&v>=-1,-v);
   nzLamp($('#lr'),'#ff2d2d',live&&v<-1,-1-v);
@@ -807,23 +800,21 @@ function nzPaint(){
   const st=$('#nzstatus');
   if(st){
     let txt;
-    if(NZ.cal){const rem=Math.max(1,Math.ceil((5000-(Date.now()-NZ.cal.t0))/1000));txt=NZ.cal.phase==='quiet'?`Bitte jetzt still sein … ${rem}`:`Bitte jetzt normal sprechen … ${rem}`}
-    else if(NZ.msg&&Date.now()<NZ.msgUntil)txt=NZ.msg;
+    if(NZ.msg&&Date.now()<NZ.msgUntil)txt=NZ.msg;
     else if(NZ.state==='ask')txt='Mikrofon wird angefragt … Bitte erlaube den Zugriff.';
     else if(NZ.state==='err')txt=NZ.err;
     else if(NZ.state==='on')txt='● Mikrofon an. Der Ton wird nur gemessen, nicht gespeichert.';
     else txt='Mikrofon aus.';
     if(st.textContent!==txt)st.textContent=txt;
-    st.classList.toggle('big',!!NZ.cal);
   }
   const rt=$('#nzretry');if(rt)rt.hidden=NZ.state!=='err';
   nzPhasePaint();
 }
 const NZ_PH=[['still','Stillarbeit'],['einzel','Einzelarbeit'],['partner','Partnerarbeit'],['gruppe','Gruppenarbeit']];
-const nzPhaseName=c=>{const x=NZ_PH.find(p=>p[0]===c.level);return x?x[1]:'Eigene Schwelle'};
+const nzPhaseName=c=>{const x=NZ_PH.find(p=>p[0]===c.level);return x?x[1]:''};
 function nzPhasePaint(){
   const el=$('#nzphase');if(!el)return;
-  const pt=[];if(!db.prefs.noise.phaseOff)pt.push(nzPhaseName(db.prefs.noise));
+  const pt=[];if(!db.prefs.noise.phaseOff&&nzPhaseName(db.prefs.noise))pt.push(nzPhaseName(db.prefs.noise));
   if(T.state==='run')pt.push(fmtT(tLeft()));else if(T.state==='pause')pt.push(fmtT(T.left));else if(T.state==='done')pt.push('Zeit um');
   const t=pt.join(' · ');
   if(el.textContent!==t)el.textContent=t;
@@ -832,8 +823,9 @@ function nzPhasePaint(){
 function meterHtml(){return `<div class="nzmeter"><div class="nzfill"></div><div class="nzthr"></div></div>`}
 function fnNoise(){
   const c=db.prefs.noise,idle=T.state==='idle';
-  return `<div class="nz">
+  return `<div class="nz${ui.modal&&ui.modal.t==='noise'?' side':''}">
     <div class="nzbar"><div class="nzstatus" id="nzstatus"></div>${meterHtml()}
+      <div class="nzsl"><label><span>Kalibrierung</span><input type="range" data-f="nz.gain" min="-30" max="30" step="1" value="${c.gain}" aria-label="Kalibrierung"></label><label><span>Schwelle</span><input type="range" data-f="nz.thr" min="0" max="100" step="1" value="${Math.round(nzPct(c,c.thr))}" aria-label="Schwelle"></label></div>
       <button class="btn small" id="nzretry" data-a="nzretry" hidden style="margin-top:6px">Erneut versuchen</button></div>
     <div class="nzph"><div class="chips">${NZ_PH.map(p=>`<button class="chip ${c.level===p[0]&&!c.phaseOff?'on':''}" data-a="nzph" data-v="${p[0]}">${p[1]}</button>`).join('')}</div>
       <div class="chips">${idle?`<div class="nztm"><button class="btn sec step2" data-a="nzmin" data-v="-1" aria-label="Eine Minute weniger">−</button><b>${db.prefs.nzMin} Min.</b><button class="btn sec step2" data-a="nzmin" data-v="1" aria-label="Eine Minute mehr">+</button><button class="chip on" data-a="nzt" data-v="${db.prefs.nzMin}">⏲ Start</button></div>`:`<button class="chip on" data-a="nzt" data-v="0">⏲ Timer beenden</button>`}</div></div>
@@ -846,13 +838,7 @@ function nzModal(){
   const c=db.prefs.noise;
   const sl=(k,label,hint)=>`<label class="nzs"><span>${label}: <b id="nzv-${k}">${c[k]} ${NZ_UNIT[k]}</b></span><input type="range" data-f="nz.${k}" min="${NZ_RANGE[k][0]}" max="${NZ_RANGE[k][1]}" step="1" value="${c[k]}"><span class="muted">${hint}</span></label>`;
   return `<h2>Einstellungen Lärmampel</h2>
-  <div class="sect" style="margin-top:10px">Arbeitsphase (Lautstärke-Ziel)</div>
-  <div class="seg full"><button data-a="nzlevel" data-v="still" class="${c.level==='still'?'on':''}">Stillarbeit</button><button data-a="nzlevel" data-v="einzel" class="${c.level==='einzel'?'on':''}">Einzelarbeit</button><button data-a="nzlevel" data-v="partner" class="${c.level==='partner'?'on':''}">Partnerarbeit</button><button data-a="nzlevel" data-v="gruppe" class="${c.level==='gruppe'?'on':''}">Gruppenarbeit</button></div>
-  <label class="nzs" style="margin-top:12px"><span>Schwelle genau einstellen</span>${meterHtml()}<input type="range" data-f="nz.thr" min="0" max="100" step="1" value="${Math.round(nzPct(c,c.thr))}"><span class="muted">Links ist leiser, rechts lauter. Der Strich im Balken ist die Schwelle.</span></label>
-  <div class="sect">Kalibrierung</div>
-  <div class="muted">${c.cal?'Zuletzt kalibriert am '+fmt(c.cal)+'.':'Noch nicht kalibriert, es gelten Standardwerte.'} Dabei misst die App erst 5 Sekunden Stille und dann 5 Sekunden normales Sprechen. Danach passen die Stufen zu deinem Raum und deinem iPad.</div>
-  <div style="margin:10px 0"><button class="btn" data-a="nzcal">Jetzt kalibrieren</button></div>
-  <div class="sect">Reaktion der Ampel</div>
+  <div class="sect" style="margin-top:6px">Reaktion der Ampel</div>
   ${sl('ignore','Kurze Geräusche ignorieren','Geräusche, die kürzer dauern, ändern die Ampel kaum.')}
   ${sl('y2r','Von Gelb bis Rot','So lange darf es unruhig bleiben, bis die Ampel auf Rot springt.')}
   ${sl('redRamp','Rot wird voll nach','So lange dauert es, bis das Rot am kräftigsten leuchtet. Dann erscheint „Zu laut“.')}
@@ -1268,7 +1254,7 @@ function modalHtml(){
     ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken gesetzt = übernehmen. Klassen bis 10 rücken eine Stufe hoch und behalten ihren Buchstaben. Alle 10er werden zu einer großen EF zusammengelegt. Diese EF läuft als eine Klasse weiter zur Q1 und Q2 und kommt danach gemeinsam ins Abi-Archiv. Kurse der Oberstufe legst du selbst an. Sie werden unverändert in die nächste Stufe übernommen. Du kannst jeden Namen ändern oder den Haken entfernen.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
     <div class="row" style="margin-top:14px"><button class="btn" data-a="donewy">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }
-  return `<div class="overlay" data-a="ovl"><div class="sheet${m.t==='cell'||m.t==='noise'?' wide':''}">${h}</div></div>`;
+  return `<div class="overlay${m.t==='noise'?' side':''}" data-a="ovl"><div class="sheet${m.t==='cell'?' wide':''}">${h}</div></div>`;
 }
 
 /* ---------- Kalender ---------- */
@@ -1484,7 +1470,8 @@ function applyField(el,commit){
   else if(f.startsWith('hol.')&&y){const h=y.holidays.find(x=>x.id===id);if(h){h[f.slice(4)]=el.value;save();if(commit&&f!=='hol.name')later=true}}
   else if(f.startsWith('nz.')){
     const c=db.prefs.noise,k=f.slice(3);
-    if(k==='thr'){c.thr=nzLo(c)+(+el.value)/100*(nzHi(c)-nzLo(c));c.level='custom';document.querySelectorAll('[data-a="nzlevel"]').forEach(b=>b.classList.remove('on'))}
+    if(k==='thr')c.thr=Math.round(nzLo()+(+el.value)/100*(nzHi()-nzLo()));
+    else if(k==='gain')c.gain=Math.round(+el.value);
     else if(NZ_RANGE[k]){c[k]=Math.round(+el.value);const l=$('#nzv-'+k);if(l)l.textContent=c[k]+' '+NZ_UNIT[k]}
     save();nzPaint();
   }
@@ -1580,15 +1567,10 @@ function act(a,b){
   /* Funktionen */
   if(a==='fn'){ui.fn=v;if(v==='stud')ui.rndClass=null;render();scTop();if(v==='noise')nzStart()}
   else if(a==='nzretry'){NZ.state='off';nzStart();nzPaint()}
-  else if(a==='nzset'){ui.modal={t:'noise'};render()}
-  else if(a==='nzlevel'){const c=db.prefs.noise;c.level=v;c.thr=nzThrFor(c,v);c.phaseOff=false;save();render();nzPaint()}
-  else if(a==='nzph'){const c=db.prefs.noise;if(c.level===v&&!c.phaseOff)c.phaseOff=true;else{c.level=v;c.thr=nzThrFor(c,v);c.phaseOff=false}save();render();nzPaint()}
+  else if(a==='nzset'){ui.modal=ui.modal&&ui.modal.t==='noise'?null:{t:'noise'};render();nzPaint()}
+  else if(a==='nzph'){const c=db.prefs.noise;if(c.level===v&&!c.phaseOff)c.phaseOff=true;else{c.level=v;c.phaseOff=false}save();render();nzPaint()}
   else if(a==='nzmin'){db.prefs.nzMin=Math.min(180,Math.max(1,db.prefs.nzMin+(+v)));save();render()}
-  else if(a==='nzreset'){const c=db.prefs.noise;db.prefs.noise=nzNorm({floor:c.floor,talk:c.talk,cal:c.cal});save();render();nzPaint()}
-  else if(a==='nzcal'){
-    if(NZ.state!=='on'){NZ.msg='Das Mikrofon ist noch nicht bereit.';NZ.msgUntil=Date.now()+4000;ui.modal=null;render();nzPaint();return}
-    NZ.cal={phase:'quiet',t0:Date.now(),s:[]};NZ.msg='';ui.modal=null;render();nzPaint();
-  }
+  else if(a==='nzreset'){const c=db.prefs.noise;db.prefs.noise=nzNorm({thr:c.thr,gain:c.gain,level:c.level,phaseOff:c.phaseOff});save();render();nzPaint()}
   else if(a==='clk'){db.prefs.clockMode=v==='analog'?'analog':'digital';save();render()}
   else if(a==='gstep'||a==='gset'){const n=a==='gstep'?db.prefs.groupSize+(+v):+v;db.prefs.groupSize=Math.min(30,Math.max(1,n));save();render()}
   else if(a==='mkgroups'){
