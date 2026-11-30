@@ -44,6 +44,7 @@ textarea{margin-top:8px;min-height:160px}
 input[type=time]{min-width:118px}
 select{max-width:100%}
 .btn{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;min-height:44px}
+.btn.mid{background:#c3a8e3;color:#2a1545}
 .btn.sec{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
 .btn.danger{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
 .btn.small{padding:6px 12px;min-height:42px;font-size:15px}
@@ -178,6 +179,7 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 @media(max-width:700px){.nz{gap:10px}.nzmain{gap:12px}.nzlight{padding:16px 12px;border-radius:30px;gap:10px}.lamp{width:min(22vw,17vh,120px)}}
 @media(max-width:600px){.hback .lg{display:none}.hin h1.hnz{display:none}}
 /* Uhrzeit */
+.clkdt{text-align:center;font-weight:600;color:var(--acc);font-size:clamp(26px,5vw,56px);line-height:1.2;margin-top:6px}
 .clkd{font-size:clamp(70px,19vw,260px);font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;text-align:center;line-height:1.1;width:100%}
 .clka{width:min(100%,54vh,720px);height:auto;aspect-ratio:1;color:var(--acc)}
 .clkbox{padding:12px}
@@ -228,9 +230,9 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .srow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;min-height:48px}
 .srow:last-child{border-bottom:0}
 .srow .no{flex:none;width:28px;color:var(--mute);font-size:14px;text-align:right}
-.srow .sn{flex:1 1 0;min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
-.srow .sb{flex:1 1 0;min-width:0;color:var(--mute);font-size:15px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
-@media(max-width:600px){.srow{flex-wrap:wrap}.srow .sb{flex:1 1 100%;padding-left:38px}}
+.srow .sn{flex:0 1 clamp(150px,28%,300px);min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.srow .sb{flex:1 1 0;display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--mute);font-size:15px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+@media(max-width:600px){.srow{flex-wrap:wrap}.srow .sn{flex:1 1 0}.srow .sb{flex:1 1 100%;padding-left:38px}}
 .addst{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;align-items:end}
 @media(max-width:700px){.addst{grid-template-columns:1fr 1fr}.addst .btn{grid-column:1/-1}}
 /* Stundenplan */
@@ -595,7 +597,7 @@ function fnClock(){
   const an=db.prefs.clockMode==='analog';
   return `<div class="seg full"><button data-a="clk" data-v="digital" class="${an?'':'on'}">Digital</button><button data-a="clk" data-v="analog" class="${an?'on':''}">Analog</button></div>
   <div class="card fvbox clkbox">${an?clockSvg():`<div class="clkd fit" id="clk">${clockText()}</div>`}</div>
-  <div class="muted" style="text-align:center;font-size:19px" id="clkdate">${clockDate()}</div>`;
+  <div class="clkdt" id="clkdate">${clockDate()}</div>`;
 }
 function clockTick(){
   const c=$('#clk');if(c){const t=clockText();if(c.textContent!==t)c.textContent=t}
@@ -626,7 +628,7 @@ function fnStud(){
   <button class="btn big xl" data-a="drawS"${sel.students.length?'':' disabled'}>Jemanden ziehen</button>
   ${!sel.students.length?`<div class="muted">In dieser Klasse sind noch keine Lernenden eingetragen.</div>`:''}
   ${mode==='weg'&&sel.students.length?`<div class="card"><div class="row"><span class="muted sp">Noch ${left} von ${sel.students.length} im Topf</span><button class="btn sec small" data-a="resetdrawn">Alle zurück in den Topf</button></div>
-  ${dr.length?`<div class="muted" style="margin-top:10px">Schon dran. Antippen legt jemanden zurück in den Topf:</div><div class="chips" style="margin-top:6px">${dr.map(id=>{const st=sel.students.find(x=>x.id===id);return `<button class="chip dn" data-a="undraw" data-id="${id}">${esc((st.first+' '+st.last).trim())} ↩</button>`}).join('')}</div>`:''}</div>`:''}`;
+  ${dr.length?`<div class="muted" style="margin-top:10px">Schon dran. Antippen legt jemanden zurück in den Topf:</div><div class="chips" style="margin-top:6px">${dr.map(id=>{const st=sel.students.find(x=>x.id===id);return `<button class="chip dn" data-a="undraw" data-id="${id}">${esc(shortName(st))} ↩</button>`}).join('')}</div>`:''}</div>`:''}`;
 }
 function fnTimer(){
   const st=T.state,flash=st==='done'&&T.flash;if(flash)T.flash=false;
@@ -958,7 +960,7 @@ function viewClass(y,c){
     <label class="muted">Bemerkung<input id="nn" autocomplete="off"></label>
     <button class="btn" data-a="addst">Hinzufügen</button></div>
     <div style="margin-top:10px"><button class="btn sec small" data-a="bulk">Mehrere auf einmal einfügen</button></div></div>
-  ${st.length?`<div class="card">${st.map((s,i)=>`<button class="srow" data-a="editst" data-id="${s.id}"><span class="no">${i+1}</span><span class="sn"><b>${esc(s.last)}</b>${s.first?', '+esc(s.first):''}</span>${(s.specials.length||s.notes.length)?`<span class="sb">${s.specials.length?`<b>★ ${esc(entTxt(s.specials))}</b> `:''}${esc(entTxt(s.notes))}</span>`:''}</button>`).join('')}</div>`:`<div class="card muted">Noch keine Lernenden.</div>`}
+  ${st.length?`<div class="card">${st.map((s,i)=>`<button class="srow" data-a="editst" data-id="${s.id}"><span class="no">${i+1}</span><span class="sn"><b>${esc(s.last)}</b>${s.first?', '+esc(s.first):''}</span>${(s.specials.length||s.notes.length)?`<span class="sb">${s.notes.length?`<span class="sbn">${esc(entTxt(s.notes))}</span>`:''}${s.specials.length?`<b class="sbs">★ ${esc(entTxt(s.specials))}</b>`:''}</span>`:''}</button>`).join('')}</div>`:`<div class="card muted">Noch keine Lernenden.</div>`}
   <div class="row" style="margin-top:16px"><button class="btn danger small" data-a="delcls">Klasse löschen</button></div>`;
 }
 
@@ -985,6 +987,9 @@ function presetTables(kind,W,H){
 }
 function spCtx(){const y=curYear(),c=y&&ui.classId?classById(y,ui.classId):null,p=c&&ui.sp?seats(c).find(x=>x.id===ui.sp.pid):null;return{y,c,p,r:p?roomById(p.room):null}}
 const stName=t=>(t.first+' '+t.last).trim();
+/* Kurzname: nur der erste Vorname (Vornamen sind durch Leerzeichen getrennt) */
+const firstTok=t=>((t.first||'').trim().split(/\s+/)[0]||'');
+const shortName=t=>(firstTok(t)+' '+(t.last||'')).trim();
 function viewSeat(y,c){
   const {p,r}=spCtx();
   if(!p){ui.sp=null;return viewClass(y,c)}
@@ -998,7 +1003,7 @@ function viewSeat(y,c){
   const tbl=r.tables.map(t=>{
     let cells='';for(let j=0;j<t.h;j++)for(let i=0;i<t.w;i++){
       const k=t.id+':'+(j*t.w+i),st=sts[p.assign[k]];
-      cells+=`<div class="sst${st?' on':''}${sp.sel===k?' sel':''}"${ed?'':` data-a="seat" data-k="${k}"`}>${st?`<span class="l1" data-wf>${esc(st.first)}</span><span class="l2" data-wf>${esc(st.last)}</span>`:''}</div>`;
+      cells+=`<div class="sst${st?' on':''}${sp.sel===k?' sel':''}"${ed?'':` data-a="seat" data-k="${k}"`}>${st?`<span class="l1" data-wf>${esc(firstTok(st))}</span><span class="l2" data-wf>${esc(st.last)}</span>`:''}</div>`;
     }
     return `<div class="spt${ed?' ed':''}${ed&&sp.selT===t.id?' sel':''}" data-tid="${t.id}" style="left:${t.x/W*100}%;top:${t.y/H*100}%;width:${t.w/W*100}%;height:${t.h/H*100}%;grid-template-columns:repeat(${t.w},1fr);grid-template-rows:repeat(${t.h},1fr)">${cells}</div>`;
   }).join('');
@@ -1028,7 +1033,7 @@ function viewSeat(y,c){
       <div class="row" style="margin-top:16px"><button class="btn sec small" data-a="rtplsave">Als Vorlage speichern</button>${db.tpls.length?`<button class="btn sec small" data-a="rtpldel">Vorlage löschen …</button>`:''}</div></div>`;
   }
   if(ed)return top+head+plan+tools;
-  const side=`<div class="spside"><div class="sect" style="margin:0 0 8px">Ohne Platz (${un.length})</div><div class="spl">${un.map(t=>`<button class="chip ${sp.pick===t.id?'on':''}" data-a="spick" data-id="${t.id}"><span class="l"><b data-wf>${esc(t.last)}</b><span data-wf>${esc(t.first)}</span></span></button>`).join('')||'<span class="muted">Alle haben einen Platz.</span>'}</div></div>`;
+  const side=`<div class="spside"><div class="sect" style="margin:0 0 8px">Ohne Platz (${un.length})</div><div class="spl">${un.map(t=>`<button class="chip ${sp.pick===t.id?'on':''}" data-a="spick" data-id="${t.id}"><span class="l"><b data-wf>${esc(t.last)}</b><span data-wf>${esc(firstTok(t))}</span></span></button>`).join('')||'<span class="muted">Alle haben einen Platz.</span>'}</div></div>`;
   return top+head+`<div class="spcols"><div class="spmain">${plan}</div>${side}</div>`+tools;
 }
 /* Tische mit dem Finger verschieben */
@@ -1077,7 +1082,7 @@ function seatImage(){
       const sx=ox+(t.x+i)*cw,sy=oy+(t.y+j)*ch,st=sts[p.assign[t.id+':'+(j*t.w+i)]];
       x.fillStyle=st?'#fff':'rgba(255,255,255,.55)';rr(x,sx+8,sy+8,cw-16,ch-16,8);x.fill();
       if(st){x.fillStyle='#1f1830';x.textAlign='center';x.textBaseline='middle';
-        [[st.first,22,true,-12],[st.last,22,false,12]].forEach(([tx,fs,b,dy])=>{let f=fs;x.font=(b?'700 ':'')+f+'px '+F;while(x.measureText(tx).width>cw-26&&f>10){f--;x.font=(b?'700 ':'')+f+'px '+F}x.fillText(tx,sx+cw/2,sy+ch/2+dy)});}
+        [[firstTok(st),22,true,-12],[st.last,22,false,12]].forEach(([tx,fs,b,dy])=>{let f=fs;x.font=(b?'700 ':'')+f+'px '+F;while(x.measureText(tx).width>cw-26&&f>10){f--;x.font=(b?'700 ':'')+f+'px '+F}x.fillText(tx,sx+cw/2,sy+ch/2+dy)});}
     }
   });
   shareImage(cv,'sitzplan-'+String(c.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'-')+'-'+String(r.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'-')+'.png');
@@ -1186,7 +1191,8 @@ function modalHtml(){
   else if(m.t==='cellmenu'){
     const c=classById(y,m.cid),sl=db.settings.slots.find(s=>s.id===m.sid);
     h=`<h2>${esc(c?classLabel(c):'')}</h2><div class="muted">${WDL[m.wd-1]}${sl?' · '+esc(sl.from)+'–'+esc(sl.to):''}</div>
-    <div class="col" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="btn" data-a="cellseat">Sitzplan</button><button class="btn sec" data-a="celledit">Stundenplan bearbeiten</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+    <div class="col" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="btn" data-a="cellseat">Sitzplan</button><button class="btn mid" data-a="cellclass">zur Klasse</button><button class="btn sec" data-a="celledit">Stundenplan bearbeiten</button></div>
+    <div style="display:flex;justify-content:center;margin-top:22px"><button class="btn sec" style="width:50%" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='cell'){
     const v=y.plans.find(p=>p.id===ui.planVer),wt=db.settings.ab?(ui.planWt||weekType(today())):'A';
     const sl=db.settings.slots.find(s=>s.id===m.sid),no=slotsSorted().filter(s=>s.type==='lesson').findIndex(s=>s.id===m.sid)+1,isBr=sl.type==='break';
@@ -1612,8 +1618,8 @@ function act(a,b){
       pool=c.students.filter(s=>!dr.includes(s.id));
       if(!pool.length){dr=[];pool=c.students.slice();ui.rndNote='Neue Runde: Alle waren dran.'}
       const p=pool[Math.floor(Math.random()*pool.length)];dr.push(p.id);db.prefs.drawn[c.id]=dr;save();
-      ui.rS={cid:c.id,name:(p.first+' '+p.last).trim()};
-    }else{const p=pool[Math.floor(Math.random()*pool.length)];ui.rS={cid:c.id,name:(p.first+' '+p.last).trim()}}
+      ui.rS={cid:c.id,name:shortName(p)};
+    }else{const p=pool[Math.floor(Math.random()*pool.length)];ui.rS={cid:c.id,name:shortName(p)}}
     render();
   }
   /* Klassen */
@@ -1861,6 +1867,10 @@ function act(a,b){
     ui.modal=cur&&classById(y,cur)?{t:'cellmenu',wd:+b.dataset.wd,sid:id,cid:cur}:{t:'cell',wd:+b.dataset.wd,sid:id};render();
   }
   else if(a==='celledit'){ui.modal={t:'cell',wd:ui.modal.wd,sid:ui.modal.sid};render()}
+  else if(a==='cellclass'){
+    const cid=ui.modal.cid;ui.modal=null;if(!classById(y,cid)){render();return}
+    ui.tab='kl';ui.klv='klassen';ui.classId=cid;ui.dupNote=false;ui.sp=null;render();scTop();
+  }
   else if(a==='cellseat'){
     const cid=ui.modal.cid,c=classById(y,cid);ui.modal=null;if(!c){render();return}
     const cur=planAt(c,today())||[...seats(c)].sort((p1,p2)=>p1.from<p2.from?1:-1)[0];
