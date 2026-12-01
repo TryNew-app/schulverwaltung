@@ -100,12 +100,14 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .chip.dn{max-width:100%;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;text-align:left;padding:6px 14px;line-height:1.2}
 .drawn{font-size:14px;color:var(--mute);margin-top:6px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 /* Funktionen: Übersicht und Vollbild */
-.ftiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:6px}
+.ftiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:6px}
+.ftile:nth-child(-n+4){grid-column:span 3}
+.ftile:nth-child(n+5){grid-column:span 4}
 .ftile{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:22px;min-height:178px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0}
 .fic{display:flex;align-items:center;justify-content:center;width:92px;height:92px;border-radius:24px;background:linear-gradient(145deg,#8a45c4,#3d2266);font-size:50px;line-height:1}
 .ft{font-size:19px;font-weight:700;color:var(--acc);text-align:center;line-height:1.2}
 .fs{font-size:15px;color:var(--mute);text-align:center;min-height:21px}
-@media(max-width:600px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ftile{min-height:150px}.fic{width:76px;height:76px;font-size:42px}}
+@media(max-width:600px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ftile:nth-child(n){grid-column:auto}.ftile{min-height:150px}.fic{width:76px;height:76px;font-size:42px}}
 .hback{font:inherit;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);border-radius:10px;padding:8px 14px;min-height:44px}
 .fv{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 220px);min-height:calc(100dvh - 220px)}
 .fv>.card{margin:0}
@@ -373,7 +375,7 @@ const nzPct=(c,d)=>Math.min(100,Math.max(0,(d-nzLo())/(nzHi()-nzLo())*100));
 
 const normEntries=(arr,legacy)=>{const l=Array.isArray(arr)?arr:(legacy&&String(legacy).trim()?[{t:legacy}]:[]);return l.map(x=>({id:x.id||uid(),d:validDate(x.d)?x.d:'',t:String(x.t||'')})).filter(x=>x.t.trim())};
 const cloneEnt=l=>(l||[]).map(x=>({id:uid(),d:x.d,t:x.t}));
-const entTxt=l=>(l||[]).map(x=>(x.d?fmt(x.d)+': ':'')+x.t).join(' · ');
+const entTxt=l=>(l||[]).map(x=>(x.d?fmt(x.d)+': ':'')+x.t).join(' / ');
 const clampN=(v,a,b,d)=>{v=Math.floor(+v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const normRooms=a=>(Array.isArray(a)?a:[]).map(r=>({id:r.id||uid(),name:String(r.name||'Raum'),W:clampN(r.W,6,24,12),H:clampN(r.H,4,16,9),board:'bottom',
   tables:(Array.isArray(r.tables)?r.tables:[]).map(t=>({id:t.id||uid(),x:clampN(t.x,0,40,0),y:clampN(t.y,0,40,0),w:clampN(t.w,1,6,1),h:clampN(t.h,1,6,1)}))}));
@@ -550,16 +552,16 @@ function liveYearClasses(){
   return{y,list:y.classes.filter(c=>active(c,hj)).sort(byName)};
 }
 const FN=[
-  {id:'live',ic:'⏳',t:'Restzeit'},
-  {id:'clock',ic:'🕐',t:'Uhrzeit'},
-  {id:'nn',ic:'🔢',t:'Zufallszahl bis …'},
-  {id:'stud',ic:'🙋',t:'Zufällige Auswahl'},
   {id:'timer',ic:'⏲️',t:'Timer'},
-  {id:'noise',ic:'🚦',t:'Lärmampel'},
-  {id:'groups',ic:'🧑‍🤝‍🧑',t:'Gruppen einteilen'},
+  {id:'stop',ic:'⏱️',t:'Stoppuhr'},
+  {id:'clock',ic:'🕐',t:'Uhrzeit'},
+  {id:'live',ic:'⏳',t:'Restzeit'},
+  {id:'nn',ic:'🔢',t:'Zufallszahl bis …'},
   {id:'coin',ic:'🪙',t:'Münzwurf'},
   {id:'dice',ic:'🎲',t:'Würfel'},
-  {id:'stop',ic:'⏱️',t:'Stoppuhr'}];
+  {id:'noise',ic:'🚦',t:'Lärmampel'},
+  {id:'stud',ic:'🙋',t:'Zufällige Auswahl'},
+  {id:'groups',ic:'🧑‍🤝‍🧑',t:'Gruppen einteilen'}];
 const T=ui.timer;
 const fmtT=sec=>p2(Math.floor(sec/60))+':'+p2(sec%60);
 function tLeft(){
@@ -1583,7 +1585,7 @@ function act(a,b){
     const sel=$('[data-f="rnd.class"]');if(!sel)return;
     const {y:ly}=liveYearClasses();const c=ly&&classById(ly,sel.value);if(!c||!c.students.length)return;
     ui.rndClass=c.id;db.prefs.lastRnd=c.id;save();
-    const names=shuffle(c.students.map(t=>(t.first+' '+t.last).trim())),G=Math.ceil(names.length/db.prefs.groupSize),out=Array.from({length:G},()=>[]);
+    const names=shuffle(c.students.map(shortName)),G=Math.ceil(names.length/db.prefs.groupSize),out=Array.from({length:G},()=>[]);
     names.forEach((nm,i)=>out[i%G].push(nm));
     ui.grp={cid:c.id,cls:c.name,list:out};render();
   }
