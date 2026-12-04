@@ -358,13 +358,13 @@ body.t-lei{--acc:#6a45ab;--acc2:#ece6f8;--bg:#f0ebf8}
 .gwrap{overflow-x:auto;background:var(--card);border-radius:12px;border:1px solid var(--line)}
 .gt{border-collapse:separate;border-spacing:0;min-width:100%}
 .gt th,.gt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;text-align:center;min-width:62px;vertical-align:middle}
-.gt th{background:var(--acc2);color:var(--acc);font-size:13px;font-weight:700;min-width:80px}.gt th.nm{min-width:116px}
+.gt th{background:var(--acc2);color:var(--acc);font-size:13px;font-weight:700;min-width:62px}.gt th.nm{min-width:0}.gt th.h0{background:#6a45ab;color:#fff}.gt th.h1{background:#8b6fc6;color:#fff}.gt th.h2{background:#b9a6e0;color:#2a1850}.gt th.h3{background:#d6caee;color:#2a1850}.gt th.h4{background:#e8e0f6;color:#2a1850}.gt th.gh{background:#fff;color:var(--fg)}.gt th[colspan] button{text-align:left;padding-left:8px}.gt th.ab2 button{min-height:42px;font-size:20px;font-weight:600}.gt td.fc0{background:#ebe5f7}.gt td.fc1{background:#f1ecfa}.gt td.fc2{background:#f6f3fc}.gt td.fc3,.gt td.fc4{background:#faf8fe}
 .gt th button,.gt td>button{width:100%;min-height:48px;border:0;background:none;font:inherit;color:inherit;padding:4px 3px;line-height:1.2;overflow-wrap:break-word}
 .gt th button small{display:block;font-weight:400;font-size:11px}
 .gt td>button b,.gt td b{font-size:17px;line-height:1.15;display:block}.gt td small{display:block;font-size:11px;color:var(--mute);line-height:1.2}
-.gt .nm{position:sticky;left:0;z-index:2;background:#fff;text-align:left;min-width:116px;max-width:116px;padding:4px 8px;font-size:14px;line-height:1.25}
-.gt th.nm{background:var(--acc2)}
-.gt .nm .l{display:block;width:100px}.gt .nm .l>*{display:block;white-space:nowrap;overflow:hidden}
+.gt .nm{position:sticky;left:0;z-index:2;background:#fff;text-align:left;width:78px;min-width:78px;max-width:78px;padding:4px 6px;font-size:13px;line-height:1.25}
+.gt th.nm{background:#fff}
+.gt .nm .l{display:block;width:66px}.gt .nm .l>*{display:block;white-space:nowrap;overflow:hidden}
 .gt td.rs{background:#faf7ff;position:sticky;right:0;z-index:1;box-shadow:-1px 0 0 var(--line)}.gt th.rs{position:sticky;right:0;z-index:3;box-shadow:-1px 0 0 var(--line)}.gt th.fh button{text-decoration:none}
 .gt td.tc{min-width:110px}
 .tcc{display:flex;align-items:center;justify-content:center;gap:0}
@@ -476,7 +476,7 @@ function normDb(d){
    const sm=sid(l.smi);b.lei={smi:{h:Math.round(num(sm.h,0,15,11)),n:Math.round(num(sm.n,0,15,8)),a:Math.round(num(sm.a,0,15,2))},tie:l.tie==='better'?'better':'worse',byClass:{}};
    const bc=sid(l.byClass);
    const gnorm=g=>({id:String(g.id||uid()),t:'g',title:String(g.title||''),d:validDate(g.d)?g.d:today(),w:num(g.w,0,1000,1),k:g.k==='s'?'s':'np',v:Object.fromEntries(Object.entries(sid(g.v)).filter(([k,v])=>(typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))||v==='h'||v==='n'||v==='a'))});
-   const fnorm=f=>({id:String(f.id||uid()),t:'f',name:String(f.name||''),w:num(f.w,0,1000,1),ov:Object.fromEntries(Object.entries(sid(f.ov)).filter(([k,v])=>typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))),ch:arr(f.ch).filter(x=>x&&typeof x==='object').map(x=>x.t==='g'?gnorm(x):fnorm(x))});
+   const fnorm=f=>({id:String(f.id||uid()),t:'f',c:Math.max(0,+f.c||0),name:String(f.name||''),w:num(f.w,0,1000,1),ov:Object.fromEntries(Object.entries(sid(f.ov)).filter(([k,v])=>typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))),ch:arr(f.ch).filter(x=>x&&typeof x==='object').map(x=>x.t==='g'?gnorm(x):fnorm(x))});
    const ff=(f,id)=>f.id===id?f:f.ch.reduce((r,x)=>r||(x.t==='f'?ff(x,id):null),null);
    Object.keys(bc).forEach(cid=>{const o=sid(bc[cid]);
      const root=o.tree&&typeof o.tree==='object'?fnorm(o.tree):fnorm({ch:arr(o.cats)});root.id='root';root.name='Endnote';
@@ -1491,8 +1491,8 @@ const noteOf=p=>p===0?6:(17-p)/3;
 const ptOfNote=n=>Math.max(0,Math.min(15,Math.round(17-3*n)));
 const SMI=[['h','😊'],['n','😐'],['a','😠']];
 const fN=(x,d)=>x.toFixed(d).replace('.',',');
-const LS=()=>ui.lei||(ui.lei={cid:null,v:'noten',path:[],d:'',gd:''});
-const mkRoot=()=>({id:'root',t:'f',name:'Endnote',w:1,ov:{},ch:[]});
+const LS=()=>ui.lei||(ui.lei={cid:null,v:'noten',open:['root'],d:'',gd:''});
+const mkRoot=()=>({id:'root',t:'f',c:0,name:'Endnote',w:1,ov:{},ch:[]});
 function leiOf(cid){
   const B=db.lei.byClass;
   if(!B[cid]){B[cid]={tree:mkRoot(),tallies:[],hours:[]};save()}
@@ -1506,7 +1506,7 @@ function findIt(f,id,par=null){
 function pathTo(f,id,acc=[]){for(const x of f.ch){if(x.t!=='f')continue;if(x.id===id)return[...acc,x.id];const r=pathTo(x,id,[...acc,x.id]);if(r)return r}return null}
 function curFolder(L,S){let f=L.tree;const ok=[];for(const id of S.path){const n=f.ch.find(x=>x.t==='f'&&x.id===id);if(!n)break;f=n;ok.push(id)}S.path=ok;return f}
 const countG=f=>f.ch.reduce((a,x)=>a+(x.t==='g'?1:countG(x)),0);
-const stripF=f=>({id:uid(),t:'f',name:f.name,w:f.w,ov:{},ch:f.ch.filter(x=>x.t==='f').map(stripF)});
+const stripF=f=>({id:uid(),t:'f',c:f.c||0,name:f.name,w:f.w,ov:{},ch:f.ch.filter(x=>x.t==='f').map(stripF)});
 const leiTitle=h=>h.title||(DOW[pd(h.d).getDay()].slice(0,2)+', '+fmt(h.d));
 const gPts=(g,sid)=>{const v=g.v[sid];if(v==null)return null;return typeof v==='number'?v:db.lei.smi[v]};
 const leiDom=(c,p)=>c.kurs?p:noteOf(p);
@@ -1519,15 +1519,15 @@ function nodeVal(c,f,sid,calcOnly){
 function roundNote(v){const f=Math.floor(v+1e-9),r=v-f;const up=r>0.5+1e-9||(Math.abs(r-0.5)<1e-9&&db.lei.tie==='worse');return Math.max(1,Math.min(6,f+(up?1:0)))}
 function resCell(c,v){
   if(v==null)return '<span class="muted">–</span>';
-  if(c.kurs){const P=Math.max(0,Math.min(15,Math.round(v)));return `<b>${P} P</b><small>Ø ${fN(v,1)} · Note ${PTN[P]}</small>`}
-  return `<b>${roundNote(v)}</b><small>Ø ${fN(v,2)} · ${ptOfNote(v)} P</small>`;
+  if(c.kurs){const P=Math.max(0,Math.min(15,Math.round(v)));return `<b>${P}</b><small>${PTN[P]}</small>`}
+  return `<b>${roundNote(v)}</b><small>${fN(v,2)}</small>`;
 }
 function folderCell(c,f,sid){
   const p=f.ov[sid];
-  if(p!=null)return c.kurs?`<b>${p} P</b><small>🔒 Note ${PTN[p]}</small>`:`<b>${PTN[p]}</b><small>🔒 fest</small>`;
+  if(p!=null)return c.kurs?`<b>${p}</b><small>🔒 ${PTN[p]}</small>`:`<b>${PTN[p]}</b><small>🔒</small>`;
   return resCell(c,nodeVal(c,f,sid));
 }
-function gDisp(v,c){return typeof v==='number'?(c&&c.kurs?`<b>${v} P</b><small>${PTN[v]}</small>`:`<b>${PTN[v]}</b><small>${v} P</small>`):`<b class="sm">${(SMI.find(x=>x[0]===v)||['','?'])[1]}</b>`}
+function gDisp(v,c){return typeof v==='number'?(c&&c.kurs?`<b>${v}</b><small>${PTN[v]}</small>`:`<b>${PTN[v]}</b>`):`<b class="sm">${(SMI.find(x=>x[0]===v)||['','?'])[1]}</b>`}
 const fmtDay=d=>DOW[pd(d).getDay()].slice(0,2)+', '+fmt(d);
 function classSlotsOn(c,d){
   const y=yearOn(d);if(!y||inHoliday(y,d))return[];const dow=pd(d).getDay();if(dow<1||dow>5)return[];
@@ -1573,22 +1573,35 @@ function viewLei(){
   return head+leiNoten(c,L);
 }
 function leiNoten(c,L){
-  const S=LS(),st=[...c.students].sort(byStud),cur=curFolder(L,S),isRoot=cur.id==='root';
+  const S=LS(),st=[...c.students].sort(byStud);
   if(!st.length)return `<div class="card muted">Diese Klasse hat noch keine Lernenden.</div>`;
-  const path=[L.tree];let f=L.tree;S.path.forEach(id=>{f=f.ch.find(x=>x.id===id);path.push(f)});
-  const crumbs=`<div class="crumbs">${path.map((n,i)=>`${i?'<span class="muted">›</span>':''}<button class="chip ${i===path.length-1?'on':''}" data-a="leicrumb" data-i="${i}">📁 ${esc(n.name)}</button>`).join('')}${isRoot?'':`<span class="sp"></span><button class="btn sec small" data-a="leifedit" data-id="${cur.id}">Ordner bearbeiten</button>`}</div>`;
-  const sum=cur.ch.reduce((a,x)=>a+x.w,0)||1;
-  const heads=cur.ch.map(x=>x.t==='g'
-    ?`<th><button data-a="leigedit" data-id="${x.id}">${x.title?esc(x.title):`<span style="white-space:nowrap">${shortD(x.d)}</span>`}<small>${x.k==='s'?'😊 ':''}×${String(x.w).replace('.',',')}</small></button></th>`
-    :`<th class="fh"><button data-a="leifopen" data-id="${x.id}">📁 ${esc(x.name||'(ohne Name)')}<small>${Math.round(x.w/sum*100)} %</small></button></th>`).join('');
-  const cell=(x,s)=>x.t==='g'
-    ?`<td><button data-a="leipick" data-id="${x.id}" data-v="${s.id}">${x.v[s.id]==null?'<span class="muted">–</span>':gDisp(x.v[s.id],c)}</button></td>`
-    :`<td><button data-a="leifix" data-id="${x.id}" data-v="${s.id}">${folderCell(c,x,s.id)}</button></td>`;
-  const hint=!L.tree.ch.length?`<div class="card" style="margin-bottom:10px"><div><b>So fängst du an</b></div><div class="muted" style="margin-top:4px">Mit ＋ legst du eine Note oder einen Ordner an (zum Beispiel „mündlich“ oder „1. Halbjahr“). Ordner rechnen den Durchschnitt aus dem, was in ihnen liegt. Oder nimm eine Vorlage:</div>
+  const open=S.open;
+  const keyOf=x=>x.t==='g'?pd(x.d).getTime():(x.c||0);
+  const ordCh=f=>f.ch.map((x,i)=>[x,i]).sort((a,b)=>keyOf(b[0])-keyOf(a[0])||b[1]-a[1]).map(z=>z[0]);
+  const vdep=n=>n.t==='g'||!open.includes(n.id)?1:1+Math.max(1,...n.ch.map(vdep));
+  const H=vdep(L.tree),rows=Array.from({length:H},()=>[]),cols=[];
+  const wl=x=>`<small>⚖ ${String(x.w).replace('.',',')}</small>`;
+  const build=(n,d)=>{
+    const dc=Math.min(d,4),nm=n.id==='root'?'Endnote':(n.name||'(ohne Name)');
+    if(n.t==='g'){rows[d].push(`<th class="gh" rowspan="${H-d}"><button data-a="leigedit" data-id="${n.id}">${n.title?esc(n.title):`<span style="white-space:nowrap">${shortD(n.d)}</span>`}${wl(n)}</button></th>`);cols.push({g:n});return 1}
+    if(!open.includes(n.id)){rows[d].push(`<th class="h${dc}" rowspan="${H-d}"><button data-a="leitog" data-id="${n.id}">▸ ${esc(nm)}${n.id==='root'?'':wl(n)}</button></th>`);cols.push({res:n,dc});return 1}
+    let cnt=1;const idx=rows[d].length;rows[d].push('');
+    rows[d+1].push(`<th class="h${dc}" rowspan="${H-d-1}"><button data-a="leiadd" data-id="${n.id}" aria-label="Neu anlegen">＋</button>${n.id==='root'?'':`<button data-a="leifedit" data-id="${n.id}" aria-label="Ordner bearbeiten">✎</button>`}</th>`);
+    cols.push({res:n,dc});
+    ordCh(n).forEach(x=>{cnt+=build(x,d+1)});
+    rows[d][idx]=`<th class="h${dc}" colspan="${cnt}"><button data-a="leitog" data-id="${n.id}">▾ ${esc(nm)}${n.id==='root'?'':wl(n)}</button></th>`;
+    return cnt;
+  };
+  build(L.tree,0);
+  const head=rows.map((r,i)=>`<tr>${i===0?`<th class="nm" rowspan="${H}"></th>`:''}${r.join('')}</tr>`).join('');
+  const cell=(x,s)=>x.g
+    ?`<td><button data-a="leipick" data-id="${x.g.id}" data-v="${s.id}">${x.g.v[s.id]==null?'<span class="muted">–</span>':gDisp(x.g.v[s.id],c)}</button></td>`
+    :`<td class="fc${x.dc}"><button data-a="leifix" data-id="${x.res.id}" data-v="${s.id}">${folderCell(c,x.res,s.id)}</button></td>`;
+  const hint=!L.tree.ch.length?`<div class="card" style="margin-bottom:10px"><div><b>So fängst du an</b></div><div class="muted" style="margin-top:4px">Mit ＋ legst du eine Note oder einen Ordner an (zum Beispiel „mündlich“ oder „1. Quartal“). Ordner rechnen den Durchschnitt aus dem, was in ihnen liegt. Oder nimm eine Vorlage:</div>
     <div class="row" style="margin-top:8px"><button class="btn sec small" data-a="leitpl" data-v="hj">2 Halbjahre, je 2 Quartale</button><button class="btn sec small" data-a="leitpl" data-v="simple">mündlich + schriftlich</button></div></div>`:'';
-  return crumbs+hint+`<div class="gwrap"><table class="gt"><thead><tr><th class="nm"></th>${heads}<th style="min-width:48px"><button data-a="leiadd" aria-label="Neu anlegen">＋</button></th><th class="rs">${isRoot?'Endnote':'Ergebnis'}</th></tr></thead>
-  <tbody>${st.map(s=>`<tr><td class="nm">${nmCell(s)}</td>${cur.ch.map(x=>cell(x,s)).join('')}<td></td><td class="rs"><button data-a="leifix" data-id="${cur.id}" data-v="${s.id}">${folderCell(c,cur,s.id)}</button></td></tr>`).join('')}</tbody></table></div>
-  <div class="muted" style="margin-top:10px">＋ legt eine Note oder einen Ordner an. Leere Noten zählen nicht. Tippe auf ein Ergebnis, um statt des Durchschnitts eine feste Note einzutragen (🔒).${c.kurs?' Oberstufe: Punkte groß, Note klein.':''}</div>`;
+  return hint+`<div class="gwrap"><table class="gt"><thead>${head}</thead>
+  <tbody>${st.map(s=>`<tr><td class="nm">${nmCell(s)}</td>${cols.map(x=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="muted" style="margin-top:10px">Tippe auf einen Ordnernamen zum Auf- und Zuklappen. ＋ legt eine Note oder einen Ordner an, ✎ ändert den Ordner. Neue Noten stehen links. Leere Noten zählen nicht. Tippe auf ein Ordnerergebnis, um statt des Durchschnitts eine feste Note einzutragen (🔒).${c.kurs?' Oberstufe: Punkte groß, Note klein.':''}</div>`;
 }
 function leiTallies(c,L){
   const st=[...c.students].sort(byStud);
@@ -1754,7 +1767,7 @@ function applyField(el,commit){
   else if(f==='pref.gsize'){const n=Math.floor(+el.value);if(n>=1&&n<=30){db.prefs.groupSize=n;save();if(commit)render()}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
   else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;ui.dupNote=false;save();render()}}
-  else if(f==='lei.cls'&&commit){const S=LS();S.cid=el.value;S.path=[];render()}
+  else if(f==='lei.cls'&&commit){const S=LS();S.cid=el.value;S.open=['root'];render()}
   else if(f==='lei.d'&&commit){if(validDate(el.value)){LS().d=el.value;render()}}
   else if(f==='lei.smi'&&commit){db.lei.smi[el.dataset.k]=Math.max(0,Math.min(15,Math.round(+el.value)));save()}
   else if(f==='room.name'){const {r}=spCtx();if(r){r.name=el.value;save()}}
@@ -2083,17 +2096,16 @@ function act(a,b){
   else if(a==='evdelone'){const m=ui.modal,e=db.cal.events.find(z=>z.id===m.ev.id);if(e)e.skip.push(m.occ);ui.modal=null;save();render()}
   else if(a==='evdelall'){const m=ui.modal;if(confirm('Die ganze Serie wirklich löschen?')){db.cal.events=db.cal.events.filter(z=>z.id!==m.ev.id);ui.modal=null;save();render()}}
   else if(a==='leiv'){const S=LS();S.v=v;render();scTop()}
-  else if(a==='leicrumb'){const S=LS();S.path=S.path.slice(0,+b.dataset.i);render()}
-  else if(a==='leifopen'){const S=LS(),L=leiOf(S.cid);S.path=pathTo(L.tree,id)||[];render()}
+  else if(a==='leitog'){const S=LS();S.open=S.open.includes(id)?S.open.filter(x=>x!==id):[...S.open,id];render()}
   else if(a==='leid'){const S=LS();S.d=v==='0'?today():addD(S.d||today(),+v);render()}
   else if(a==='leiabs'){
     const S=LS(),c=classById(y,S.cid),h=hourOn(leiOf(c.id),c,S.d,true);
     const cur=h.abs[id];if(!cur)h.abs[id]='e';else if(cur==='e')h.abs[id]='u';else delete h.abs[id];save();render()
   }
-  else if(a==='leiadd'){const S=LS(),L=leiOf(S.cid);ui.modal={t:'leiadd',parent:curFolder(L,S).id};render()}
+  else if(a==='leiadd'){ui.modal={t:'leiadd',parent:id};render()}
   else if(a==='leignew'||a==='leigedit'){
     const S=LS(),L=leiOf(S.cid),f=a==='leigedit'?findIt(L.tree,id):null,g=f&&f.item;
-    ui.modal={t:'leigr',id:g?g.id:'',parent:g?'':(ui.modal&&ui.modal.parent)||curFolder(L,S).id,title:g?g.title:'',d:g?g.d:(S.gd&&validDate(S.gd)?S.gd:today()),w:g?g.w:1,k:g?g.k:'np'};render();
+    ui.modal={t:'leigr',id:g?g.id:'',parent:g?'':(ui.modal&&ui.modal.parent)||'root',title:g?g.title:'',d:g?g.d:(S.gd&&validDate(S.gd)?S.gd:today()),w:g?g.w:1,k:g?g.k:'np'};render();
   }
   else if(a==='leigk'){leiGrRead();ui.modal.k=v;render()}
   else if(a==='leigsave'){
@@ -2101,19 +2113,19 @@ function act(a,b){
     if(m.id){const f=findIt(L.tree,m.id);if(!f)return;g=f.item}
     else{const p=findIt(L.tree,m.parent);if(!p)return;g={id:uid(),t:'g',title:'',d:m.d,w:1,k:'np',v:{}};p.item.ch.push(g)}
     g.title=m.title.trim();g.d=m.d;g.w=m.w;if(g.k!==m.k){g.k=m.k;g.v={}}
-    S.gd=m.d;ui.modal=null;save();render()
+    S.gd=m.d;S.open=[...new Set([...S.open,'root',...(pathTo(L.tree,m.id?'':m.parent)||[]),m.id?'root':m.parent])];ui.modal=null;save();render()
   }
   else if(a==='leigdel'){
     const m=ui.modal,L=leiOf(LS().cid),f=findIt(L.tree,m.id);
     if(f&&confirm('Diese Note mit allen Einträgen löschen?')){f.parent.ch=f.parent.ch.filter(x=>x!==f.item);ui.modal=null;save();render()}
   }
-  else if(a==='leifnew'){const S=LS(),L=leiOf(S.cid);ui.modal={t:'leifld',id:'',parent:(ui.modal&&ui.modal.parent)||curFolder(L,S).id,name:'',w:1};render()}
+  else if(a==='leifnew'){const S=LS(),L=leiOf(S.cid);ui.modal={t:'leifld',id:'',parent:(ui.modal&&ui.modal.parent)||'root',name:'',w:1};render()}
   else if(a==='leifedit'){const f=findIt(leiOf(LS().cid).tree,id);if(f)ui.modal={t:'leifld',id,parent:'',name:f.item.name,w:f.item.w};render()}
   else if(a==='leifsave'){
     const m=ui.modal,L=leiOf(LS().cid),name=$('#lc_name').value.trim(),w=leiNum('lc_w',1);
     if(!name){alert('Bitte gib einen Namen ein.');return}
     if(m.id){const f=findIt(L.tree,m.id);if(f){f.item.name=name;f.item.w=w}}
-    else{const p=findIt(L.tree,m.parent);if(p)p.item.ch.push({id:uid(),t:'f',name,w,ov:{},ch:[]})}
+    else{const p=findIt(L.tree,m.parent);if(p){p.item.ch.push({id:uid(),t:'f',c:Date.now(),name,w,ov:{},ch:[]});const S=LS();S.open=[...new Set([...S.open,'root',...(pathTo(L.tree,m.parent)||[]),m.parent])]}}
     ui.modal=null;save();render()
   }
   else if(a==='leifdel'){
@@ -2153,15 +2165,15 @@ function act(a,b){
   }
   else if(a==='leitie'){db.lei.tie=v;save();render()}
   else if(a==='leitpl'){
-    const S=LS(),L=leiOf(S.cid),F=n=>({id:uid(),t:'f',name:n,w:1,ov:{},ch:[]});
+    const S=LS(),L=leiOf(S.cid),t0=Date.now();let ci=0;const F=n=>({id:uid(),t:'f',c:t0+(ci++),name:n,w:1,ov:{},ch:[]});
     if(v==='simple')L.tree.ch=[F('mündlich'),F('schriftlich')];
     else L.tree.ch=[['1. Halbjahr','1. Quartal','2. Quartal'],['2. Halbjahr','3. Quartal','4. Quartal']].map(([h,q1,q2])=>{const o=F(h);o.ch=[q1,q2].map(q=>{const z=F(q);z.ch=['mündlich','schriftlich','Test'].map(F);return z});return o});
-    S.path=[];save();render()
+    S.open=['root'];save();render()
   }
   else if(a==='leicopy'){
     const S=LS(),L=leiOf(S.cid),src=db.lei.byClass[$('#leicopy').value];if(!src)return;
     if(countG(L.tree)&&!confirm('Hier vorhandene Ordner und Noten werden ersetzt. Fortfahren?'))return;
-    L.tree.ch=stripF(src.tree).ch;L.tree.ov={};S.path=[];save();render()
+    L.tree.ch=stripF(src.tree).ch;L.tree.ov={};S.open=['root'];save();render()
   }
   else if(a==='leitallynew'){ui.modal={t:'leitally',id:'',name:''};render()}
   else if(a==='leitallyedit'){const t=leiOf(LS().cid).tallies.find(x=>x.id===id);if(t){ui.modal={t:'leitally',id,name:t.name};render()}}
