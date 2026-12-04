@@ -358,14 +358,14 @@ body.t-lei{--acc:#6a45ab;--acc2:#ece6f8;--bg:#f0ebf8}
 .gwrap{overflow-x:auto;background:var(--card);border-radius:12px;border:1px solid var(--line)}
 .gt{border-collapse:separate;border-spacing:0;min-width:100%}
 .gt th,.gt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;text-align:center;min-width:62px;vertical-align:middle}
-.gt th{background:var(--acc2);color:var(--acc);font-size:13px;font-weight:700}
-.gt th button,.gt td>button{width:100%;min-height:48px;border:0;background:none;font:inherit;color:inherit;padding:4px 3px;line-height:1.2;overflow-wrap:anywhere}
+.gt th{background:var(--acc2);color:var(--acc);font-size:13px;font-weight:700;min-width:80px}.gt th.nm{min-width:116px}
+.gt th button,.gt td>button{width:100%;min-height:48px;border:0;background:none;font:inherit;color:inherit;padding:4px 3px;line-height:1.2;overflow-wrap:break-word}
 .gt th button small{display:block;font-weight:400;font-size:11px}
 .gt td>button b,.gt td b{font-size:17px;line-height:1.15;display:block}.gt td small{display:block;font-size:11px;color:var(--mute);line-height:1.2}
 .gt .nm{position:sticky;left:0;z-index:2;background:#fff;text-align:left;min-width:116px;max-width:116px;padding:4px 8px;font-size:14px;line-height:1.25}
 .gt th.nm{background:var(--acc2)}
 .gt .nm .l{display:block;width:100px}.gt .nm .l>*{display:block;white-space:nowrap;overflow:hidden}
-.gt td.rs{background:#faf7ff}
+.gt td.rs{background:#faf7ff;position:sticky;right:0;z-index:1;box-shadow:-1px 0 0 var(--line)}.gt th.rs{position:sticky;right:0;z-index:3;box-shadow:-1px 0 0 var(--line)}.gt th.fh button{text-decoration:none}
 .gt td.tc{min-width:110px}
 .tcc{display:flex;align-items:center;justify-content:center;gap:0}
 .tcc button{flex:none;width:42px;min-height:44px;border:1.5px solid var(--acc);border-radius:10px;background:#fff;color:var(--acc);font:inherit;font-size:22px;font-weight:600;padding:0}
@@ -475,15 +475,18 @@ function normDb(d){
    const nodes=a=>arr(a).map(n=>({id:String(n.id||uid()),name:String(n.name||''),w:num(n.w,0,1000,1),ch:nodes(n.ch)}));
    const sm=sid(l.smi);b.lei={smi:{h:Math.round(num(sm.h,0,15,11)),n:Math.round(num(sm.n,0,15,8)),a:Math.round(num(sm.a,0,15,2))},tie:l.tie==='better'?'better':'worse',byClass:{}};
    const bc=sid(l.byClass);
-   Object.keys(bc).forEach(cid=>{const o=sid(bc[cid]);b.lei.byClass[cid]={cats:nodes(o.cats),tallies:arr(o.tallies).map(t=>({id:String(t.id||uid()),name:String(t.name||''),c:Object.fromEntries(Object.entries(sid(t.c)).map(([k,v])=>[k,Math.max(0,Math.round(+v)||0)]).filter(([k,v])=>v>0))})),
+   const gnorm=g=>({id:String(g.id||uid()),t:'g',title:String(g.title||''),d:validDate(g.d)?g.d:today(),w:num(g.w,0,1000,1),k:g.k==='s'?'s':'np',v:Object.fromEntries(Object.entries(sid(g.v)).filter(([k,v])=>(typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))||v==='h'||v==='n'||v==='a'))});
+   const fnorm=f=>({id:String(f.id||uid()),t:'f',name:String(f.name||''),w:num(f.w,0,1000,1),ov:Object.fromEntries(Object.entries(sid(f.ov)).filter(([k,v])=>typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))),ch:arr(f.ch).filter(x=>x&&typeof x==='object').map(x=>x.t==='g'?gnorm(x):fnorm(x))});
+   const ff=(f,id)=>f.id===id?f:f.ch.reduce((r,x)=>r||(x.t==='f'?ff(x,id):null),null);
+   Object.keys(bc).forEach(cid=>{const o=sid(bc[cid]);
+     const root=o.tree&&typeof o.tree==='object'?fnorm(o.tree):fnorm({ch:arr(o.cats)});root.id='root';root.name='Endnote';
+     if(!o.tree)arr(o.hours).forEach(h=>arr(h&&h.gr).forEach(g=>{const t=ff(root,String(g.cat||''))||root;t.ch.push(gnorm({...g,d:h.d}))}));
+     b.lei.byClass[cid]={tree:root,tallies:arr(o.tallies).map(t=>({id:String(t.id||uid()),name:String(t.name||''),c:Object.fromEntries(Object.entries(sid(t.c)).map(([k,v])=>[k,Math.max(0,Math.round(+v)||0)]).filter(([k,v])=>v>0))})),
      hours:arr(o.hours).map(h=>({id:String(h.id||uid()),d:validDate(h.d)?h.d:today(),title:String(h.title||''),slot:String(h.slot||''),
-       abs:Object.fromEntries(Object.entries(sid(h.abs)).filter(([k,v])=>v==='e'||v==='u')),
-       tal:Object.fromEntries(Object.entries(sid(h.tal)).map(([t,m])=>[t,Object.fromEntries(Object.entries(sid(m)).map(([k,v])=>[k,Math.max(0,Math.round(+v)||0)]).filter(([k,v])=>v>0))])),
-       gr:arr(h.gr).map(g=>({id:String(g.id||uid()),title:String(g.title||''),cat:String(g.cat||''),w:num(g.w,0,1000,1),k:g.k==='s'?'s':'np',
-         v:Object.fromEntries(Object.entries(sid(g.v)).filter(([k,v])=>(typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))||v==='h'||v==='n'||v==='a'))})),
+       abs:Object.fromEntries(Object.entries(sid(h.abs)).filter(([k,v])=>v==='e'||v==='u')),tal:sid(h.tal),
        bem:arr(h.bem).map(x=>({id:String(x.id||uid()),sid:String(x.sid||''),t:String(x.t||''),nid:String(x.nid||'')}))}))};
      const L=b.lei.byClass[cid];
-     L.hours.forEach(h=>{Object.keys(h.tal).forEach(tid=>{const t=L.tallies.find(x=>x.id===tid);if(t)Object.entries(h.tal[tid]).forEach(([k,v])=>{t.c[k]=(t.c[k]||0)+v});});h.tal={}});});}
+     L.hours.forEach(h=>{Object.keys(h.tal).forEach(tid=>{const t=L.tallies.find(x=>x.id===tid);if(t)Object.entries(sid(h.tal[tid])).forEach(([k,v])=>{v=Math.max(0,Math.round(+v)||0);if(v)t.c[k]=(t.c[k]||0)+v});});h.tal={}});});}
   return b;
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normDb(JSON.parse(raw))}catch(e){}return emptyDb()}
@@ -1488,23 +1491,29 @@ const noteOf=p=>p===0?6:(17-p)/3;
 const ptOfNote=n=>Math.max(0,Math.min(15,Math.round(17-3*n)));
 const SMI=[['h','😊'],['n','😐'],['a','😠']];
 const fN=(x,d)=>x.toFixed(d).replace('.',',');
-const LS=()=>ui.lei||(ui.lei={cid:null,v:'noten',open:['root'],d:'',sid:'',gid:'',gd:'',lastCat:''});
+const LS=()=>ui.lei||(ui.lei={cid:null,v:'noten',path:[],d:'',gd:''});
+const mkRoot=()=>({id:'root',t:'f',name:'Endnote',w:1,ov:{},ch:[]});
 function leiOf(cid){
   const B=db.lei.byClass;
-  if(!B[cid]){B[cid]={cats:[],tallies:[],hours:[]};save()}
+  if(!B[cid]){B[cid]={tree:mkRoot(),tallies:[],hours:[]};save()}
   return B[cid];
 }
-const findNode=(nodes,id)=>{for(const n of nodes){if(n.id===id)return n;const r=findNode(n.ch,id);if(r)return r}return null};
-const parentList=(nodes,id)=>{if(nodes.some(n=>n.id===id))return nodes;for(const n of nodes){const r=parentList(n.ch,id);if(r)return r}return null};
-const leaves=(nodes,path=[])=>nodes.flatMap(n=>n.ch.length?leaves(n.ch,[...path,n.name]):[{n,path:[...path,n.name||'(ohne Name)']}]);
-const cloneNodes=a=>a.map(n=>({id:uid(),name:n.name,w:n.w,ch:cloneNodes(n.ch)}));
+function findIt(f,id,par=null){
+  if(f.id===id)return{item:f,parent:par};
+  for(const x of f.ch){if(x.id===id)return{item:x,parent:f};if(x.t==='f'){const r=findIt(x,id,f);if(r)return r}}
+  return null;
+}
+function pathTo(f,id,acc=[]){for(const x of f.ch){if(x.t!=='f')continue;if(x.id===id)return[...acc,x.id];const r=pathTo(x,id,[...acc,x.id]);if(r)return r}return null}
+function curFolder(L,S){let f=L.tree;const ok=[];for(const id of S.path){const n=f.ch.find(x=>x.t==='f'&&x.id===id);if(!n)break;f=n;ok.push(id)}S.path=ok;return f}
+const countG=f=>f.ch.reduce((a,x)=>a+(x.t==='g'?1:countG(x)),0);
+const stripF=f=>({id:uid(),t:'f',name:f.name,w:f.w,ov:{},ch:f.ch.filter(x=>x.t==='f').map(stripF)});
 const leiTitle=h=>h.title||(DOW[pd(h.d).getDay()].slice(0,2)+', '+fmt(h.d));
 const gPts=(g,sid)=>{const v=g.v[sid];if(v==null)return null;return typeof v==='number'?v:db.lei.smi[v]};
 const leiDom=(c,p)=>c.kurs?p:noteOf(p);
-function nodeVal(c,L,node,sid){
-  if(node.ch.length){let sum=0,w=0;node.ch.forEach(ch=>{const r=nodeVal(c,L,ch,sid);if(r!=null&&ch.w>0){sum+=r*ch.w;w+=ch.w}});return w?sum/w:null}
+function nodeVal(c,f,sid,calcOnly){
+  const o=calcOnly?null:f.ov[sid];if(o!=null)return leiDom(c,o);
   let sum=0,w=0;
-  L.hours.forEach(h=>h.gr.forEach(g=>{if(g.cat!==node.id||!(g.w>0))return;const p=gPts(g,sid);if(p==null)return;sum+=leiDom(c,p)*g.w;w+=g.w}));
+  f.ch.forEach(x=>{if(!(x.w>0))return;let r;if(x.t==='g'){const p=gPts(x,sid);r=p==null?null:leiDom(c,p)}else r=nodeVal(c,x,sid);if(r!=null){sum+=r*x.w;w+=x.w}});
   return w?sum/w:null;
 }
 function roundNote(v){const f=Math.floor(v+1e-9),r=v-f;const up=r>0.5+1e-9||(Math.abs(r-0.5)<1e-9&&db.lei.tie==='worse');return Math.max(1,Math.min(6,f+(up?1:0)))}
@@ -1512,6 +1521,11 @@ function resCell(c,v){
   if(v==null)return '<span class="muted">–</span>';
   if(c.kurs){const P=Math.max(0,Math.min(15,Math.round(v)));return `<b>${P} P</b><small>Ø ${fN(v,1)} · Note ${PTN[P]}</small>`}
   return `<b>${roundNote(v)}</b><small>Ø ${fN(v,2)} · ${ptOfNote(v)} P</small>`;
+}
+function folderCell(c,f,sid){
+  const p=f.ov[sid];
+  if(p!=null)return c.kurs?`<b>${p} P</b><small>🔒 Note ${PTN[p]}</small>`:`<b>${PTN[p]}</b><small>🔒 fest</small>`;
+  return resCell(c,nodeVal(c,f,sid));
 }
 function gDisp(v,c){return typeof v==='number'?(c&&c.kurs?`<b>${v} P</b><small>${PTN[v]}</small>`:`<b>${PTN[v]}</b><small>${v} P</small>`):`<b class="sm">${(SMI.find(x=>x[0]===v)||['','?'])[1]}</b>`}
 const fmtDay=d=>DOW[pd(d).getDay()].slice(0,2)+', '+fmt(d);
@@ -1530,13 +1544,11 @@ function classSlotsOn(c,d){
 const slotTxt=x=>(x.n1===x.n2?x.n1+'. Std.':x.n1+'.–'+x.n2+'. Std.')+' ('+x.from+'–'+x.to+')';
 
 const shortD=d=>{const f=fmt(d);return f.slice(0,6)+f.slice(8)};
-const findG=(L,id)=>{for(const h of L.hours){const g=h.gr.find(x=>x.id===id);if(g)return{h,g}}return null};
 function hourOn(L,c,d,create){
   let h=L.hours.find(x=>x.d===d);
   if(!h&&create){h={id:uid(),d,title:'',slot:classSlotsOn(c,d).map(slotTxt).join(' / '),abs:{},tal:{},gr:[],bem:[]};L.hours.push(h)}
   return h||null;
 }
-const ancestors=(nodes,id,acc=[])=>{for(const n of nodes){if(n.id===id)return acc;const r=ancestors(n.ch,id,[...acc,n.id]);if(r)return r}return null};
 function leiStats(c,sid){
   const L=db.lei.byClass[c.id];if(!L)return null;
   let e=0,u=0;
@@ -1554,45 +1566,29 @@ function viewLei(){
   const L=leiOf(c.id);
   if(!S.d)S.d=today();
   const head=`<div class="hd2"><select data-f="lei.cls" aria-label="Klasse">${act.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(classLabel(x))}</option>`).join('')}</select></div>
-  <div class="seg full" style="margin-bottom:12px">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['cat','Kategorien']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div>`;
+  <div class="seg full" style="margin-bottom:12px">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['opt','Optionen']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(S.v==='tal')return head+leiTallies(c,L);
   if(S.v==='abw')return head+leiAbw(c,L);
-  if(S.v==='cat')return head+leiCats(c,L);
+  if(S.v==='opt')return head+leiOpt(c,L);
   return head+leiNoten(c,L);
 }
 function leiNoten(c,L){
-  const S=LS(),st=[...c.students].sort(byStud);
-  if(!L.cats.length)return `<div class="card"><div class="muted">Lege zuerst fest, woraus sich die Zeugnisnote zusammensetzt (zum Beispiel Halbjahre, Quartale, mündlich, schriftlich).</div><div class="row" style="margin-top:10px"><button class="btn" data-a="leiv" data-v="cat">Kategorien einrichten</button></div></div>`;
+  const S=LS(),st=[...c.students].sort(byStud),cur=curFolder(L,S),isRoot=cur.id==='root';
   if(!st.length)return `<div class="card muted">Diese Klasse hat noch keine Lernenden.</div>`;
-  const root={id:'root',name:'Zeugnisnote',w:1,ch:L.cats};
-  const open=S.open;
-  const gl=n=>{const r=[];L.hours.forEach(h=>h.gr.forEach(g=>{if(g.cat===n.id)r.push({h,g})}));return r.sort((a,b)=>a.h.d<b.h.d?-1:a.h.d>b.h.d?1:0)};
-  const vdep=n=>!open.includes(n.id)?1:(n.ch.length?1+Math.max(...n.ch.map(vdep)):2);
-  const H=vdep(root),rows=Array.from({length:H},()=>[]),cols=[];
-  const build=(n,d,pct)=>{
-    const lab=`${n.name||'(ohne Name)'}${pct?`<small>${pct}</small>`:''}`;
-    if(!open.includes(n.id)){rows[d].push(`<th rowspan="${H-d}"><button data-a="leiopen" data-id="${n.id}">▸ ${lab}</button></th>`);cols.push({res:n});return 1}
-    let cnt=0;const idx=rows[d].length;rows[d].push('');
-    if(n.ch.length){const sum=n.ch.reduce((a,x)=>a+x.w,0)||1;n.ch.forEach(ch=>{cnt+=build(ch,d+1,Math.round(ch.w/sum*100)+' %')})}
-    else{
-      gl(n).forEach(({h,g})=>{rows[d+1].push(`<th rowspan="${H-d-1}"><button data-a="leigedit" data-id="${g.id}">${g.title?esc(g.title):`<span style="white-space:nowrap">${shortD(h.d)}</span>`}<small>${g.k==='s'?'😊 ':''}×${String(g.w).replace('.',',')}</small></button></th>`);cols.push({g});cnt++});
-      rows[d+1].push(`<th rowspan="${H-d-1}" style="min-width:48px"><button data-a="leignew" data-id="${n.id}" aria-label="Neue Leistung">＋</button></th>`);cols.push({add:1});cnt++;
-    }
-    rows[d+1].push(`<th rowspan="${H-d-1}">Ergebnis</th>`);cols.push({res:n});cnt++;
-    rows[d][idx]=`<th colspan="${cnt}"><button data-a="leiopen" data-id="${n.id}">▾ ${lab}</button></th>`;
-    return cnt;
-  };
-  build(root,0,'');
-  const head=rows.map((r,i)=>`<tr>${i===0?`<th class="nm" rowspan="${H}"></th>`:''}${r.join('')}</tr>`).join('');
-  const cell=(x,s)=>{
-    if(x.g){const v=x.g.v[s.id];return `<td><button data-a="leipick" data-id="${x.g.id}" data-v="${s.id}">${v==null?'<span class="muted">–</span>':gDisp(v,c)}</button></td>`}
-    if(x.add)return '<td></td>';
-    return `<td class="rs">${resCell(c,nodeVal(c,L,x.res,s.id))}</td>`;
-  };
-  const orphan=L.hours.reduce((a,h)=>a+h.gr.filter(g=>!leaves(L.cats).some(z=>z.n.id===g.cat)).length,0);
-  return `<div class="row" style="margin-bottom:10px"><button class="btn" data-a="leignew" data-id="">+ Leistung</button><div class="sp muted" style="font-size:13px">Tippe auf eine Überschrift zum Auf- und Zuklappen, auf eine Zelle für die Note.</div></div>
-  <div class="gwrap"><table class="gt"><thead>${head}</thead><tbody>${st.map(s=>`<tr><td class="nm">${nmCell(s)}</td>${cols.map(x=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table></div>
-  <div class="muted" style="margin-top:10px">${c.kurs?'Oberstufe: Die Zeugnisnote steht als Punktzahl, die Note klein daneben.':'Die Zeugnisnote steht groß, darunter der Durchschnitt und die Punkte.'}${orphan?` ${orphan} Leistung${orphan===1?'':'en'} ohne Kategorie zählen nicht mit.`:''}</div>`;
+  const path=[L.tree];let f=L.tree;S.path.forEach(id=>{f=f.ch.find(x=>x.id===id);path.push(f)});
+  const crumbs=`<div class="crumbs">${path.map((n,i)=>`${i?'<span class="muted">›</span>':''}<button class="chip ${i===path.length-1?'on':''}" data-a="leicrumb" data-i="${i}">📁 ${esc(n.name)}</button>`).join('')}${isRoot?'':`<span class="sp"></span><button class="btn sec small" data-a="leifedit" data-id="${cur.id}">Ordner bearbeiten</button>`}</div>`;
+  const sum=cur.ch.reduce((a,x)=>a+x.w,0)||1;
+  const heads=cur.ch.map(x=>x.t==='g'
+    ?`<th><button data-a="leigedit" data-id="${x.id}">${x.title?esc(x.title):`<span style="white-space:nowrap">${shortD(x.d)}</span>`}<small>${x.k==='s'?'😊 ':''}×${String(x.w).replace('.',',')}</small></button></th>`
+    :`<th class="fh"><button data-a="leifopen" data-id="${x.id}">📁 ${esc(x.name||'(ohne Name)')}<small>${Math.round(x.w/sum*100)} %</small></button></th>`).join('');
+  const cell=(x,s)=>x.t==='g'
+    ?`<td><button data-a="leipick" data-id="${x.id}" data-v="${s.id}">${x.v[s.id]==null?'<span class="muted">–</span>':gDisp(x.v[s.id],c)}</button></td>`
+    :`<td><button data-a="leifix" data-id="${x.id}" data-v="${s.id}">${folderCell(c,x,s.id)}</button></td>`;
+  const hint=!L.tree.ch.length?`<div class="card" style="margin-bottom:10px"><div><b>So fängst du an</b></div><div class="muted" style="margin-top:4px">Mit ＋ legst du eine Note oder einen Ordner an (zum Beispiel „mündlich“ oder „1. Halbjahr“). Ordner rechnen den Durchschnitt aus dem, was in ihnen liegt. Oder nimm eine Vorlage:</div>
+    <div class="row" style="margin-top:8px"><button class="btn sec small" data-a="leitpl" data-v="hj">2 Halbjahre, je 2 Quartale</button><button class="btn sec small" data-a="leitpl" data-v="simple">mündlich + schriftlich</button></div></div>`:'';
+  return crumbs+hint+`<div class="gwrap"><table class="gt"><thead><tr><th class="nm"></th>${heads}<th style="min-width:48px"><button data-a="leiadd" aria-label="Neu anlegen">＋</button></th><th class="rs">${isRoot?'Endnote':'Ergebnis'}</th></tr></thead>
+  <tbody>${st.map(s=>`<tr><td class="nm">${nmCell(s)}</td>${cur.ch.map(x=>cell(x,s)).join('')}<td></td><td class="rs"><button data-a="leifix" data-id="${cur.id}" data-v="${s.id}">${folderCell(c,cur,s.id)}</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="muted" style="margin-top:10px">＋ legt eine Note oder einen Ordner an. Leere Noten zählen nicht. Tippe auf ein Ergebnis, um statt des Durchschnitts eine feste Note einzutragen (🔒).${c.kurs?' Oberstufe: Punkte groß, Note klein.':''}</div>`;
 }
 function leiTallies(c,L){
   const st=[...c.students].sort(byStud);
@@ -1617,51 +1613,57 @@ function leiAbw(c,L){
   ${bems.map(b=>{const s=c.students.find(x=>x.id===b.sid);return `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp"><b>${s?esc(s.last+', '+s.first):'?'}</b>: ${esc(b.t)}</span><button class="btn danger small" data-a="leibemdel" data-id="${b.id}">Entfernen</button></div>`}).join('')}
   <div style="margin-top:10px"><button class="btn sec small" data-a="leinote">+ Bemerkung zu einer Person</button></div></div>`;
 }
-function leiCats(c,L){
-  const row=(n,depth,sibs)=>{const sum=sibs.reduce((a,x)=>a+x.w,0)||1;
-    return `<div class="crow" style="padding-left:${depth*22}px"><button class="cname" data-a="leicatedit" data-id="${n.id}"><b>${esc(n.name||'(ohne Name)')}</b> <span class="muted">Anteil ${Math.round(n.w/sum*100)} %</span></button><button class="btn sec small" data-a="leicatadd" data-id="${n.id}">+ Unterkategorie</button></div>`+n.ch.map(x=>row(x,depth+1,n.ch)).join('')};
-  const others=db.years.flatMap(y=>y.classes).filter(x=>x.id!==c.id&&(db.lei.byClass[x.id]||{cats:[]}).cats.length);
+function leiOpt(c,L){
+  const others=db.years.flatMap(y=>y.classes).filter(x=>x.id!==c.id&&(db.lei.byClass[x.id]||{tree:{ch:[]}}).tree.ch.some(z=>z.t==='f'));
   const smiSel=k=>`<select data-f="lei.smi" data-k="${k}" style="height:var(--fh)">${PTN.map((t,p)=>`<option value="${p}"${db.lei.smi[k]===p?' selected':''}>${t} (${p} P)</option>`).join('')}</select>`;
-  return `<div class="card">${L.cats.length?L.cats.map(n=>row(n,0,L.cats)).join(''):`<div class="muted">Noch keine Kategorien. Starte mit einer Vorlage oder lege eigene an.</div>
-    <div class="row" style="margin-top:10px"><button class="btn sec" data-a="leitpl" data-v="hj">2 Halbjahre, je 2 Quartale (mündlich, schriftlich, Test)</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn sec" data-a="leitpl" data-v="simple">Nur mündlich und schriftlich</button></div>
-    ${others.length?`<div class="row" style="margin-top:8px"><select id="leicopy" class="sp" style="height:var(--fh)">${others.map(x=>`<option value="${x.id}">${esc(classLabel(x))}</option>`).join('')}</select><button class="btn sec" data-a="leicopy">Von dieser Klasse kopieren</button></div>`:''}`}
-    <div style="margin-top:12px" class="row"><button class="btn" data-a="leicatadd" data-id="">+ Kategorie (oberste Ebene)</button></div>
-    ${L.cats.length?`<div class="muted" style="margin-top:8px">Der Anteil ergibt sich aus dem Gewicht im Vergleich zu den anderen Kategorien derselben Ebene. Leistungen ordnest du im Reiter Noten einer Kategorie ohne Unterkategorie zu.</div>`:''}</div>
+  return `<div class="sect" style="margin-top:0">Ordner von anderer Klasse</div><div class="card">${others.length?`<div class="muted">Übernimmt nur die Ordner (ohne Noten) und ersetzt alles, was hier schon angelegt ist.</div><div class="row" style="margin-top:8px"><select id="leicopy" class="sp" style="height:var(--fh)">${others.map(x=>`<option value="${x.id}">${esc(classLabel(x))}</option>`).join('')}</select><button class="btn sec" data-a="leicopy">Übernehmen</button></div>`:'<div class="muted">Sobald eine andere Klasse Ordner hat, kannst du sie hier übernehmen.</div>'}</div>
   <div class="sect">Berechnung</div><div class="card"><div class="muted">Smileys zählen wie diese Note:</div>
   <div class="fgrid"><label>😊 freuen${smiSel('h')}</label><label>😐 neutral${smiSel('n')}</label><label>😠 ärgerlich${smiSel('a')}</label></div>
   <div class="muted" style="margin-top:12px">Bei einem Durchschnitt von genau x,5 (zum Beispiel 2,5):</div>
   <div class="seg" style="margin-top:6px"><button data-a="leitie" data-v="worse" class="${db.lei.tie==='worse'?'on':''}">schlechtere Note</button><button data-a="leitie" data-v="better" class="${db.lei.tie==='better'?'on':''}">bessere Note</button></div>
   <div class="muted" style="margin-top:8px">Diese Einstellungen gelten für alle Klassen. Klassen bis Stufe 10 rechnen mit Noten (6 zählt als 6), Kurse mit Punkten.</div></div>`;
 }
+function pickHtml(cur,smiley){
+  const pb=(p,t)=>`<button class="pb${cur===p?' on':''}" data-a="leival" data-v="${p}">${t}</button>`;
+  return smiley
+    ?`<div class="pbs">${SMI.map(([k,e])=>`<button class="pb${cur===k?' on':''}" data-a="leival" data-v="${k}">${e}</button>`).join('')}</div>`
+    :`<div class="gp"><div class="gpn">${[1,2,3,4,5].map(n=>[n+'+',''+n,n+'-'].map(t=>pb(PTN.indexOf(t),t)).join('')).join('')}${pb(0,'6')}</div><div class="gpp">${Array.from({length:16},(_,p)=>pb(p,p)).join('')}</div></div>`;
+}
+const navRow=`<div class="row" style="margin-top:6px"><button class="btn sec small" data-a="leiprev">‹ Zurück</button><button class="btn sec small" data-a="leival" data-v="">Wert löschen</button><button class="btn sec small" data-a="leiskip">Weiter ›</button><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`;
 function leiModal(m){
   const y=curYear(),S=LS(),c=classById(y,S.cid),L=c?leiOf(c.id):null;
   if(!c)return '<h2>Fehler</h2>';
+  const stOf=id=>c.students.find(x=>x.id===id);
+  const sname=s=>esc((s.first?s.first.split(' ')[0]+' ':'')+s.last);
   if(m.t==='leipick'){
-    const f=findG(L,m.gid);if(!f)return '<h2>Fehler</h2>';
-    const g=f.g,st=[...c.students].sort(byStud),s=st.find(x=>x.id===m.sid);if(!s)return '<h2>Fehler</h2>';
-    const cur=g.v[s.id],ab=(hourOn(L,c,f.h.d,false)||{abs:{}}).abs[s.id];
-    const pb=(p,t)=>`<button class="pb${cur===p?' on':''}" data-a="leival" data-v="${p}">${t}</button>`;
-    const pick=g.k==='s'
-      ?`<div class="pbs">${SMI.map(([k,e])=>`<button class="pb${cur===k?' on':''}" data-a="leival" data-v="${k}">${e}</button>`).join('')}</div>`
-      :`<div class="gp"><div class="gpn">${[1,2,3,4,5].map(n=>[n+'+',''+n,n+'-'].map(t=>pb(PTN.indexOf(t),t)).join('')).join('')}${pb(0,'6')}</div><div class="gpp">${Array.from({length:16},(_,p)=>pb(p,p)).join('')}</div></div>`;
-    return `<h2>${esc((s.first?s.first.split(' ')[0]+' ':'')+s.last)}</h2><div class="muted">${esc(g.title||shortD(f.h.d))} · Gewicht ${String(g.w).replace('.',',')}${ab?' · '+(ab==='u'?'unentschuldigt abwesend':'abwesend'):''}</div>
-    <div class="gpick" style="margin-top:10px">${pick}</div>
-    <div class="row" style="margin-top:6px"><button class="btn sec small" data-a="leiprev">‹ Zurück</button><button class="btn sec small" data-a="leival" data-v="">Wert löschen</button><button class="btn sec small" data-a="leiskip">Weiter ›</button><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`;
+    const f=findIt(L.tree,m.gid);if(!f)return '<h2>Fehler</h2>';
+    const g=f.item,s=stOf(m.sid);if(!s)return '<h2>Fehler</h2>';
+    const ab=(hourOn(L,c,g.d,false)||{abs:{}}).abs[s.id];
+    return `<h2>${sname(s)}</h2><div class="muted">${esc(g.title||shortD(g.d))} · Gewicht ${String(g.w).replace('.',',')}${ab?' · '+(ab==='u'?'unentschuldigt abwesend':'abwesend'):''}</div>
+    <div class="gpick" style="margin-top:10px">${pickHtml(g.v[s.id],g.k==='s')}</div>${navRow}`;
   }
-  if(m.t==='leigr'){
-    const lv=leaves(L.cats);
-    return `<h2>${m.id?'Leistung bearbeiten':'Neue Leistung'}</h2><div class="fgrid"><label class="full">Titel (leer = Datum)<input id="lg_title" value="${esc(m.title)}" placeholder="${esc(shortD(m.d))}" autocomplete="off"></label>
+  if(m.t==='leifix'){
+    const f=findIt(L.tree,m.fid);if(!f)return '<h2>Fehler</h2>';
+    const fo=f.item,s=stOf(m.sid);if(!s)return '<h2>Fehler</h2>';
+    const fixed=fo.ov[s.id]!=null||m.fixed,cv=nodeVal(c,fo,s.id,true);
+    const calc=cv==null?'noch keine Noten eingetragen':(c.kurs?`Durchschnitt ${fN(cv,1)} P`:`Durchschnitt ${fN(cv,2)} → Note ${roundNote(cv)}`);
+    return `<h2>${sname(s)}</h2><div class="muted">${esc(fo.id==='root'?'Endnote':fo.name)}</div>
+    <div class="seg full" style="margin:10px 0"><button data-a="leimode" data-v="calc" class="${fixed?'':'on'}">Berechnet</button><button data-a="leimode" data-v="fix" class="${fixed?'on':''}">Fester Wert 🔒</button></div>
+    <div class="muted">${fixed?'Dieser Wert gilt statt des Durchschnitts. Berechnet wäre: ':'Aus den Einträgen im Ordner: '}${calc}</div>
+    ${fixed?`<div class="gpick" style="margin-top:10px">${pickHtml(fo.ov[s.id],false)}</div>${navRow}`:`<div class="row" style="margin-top:14px"><button class="btn sec small" data-a="leiprev">‹ Zurück</button><button class="btn sec small" data-a="leiskip">Weiter ›</button><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`}`;
+  }
+  if(m.t==='leiadd'){const f=findIt(L.tree,m.parent);return `<h2>Neu in „${esc(f?f.item.name:'')}“</h2>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px"><button class="btn" data-a="leignew">📝 Neue Note</button><button class="btn" data-a="leifnew">📁 Neuer Ordner</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>
+    <div class="muted" style="margin-top:10px">Eine Note ist ein Test oder eine Leistung mit Datum. Ein Ordner (zum Beispiel „mündlich“) fasst Noten zusammen und kann selbst wieder Ordner enthalten.</div>`}
+  if(m.t==='leigr')return `<h2>${m.id?'Note bearbeiten':'Neue Note'}</h2><div class="fgrid"><label class="full">Titel (leer = Datum)<input id="lg_title" value="${esc(m.title)}" placeholder="${esc(shortD(m.d))}" autocomplete="off"></label>
     <label class="full">Datum<span class="dw"><input type="date" id="lg_d" value="${m.d}"></span></label>
-    <label class="full">Kategorie<select id="lg_cat" style="height:var(--fh)"><option value="">– keine –</option>${lv.map(x=>`<option value="${x.n.id}"${x.n.id===m.cat?' selected':''}>${esc(x.path.join(' › '))}</option>`).join('')}</select></label>
     <label>Gewicht<input id="lg_w" inputmode="decimal" value="${esc(String(m.w).replace('.',','))}" autocomplete="off"></label></div>
     <div class="muted" style="margin-top:10px">Art der Bewertung:</div><div class="seg" style="margin-top:6px"><button data-a="leigk" data-v="np" class="${m.k==='np'?'on':''}">Note und Punkte</button><button data-a="leigk" data-v="s" class="${m.k==='s'?'on':''}">Smiley</button></div>
     <div class="row" style="margin-top:16px"><button class="btn" data-a="leigsave">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button>${m.id?'<div class="sp"></div><button class="btn danger small" data-a="leigdel">Löschen …</button>':''}</div>`;
-  }
-  if(m.t==='leicat')return `<h2>${m.id?'Kategorie bearbeiten':'Neue Kategorie'}</h2><div class="fgrid"><label class="full">Name<input id="lc_name" value="${esc(m.name)}" placeholder="z. B. Halbjahr, Quartal, mündlich" autocomplete="off"></label>
+  if(m.t==='leifld')return `<h2>${m.id?'Ordner bearbeiten':'Neuer Ordner'}</h2><div class="fgrid"><label class="full">Name<input id="lc_name" value="${esc(m.name)}" placeholder="z. B. mündlich, schriftlich, 1. Quartal" autocomplete="off"></label>
     <label>Gewicht<input id="lc_w" inputmode="decimal" value="${esc(String(m.w).replace('.',','))}" autocomplete="off"></label></div>
-    <div class="muted" style="margin-top:8px">Das Gewicht vergleicht sich mit den anderen Kategorien derselben Ebene. Zwei Quartale mit Gewicht 1 und 1 zählen je 50 %.</div>
-    <div class="row" style="margin-top:16px"><button class="btn" data-a="leicatsave">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button>${m.id?'<div class="sp"></div><button class="btn danger small" data-a="leicatdel">Löschen …</button>':''}</div>`;
+    <div class="muted" style="margin-top:8px">Das Gewicht vergleicht sich mit den anderen Einträgen im selben Ordner. Zwei Quartale mit Gewicht 1 und 1 zählen je 50 %.</div>
+    <div class="row" style="margin-top:16px"><button class="btn" data-a="leifsave">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button>${m.id?'<div class="sp"></div><button class="btn danger small" data-a="leifdel">Löschen …</button>':''}</div>`;
   if(m.t==='leitally')return `<h2>${m.id?'Strichliste umbenennen':'Neue Strichliste'}</h2><label class="full">Name<input id="lt_name" value="${esc(m.name)}" placeholder="z. B. Hausaufgaben vergessen" autocomplete="off"></label>
     <div class="row" style="margin-top:16px"><button class="btn" data-a="leitallysave">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   if(m.t==='leinote'){
@@ -1674,7 +1676,7 @@ function leiModal(m){
   return '';
 }
 const leiNum=(id,df)=>{const el=document.getElementById(id);const x=el?parseFloat(String(el.value).replace(',','.')):NaN;return isFinite(x)&&x>=0?Math.min(1000,Math.round(x*100)/100):df};
-function leiGrRead(){const m=ui.modal;if(!m||m.t!=='leigr')return;const t=$('#lg_title'),c=$('#lg_cat'),d=$('#lg_d');if(t)m.title=t.value;if(c)m.cat=c.value;if(d&&validDate(d.value))m.d=d.value;m.w=leiNum('lg_w',m.w)}
+function leiGrRead(){const m=ui.modal;if(!m||m.t!=='leigr')return;const t=$('#lg_title'),d=$('#lg_d');if(t)m.title=t.value;if(d&&validDate(d.value))m.d=d.value;m.w=leiNum('lg_w',m.w)}
 
 /* ---------- Render ---------- */
 function fit(){
@@ -1752,7 +1754,7 @@ function applyField(el,commit){
   else if(f==='pref.gsize'){const n=Math.floor(+el.value);if(n>=1&&n<=30){db.prefs.groupSize=n;save();if(commit)render()}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
   else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;ui.dupNote=false;save();render()}}
-  else if(f==='lei.cls'&&commit){const S=LS();S.cid=el.value;S.open=['root'];render()}
+  else if(f==='lei.cls'&&commit){const S=LS();S.cid=el.value;S.path=[];render()}
   else if(f==='lei.d'&&commit){if(validDate(el.value)){LS().d=el.value;render()}}
   else if(f==='lei.smi'&&commit){db.lei.smi[el.dataset.k]=Math.max(0,Math.min(15,Math.round(+el.value)));save()}
   else if(f==='room.name'){const {r}=spCtx();if(r){r.name=el.value;save()}}
@@ -2081,40 +2083,61 @@ function act(a,b){
   else if(a==='evdelone'){const m=ui.modal,e=db.cal.events.find(z=>z.id===m.ev.id);if(e)e.skip.push(m.occ);ui.modal=null;save();render()}
   else if(a==='evdelall'){const m=ui.modal;if(confirm('Die ganze Serie wirklich löschen?')){db.cal.events=db.cal.events.filter(z=>z.id!==m.ev.id);ui.modal=null;save();render()}}
   else if(a==='leiv'){const S=LS();S.v=v;render();scTop()}
-  else if(a==='leiopen'){const S=LS();S.open=S.open.includes(id)?S.open.filter(x=>x!==id):[...S.open,id];render()}
+  else if(a==='leicrumb'){const S=LS();S.path=S.path.slice(0,+b.dataset.i);render()}
+  else if(a==='leifopen'){const S=LS(),L=leiOf(S.cid);S.path=pathTo(L.tree,id)||[];render()}
   else if(a==='leid'){const S=LS();S.d=v==='0'?today():addD(S.d||today(),+v);render()}
   else if(a==='leiabs'){
     const S=LS(),c=classById(y,S.cid),h=hourOn(leiOf(c.id),c,S.d,true);
     const cur=h.abs[id];if(!cur)h.abs[id]='e';else if(cur==='e')h.abs[id]='u';else delete h.abs[id];save();render()
   }
+  else if(a==='leiadd'){const S=LS(),L=leiOf(S.cid);ui.modal={t:'leiadd',parent:curFolder(L,S).id};render()}
   else if(a==='leignew'||a==='leigedit'){
-    const S=LS(),L=leiOf(S.cid),f=a==='leigedit'?findG(L,id):null,lv=leaves(L.cats);
-    const cat=f?f.g.cat:(id&&lv.some(x=>x.n.id===id)?id:(S.lastCat&&lv.some(x=>x.n.id===S.lastCat)?S.lastCat:(lv.length===1?lv[0].n.id:'')));
-    ui.modal={t:'leigr',id:f?f.g.id:'',title:f?f.g.title:'',d:f?f.h.d:(S.gd&&validDate(S.gd)?S.gd:today()),cat,w:f?f.g.w:1,k:f?f.g.k:'np'};render();
+    const S=LS(),L=leiOf(S.cid),f=a==='leigedit'?findIt(L.tree,id):null,g=f&&f.item;
+    ui.modal={t:'leigr',id:g?g.id:'',parent:g?'':(ui.modal&&ui.modal.parent)||curFolder(L,S).id,title:g?g.title:'',d:g?g.d:(S.gd&&validDate(S.gd)?S.gd:today()),w:g?g.w:1,k:g?g.k:'np'};render();
   }
   else if(a==='leigk'){leiGrRead();ui.modal.k=v;render()}
   else if(a==='leigsave'){
-    leiGrRead();const m=ui.modal,S=LS(),c=classById(y,S.cid),L=leiOf(c.id);
-    let g,oh=null;
-    if(m.id){const f=findG(L,m.id);if(!f)return;g=f.g;oh=f.h}else g={id:uid(),title:'',cat:'',w:1,k:'np',v:{}};
-    g.title=m.title.trim();g.cat=m.cat;g.w=m.w;if(g.k!==m.k){g.k=m.k;g.v={}}
-    const h=hourOn(L,c,m.d,true);if(oh&&oh!==h)oh.gr=oh.gr.filter(x=>x!==g);if(!h.gr.includes(g))h.gr.push(g);
-    S.lastCat=m.cat;S.gd=m.d;
-    if(m.cat){const an=ancestors(L.cats,m.cat)||[];S.open=[...new Set([...S.open,'root',...an,m.cat])]}
-    ui.modal=null;save();render()
+    leiGrRead();const m=ui.modal,S=LS(),L=leiOf(S.cid);let g;
+    if(m.id){const f=findIt(L.tree,m.id);if(!f)return;g=f.item}
+    else{const p=findIt(L.tree,m.parent);if(!p)return;g={id:uid(),t:'g',title:'',d:m.d,w:1,k:'np',v:{}};p.item.ch.push(g)}
+    g.title=m.title.trim();g.d=m.d;g.w=m.w;if(g.k!==m.k){g.k=m.k;g.v={}}
+    S.gd=m.d;ui.modal=null;save();render()
   }
   else if(a==='leigdel'){
-    const m=ui.modal,L=leiOf(LS().cid),f=findG(L,m.id);
-    if(f&&confirm('Diese Leistung mit allen Noten löschen?')){f.h.gr=f.h.gr.filter(x=>x!==f.g);ui.modal=null;save();render()}
+    const m=ui.modal,L=leiOf(LS().cid),f=findIt(L.tree,m.id);
+    if(f&&confirm('Diese Note mit allen Einträgen löschen?')){f.parent.ch=f.parent.ch.filter(x=>x!==f.item);ui.modal=null;save();render()}
+  }
+  else if(a==='leifnew'){const S=LS(),L=leiOf(S.cid);ui.modal={t:'leifld',id:'',parent:(ui.modal&&ui.modal.parent)||curFolder(L,S).id,name:'',w:1};render()}
+  else if(a==='leifedit'){const f=findIt(leiOf(LS().cid).tree,id);if(f)ui.modal={t:'leifld',id,parent:'',name:f.item.name,w:f.item.w};render()}
+  else if(a==='leifsave'){
+    const m=ui.modal,L=leiOf(LS().cid),name=$('#lc_name').value.trim(),w=leiNum('lc_w',1);
+    if(!name){alert('Bitte gib einen Namen ein.');return}
+    if(m.id){const f=findIt(L.tree,m.id);if(f){f.item.name=name;f.item.w=w}}
+    else{const p=findIt(L.tree,m.parent);if(p)p.item.ch.push({id:uid(),t:'f',name,w,ov:{},ch:[]})}
+    ui.modal=null;save();render()
+  }
+  else if(a==='leifdel'){
+    const m=ui.modal,L=leiOf(LS().cid),f=findIt(L.tree,m.id);if(!f||!f.parent)return;
+    const n=countG(f.item);
+    if(confirm('Ordner „'+f.item.name+'“ löschen?'+(n?' Darin liegen '+n+' Note'+(n===1?'':'n')+', die ebenfalls gelöscht werden.':''))){f.parent.ch=f.parent.ch.filter(x=>x!==f.item);ui.modal=null;save();render()}
   }
   else if(a==='leipick'){ui.modal={t:'leipick',gid:id,sid:v};render()}
+  else if(a==='leifix'){ui.modal={t:'leifix',fid:id,sid:v,fixed:false};render()}
+  else if(a==='leimode'){
+    const L=leiOf(LS().cid),m=ui.modal,f=findIt(L.tree,m.fid);if(!f)return;
+    if(v==='calc'){delete f.item.ov[m.sid];m.fixed=false;save()}else m.fixed=true;render()
+  }
   else if(a==='leival'||a==='leiskip'||a==='leiprev'){
-    const S=LS(),c=classById(y,S.cid),L=leiOf(c.id),m=ui.modal,f=m&&findG(L,m.gid);if(!f)return;
-    if(a==='leival'){if(v==='')delete f.g.v[m.sid];else f.g.v[m.sid]=(v==='h'||v==='n'||v==='a')?v:+v;save()}
+    const S=LS(),c=classById(y,S.cid),L=leiOf(c.id),m=ui.modal;if(!m)return;
+    const fx=m.t==='leifix',f=findIt(L.tree,fx?m.fid:m.gid);if(!f)return;
+    if(a==='leival'){
+      if(fx){if(v==='')delete f.item.ov[m.sid];else f.item.ov[m.sid]=+v;m.fixed=true}
+      else{if(v==='')delete f.item.v[m.sid];else f.item.v[m.sid]=(v==='h'||v==='n'||v==='a')?v:+v}
+      save()}
     const st=[...c.students].sort(byStud),i=st.findIndex(x=>x.id===m.sid);
     if(a==='leival'&&v==='')render();
-    else if(a==='leiprev'){if(i>0){m.sid=st[i-1].id}render()}
-    else{const nx=st[i+1];if(nx){m.sid=nx.id;render()}else{ui.modal=null;render()}}
+    else if(a==='leiprev'){if(i>0){m.sid=st[i-1].id;m.fixed=false}render()}
+    else{const nx=st[i+1];if(nx){m.sid=nx.id;m.fixed=false;render()}else{ui.modal=null;render()}}
   }
   else if(a==='leinote'){ui.modal={t:'leinote'};render()}
   else if(a==='leinotesave'){
@@ -2130,34 +2153,15 @@ function act(a,b){
   }
   else if(a==='leitie'){db.lei.tie=v;save();render()}
   else if(a==='leitpl'){
-    const S=LS(),L=leiOf(S.cid),lf=()=>[{id:uid(),name:'mündlich',w:1,ch:[]},{id:uid(),name:'schriftlich',w:1,ch:[]},{id:uid(),name:'Test',w:1,ch:[]}];
-    if(v==='simple')L.cats=[{id:uid(),name:'mündlich',w:1,ch:[]},{id:uid(),name:'schriftlich',w:1,ch:[]}];
-    else L.cats=[['1. Halbjahr','1. Quartal','2. Quartal'],['2. Halbjahr','3. Quartal','4. Quartal']].map(([h,q1,q2])=>({id:uid(),name:h,w:1,ch:[{id:uid(),name:q1,w:1,ch:lf()},{id:uid(),name:q2,w:1,ch:lf()}]}));
-    save();render()
+    const S=LS(),L=leiOf(S.cid),F=n=>({id:uid(),t:'f',name:n,w:1,ov:{},ch:[]});
+    if(v==='simple')L.tree.ch=[F('mündlich'),F('schriftlich')];
+    else L.tree.ch=[['1. Halbjahr','1. Quartal','2. Quartal'],['2. Halbjahr','3. Quartal','4. Quartal']].map(([h,q1,q2])=>{const o=F(h);o.ch=[q1,q2].map(q=>{const z=F(q);z.ch=['mündlich','schriftlich','Test'].map(F);return z});return o});
+    S.path=[];save();render()
   }
   else if(a==='leicopy'){
-    const S=LS(),L=leiOf(S.cid),src=db.lei.byClass[$('#leicopy').value];if(!src)return;L.cats=cloneNodes(src.cats);save();render()
-  }
-  else if(a==='leicatadd'){ui.modal={t:'leicat',id:'',parent:id,name:'',w:1};render()}
-  else if(a==='leicatedit'){const n=findNode(leiOf(LS().cid).cats,id);if(!n)return;ui.modal={t:'leicat',id,parent:'',name:n.name,w:n.w};render()}
-  else if(a==='leicatsave'){
-    const m=ui.modal,L=leiOf(LS().cid),name=$('#lc_name').value.trim(),w=leiNum('lc_w',1);
-    if(!name){alert('Bitte gib einen Namen ein.');return}
-    if(m.id){const n=findNode(L.cats,m.id);if(n){n.name=name;n.w=w}}
-    else{
-      const nn={id:uid(),name,w,ch:[]};
-      if(m.parent){const p=findNode(L.cats,m.parent);if(p){if(!p.ch.length)L.hours.forEach(h=>h.gr.forEach(g=>{if(g.cat===p.id)g.cat=nn.id}));p.ch.push(nn)}}else L.cats.push(nn);
-    }
-    ui.modal=null;save();render()
-  }
-  else if(a==='leicatdel'){
-    const m=ui.modal,L=leiOf(LS().cid),n=findNode(L.cats,m.id);if(!n)return;
-    const ids=new Set();(function col(x){ids.add(x.id);x.ch.forEach(col)})(n);
-    let cnt=0;L.hours.forEach(h=>h.gr.forEach(g=>{if(ids.has(g.cat))cnt++}));
-    if(confirm('Kategorie „'+n.name+'“ mit allen Unterkategorien löschen?'+(cnt?' '+cnt+' Leistung'+(cnt===1?'':'en')+' bleiben erhalten, zählen aber nicht mehr, bis du eine neue Kategorie wählst.':''))){
-      L.hours.forEach(h=>h.gr.forEach(g=>{if(ids.has(g.cat))g.cat=''}));
-      const pl=parentList(L.cats,m.id);if(pl)pl.splice(pl.indexOf(n),1);LS().ov=[];ui.modal=null;save();render()
-    }
+    const S=LS(),L=leiOf(S.cid),src=db.lei.byClass[$('#leicopy').value];if(!src)return;
+    if(countG(L.tree)&&!confirm('Hier vorhandene Ordner und Noten werden ersetzt. Fortfahren?'))return;
+    L.tree.ch=stripF(src.tree).ch;L.tree.ov={};S.path=[];save();render()
   }
   else if(a==='leitallynew'){ui.modal={t:'leitally',id:'',name:''};render()}
   else if(a==='leitallyedit'){const t=leiOf(LS().cid).tallies.find(x=>x.id===id);if(t){ui.modal={t:'leitally',id,name:t.name};render()}}
