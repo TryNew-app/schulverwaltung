@@ -23,7 +23,7 @@ html{color-scheme:light}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
 #sc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-#hd{flex:none;background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 40px) 16px 10px}
+#hd{flex:none;background:var(--acc);color:#fff;margin:calc(env(safe-area-inset-top,0px) + 28px) 12px 6px;padding:10px 16px;border-radius:16px}
 .hin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
 .hin h1{font-size:22px;margin:0;font-weight:700}
 .hin .sp{flex:1;min-width:0}
@@ -345,13 +345,15 @@ body.t-lei{--acc:#6a45ab;--acc2:#ece6f8;--bg:#f0ebf8}
 .phd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.phd h2{margin:0;min-width:0}.pnav{display:flex;gap:8px}
 .gpp4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gpp4 .pb{min-height:50px;font-size:18px}
 .gpn .pb.z,.gpp4 .pb.z{grid-column:2}
-.overlay.pk .sheet{width:276px;padding:14px 12px 16px}
-.overlay.pk .gpick{padding:0}.overlay.pk .gpn{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
-.overlay.pk .phd h2{font-size:19px;flex:1;min-width:0}
+body.lei-fix .leiw.pkon{display:grid;grid-template-columns:minmax(0,1fr) 276px;grid-template-rows:auto auto minmax(0,1fr);column-gap:14px}
+.leiw.pkon>.hd2{grid-column:1;grid-row:1}.leiw.pkon>.card{grid-column:1;grid-row:2}.leiw.pkon>.gwrap{grid-column:1;grid-row:3}
+.leiw.pkon>.pnl{grid-column:2;grid-row:1/4}
+.pnl{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 12px 16px;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.pnl h2{margin-bottom:8px}
+.pnl .gpick{padding:0}.pnl .gpn{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.pnl .phd h2{font-size:19px;flex:1;min-width:0;margin:0}
 .pnav .btn{min-width:44px;padding:0 10px;font-size:22px}
 .seg.col{flex-direction:column}.seg.col button{text-align:left;padding-left:16px;font-size:15px}
-.pkon{margin-right:296px}
-.pkon .gwrap{max-height:max(320px,calc(100dvh - 160px))}
 .gwrap{max-height:max(320px,calc(100dvh - 300px))}
 .gt thead th{position:sticky;z-index:3}.gt thead th.nm{z-index:5;left:0;vertical-align:middle;text-align:center}
 .gt .cnm{display:block;width:100px;margin:0 auto}.gt .cnm>*{display:block;white-space:nowrap;overflow:hidden;text-align:center}.gt .cnm b{font-size:15px;color:var(--fg)}.gt .cnm span{font-size:13px;color:var(--mute);font-weight:600}
@@ -362,12 +364,14 @@ body.lei-fix .leiw{display:flex;flex-direction:column;flex:1;min-height:0}
 body.lei-fix .leiw>*{flex:none}
 body.lei-fix .leiw>.gwrap{flex:1 1 auto;min-height:0;max-height:none!important}
 body.lei-fix #sc{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.gt tr.hl td,.gt tr.hl td.nm{background:#ffefb8!important}
+.gt td.nm{cursor:pointer}
 .gt td.act{outline:3px solid var(--acc);outline-offset:-3px}
 @media(max-width:700px){
-.pkon{margin-right:0}.pkon .hdr{display:none}body.lei-pk #sc{padding-bottom:54vh}
-.pkon .gwrap{max-height:calc(100dvh - 74px - 54vh - 24px)}
-.overlay.pk .sheet{width:auto;max-height:54vh}
-.overlay.pk .gpn{grid-template-columns:repeat(6,minmax(0,1fr))}.gpp4{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pkon{margin-right:0}.pkon .hdr{display:none}
+body.lei-fix .leiw.pkon{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+.leiw.pkon>.pnl{grid-column:1;grid-row:4;margin-top:10px;max-height:52vh}
+.pnl .gpn{grid-template-columns:repeat(6,minmax(0,1fr))}.gpp4{grid-template-columns:repeat(6,minmax(0,1fr))}
 .gpn .pb.z,.gpp4 .pb.z{grid-column:auto}
 .seg.col{flex-direction:row}.seg.col button{text-align:center;padding-left:6px;font-size:14px}
 }
@@ -1294,7 +1298,9 @@ function yearCard(y){
 }
 
 /* Fenster (Overlay) */
+const PNL=['leipick','leifix','leimenu','leifld','leigr'];
 function modalHtml(){
+  if(ui.modal&&PNL.includes(ui.modal.t)&&ui.tab==='lei'&&LS().v==='noten')return '';
   const m=ui.modal;if(!m)return '';
   const y=curYear();
   let h='';
@@ -1602,13 +1608,13 @@ function viewLei(){
   const c=act.find(x=>x.id===S.cid)||act[0];S.cid=c.id;
   const L=leiOf(c.id);
   if(!S.d)S.d=today();
-  const pk=S.v==='noten'&&ui.modal&&['leipick','leifix','leimenu','leifld','leigr'].includes(ui.modal.t);
+  const pk=S.v==='noten'&&ui.modal&&PNL.includes(ui.modal.t);
   const head=`<div class="hd2 hdr"><select data-f="lei.cls" aria-label="Klasse">${act.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(classLabel(x))}</option>`).join('')}</select>
   <div class="seg full">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['opt','Optionen']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div></div>`;
   if(S.v==='tal')return `<div class="leiw">${head}${leiTallies(c,L)}</div>`;
   if(S.v==='abw')return head+leiAbw(c,L);
   if(S.v==='opt')return head+leiOpt(c,L);
-  return `<div class="leiw ${pk?'pkon':''}">${head}${leiNoten(c,L)}</div>`;
+  return `<div class="leiw ${pk?'pkon':''}">${head}${leiNoten(c,L)}${pk?`<aside class="pnl">${leiModal(ui.modal)}</aside>`:''}</div>`;
 }
 const CW=66,CW_NM=117;
 const keyOf=x=>x.t==='g'?pd(x.d).getTime():(x.c||0);
@@ -1620,6 +1626,8 @@ function leiNoten(c,L){
   if(!st.length)return `<div class="card muted">Diese Klasse hat noch keine Lernenden.</div>`;
   const open=L.open;
   const mg=ui.modal&&(ui.modal.t==='leipick'||ui.modal.t==='leifix')?ui.modal:null;
+  if(mg)S.hl=mg.sid;
+  const hl=S.hl||'';
   const actOf=(id,sid)=>mg&&(mg.gid===id||mg.fid===id)&&mg.sid===sid?'act':'';
   const abAt=(d,sid)=>{const h=L.hours.find(z=>z.d===d);return h?h.abs[sid]:''};
   const vdep=n=>n.t==='g'||!open.includes(n.id)?1:1+Math.max(1,...n.ch.map(vdep));
@@ -1644,7 +1652,7 @@ function leiNoten(c,L){
   const hint=!L.tree.ch.length?`<div class="card" style="margin-bottom:10px"><div><b>So fängst du an</b></div><div class="muted" style="margin-top:4px">Tippe auf „Endnote“ und lege eine Note oder einen Ordner an (zum Beispiel „mündlich“ oder „1. Quartal“). Ordner rechnen den Durchschnitt aus dem, was in ihnen liegt. Oder nimm eine Vorlage:</div>
     <div class="row" style="margin-top:8px"><button class="btn sec small" data-a="leitpl" data-v="hj">2 Halbjahre, je 2 Quartale</button><button class="btn sec small" data-a="leitpl" data-v="simple">mündlich + schriftlich</button></div>${db.lei.tpls.length?`<div class="row" style="margin-top:8px"><select id="lt_use" class="sp" style="height:var(--fh)">${db.lei.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><button class="btn sec small" data-a="leituse">Meine Vorlage verwenden</button></div>`:''}</div>`:'';
   return hint+`<div class="gwrap"><table class="gt" style="width:${CW_NM+CW*cols.length}px"><colgroup><col style="width:${CW_NM}px">${cols.map(()=>`<col style="width:${CW}px">`).join('')}</colgroup><thead>${head}</thead>
-  <tbody>${st.map(s=>`<tr><td class="nm">${nmCell(s)}</td>${cols.map(x=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  <tbody>${st.map(s=>`<tr class="${s.id===hl?'hl':''}"><td class="nm" data-a="leirow" data-id="${s.id}">${nmCell(s)}</td>${cols.map(x=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function leiTallies(c,L){
   const st=[...c.students].sort(byStud);
@@ -1772,7 +1780,7 @@ function render(){
   if(NZ.state!=='off'&&!(ui.tab==='funk'&&ui.fn==='noise'))nzStop();
   const gw0=document.querySelector('.gwrap'),gx=gw0?gw0.scrollLeft:0,gy=gw0?gw0.scrollTop:0;
   const y0=$('#sc').scrollTop,ov0=document.querySelector('.overlay'),o0=ov0?ov0.scrollTop:0;
-  document.body.className='t-'+ui.tab+(ui.tab==='lei'&&['noten','tal'].includes(LS().v)?' lei-fix':'')+(ui.tab==='lei'&&ui.modal&&['leipick','leifix','leimenu','leifld','leigr'].includes(ui.modal.t)?' lei-pk':'');
+  document.body.className='t-'+ui.tab+(ui.tab==='lei'&&['noten','tal'].includes(LS().v)?' lei-fix':'');
   let html;
   try{html=({funk:viewFunk,kl:viewKl,pl:viewPl,cal:viewCal,lei:viewLei,set:viewSet})[ui.tab]()+modalHtml()}
   catch(err){ui.modal=null;ui.classId=null;html=`<div class="card err"><b>Anzeigefehler</b><div class="muted" style="margin-top:6px">${esc(err&&err.message)}</div><div class="muted">Bitte tippe unten auf einen Reiter, um weiterzumachen.</div></div>`}
@@ -2172,6 +2180,7 @@ function act(a,b){
     const S=LS(),c=classById(y,S.cid),h=hourOn(leiOf(c.id),c,S.d,true);
     const cur=h.abs[id];if(!cur)h.abs[id]='e';else if(cur==='e')h.abs[id]='u';else delete h.abs[id];save();render()
   }
+  else if(a==='leirow'){const S=LS();S.hl=S.hl===id?'':id;render()}
   else if(a==='leimenu'){ui.modal={t:'leimenu',parent:id};render()}
   else if(a==='leignew'||a==='leigedit'){
     const S=LS(),L=leiOf(S.cid),f=a==='leigedit'?findIt(L.tree,id):null,g=f&&f.item,c=classById(y,S.cid);
