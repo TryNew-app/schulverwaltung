@@ -174,7 +174,7 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 @media(max-width:700px){.nzsl{grid-template-columns:1fr;gap:0}}
 .nz.side{padding-right:356px}
 .overlay.side{background:transparent;pointer-events:none;overflow:hidden;padding:0}
-.overlay.side .sheet{pointer-events:auto;position:absolute;top:0;right:0;bottom:0;width:340px;max-width:none;margin:0;border-radius:16px 0 0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:-6px 0 24px rgba(30,15,50,.25);padding-top:calc(env(safe-area-inset-top,0px) + 34px)}
+.overlay.side .sheet{pointer-events:auto;position:absolute;top:calc(env(safe-area-inset-top,0px) + 34px);right:0;bottom:0;width:340px;max-width:none;margin:0;border-radius:16px 0 0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:-6px 0 24px rgba(30,15,50,.25);padding-top:14px}
 @media(max-width:700px){.nz.side{padding-right:0;padding-bottom:42vh}.nz.side .nzph{display:none}.nz.side .lamp{width:min(14vw,9vh)}.nz.side .nzlight{padding:12px 14px;gap:8px}.overlay.side .sheet{top:auto;left:0;right:0;width:auto;max-height:40vh;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(30,15,50,.25)}}
 .nzs{display:block;margin:12px 0}
 .nzs>span:first-child{display:block;margin-bottom:2px}
@@ -288,7 +288,7 @@ body.t-cal{--acc:#5f3a8c;--acc2:#eee6f8;--bg:#f1ebf8}
 .mday{background:var(--card);border-radius:10px;min-height:104px;padding:4px;display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden}
 .mday.out{opacity:.5}.mday.we{background:#f7f3fb}.mday.hol{background:#ece0f6}
 .dn{align-self:flex-start;min-width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;padding:0 4px}
-.mday.today .dn,.th.today .dnn{background:var(--acc);color:#fff}
+.mday.today .dn,.th.today .dnn{background:#d62d20;color:#fff}
 .me,.mh{border-radius:5px;padding:2px 4px;font-size:12px;line-height:1.25;min-width:0}
 .me{border-left:4px solid var(--c);background:var(--cb)}
 .mh{background:#d9c3ee;color:#4a2a70;font-style:italic}
@@ -310,7 +310,7 @@ body.t-cal{--acc:#5f3a8c;--acc2:#eee6f8;--bg:#f1ebf8}
 .tb.l{background:#e9e3f3;border-left-color:#9a86bf;color:#4a3a6a}
 .ag{background:var(--card);border-radius:12px;margin-bottom:10px;overflow:hidden}
 .agd{padding:10px 14px;font-weight:700;color:var(--acc);background:var(--acc2)}
-.agd.today{background:var(--acc);color:#fff}
+.agd.today{background:#d62d20;color:#fff}
 .agr{display:flex;gap:10px;align-items:stretch;padding:8px 14px;min-height:44px;border-top:1px solid var(--line)}
 .agr .agt{flex:none;width:92px;font-size:14px;color:var(--mute);padding-top:2px}
 .agr .agc{flex:none;width:5px;border-radius:3px;background:var(--c)}
@@ -345,7 +345,7 @@ body.t-lei{--acc:#6a45ab;--acc2:#ece6f8;--bg:#f0ebf8}
 .phd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.phd h2{margin:0;min-width:0}.pnav{display:flex;gap:8px}
 .gpp4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gpp4 .pb{min-height:50px;font-size:18px}
 .gpn .pb.z,.gpp4 .pb.z{grid-column:2}
-.overlay.pk .sheet{width:276px;padding:calc(env(safe-area-inset-top,0px) + 34px) 12px 16px}
+.overlay.pk .sheet{width:276px;padding:14px 12px 16px}
 .overlay.pk .gpick{padding:0}.overlay.pk .gpn{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
 .overlay.pk .phd h2{font-size:19px;flex:1;min-width:0}
 .pnav .btn{min-width:44px;padding:0 10px;font-size:22px}
@@ -355,9 +355,16 @@ body.t-lei{--acc:#6a45ab;--acc2:#ece6f8;--bg:#f0ebf8}
 .gwrap{max-height:max(320px,calc(100dvh - 300px))}
 .gt thead th{position:sticky;z-index:3}.gt thead th.nm{z-index:5;left:0;vertical-align:middle;text-align:center}
 .gt .cnm{display:block;width:100px;margin:0 auto}.gt .cnm>*{display:block;white-space:nowrap;overflow:hidden;text-align:center}.gt .cnm b{font-size:15px;color:var(--fg)}.gt .cnm span{font-size:13px;color:var(--mute);font-weight:600}
+.leiw{display:contents}
+body.lei-fix #sc{overflow:hidden;display:flex;flex-direction:column}
+body.lei-fix #app{flex:1;min-height:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column}
+body.lei-fix .leiw{display:flex;flex-direction:column;flex:1;min-height:0}
+body.lei-fix .leiw>*{flex:none}
+body.lei-fix .leiw>.gwrap{flex:1 1 auto;min-height:0;max-height:none!important}
+body.lei-fix #sc{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .gt td.act{outline:3px solid var(--acc);outline-offset:-3px}
 @media(max-width:700px){
-.pkon{margin-right:0}.pkon .hdr{display:none}
+.pkon{margin-right:0}.pkon .hdr{display:none}body.lei-pk #sc{padding-bottom:54vh}
 .pkon .gwrap{max-height:calc(100dvh - 74px - 54vh - 24px)}
 .overlay.pk .sheet{width:auto;max-height:54vh}
 .overlay.pk .gpn{grid-template-columns:repeat(6,minmax(0,1fr))}.gpp4{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -1429,7 +1436,7 @@ function calGrid(days,les){
   let a=7*60,b=16*60;its.forEach(it=>it.timed.forEach(x=>{a=Math.min(a,Math.floor(x.s/60)*60);b=Math.max(b,Math.ceil(x.e/60)*60)}));
   const HH=46,Hh=(b-a)/60*HH;
   let h=`<div class="tg" style="--n:${days.length};--hh:${HH}px"><div class="th"></div>`;
-  h+=days.map(d=>`<div class="th" data-a="calday" data-d="${d}">${WDS[(pd(d).getDay()+6)%7]} <span class="dnn${d===today()?' today':''}" ${d===today()?'style="background:var(--acc);color:#fff"':''}>${+d.slice(8)}</span></div>`).join('');
+  h+=days.map(d=>`<div class="th" data-a="calday" data-d="${d}">${WDS[(pd(d).getDay()+6)%7]} <span class="dnn${d===today()?' today':''}" ${d===today()?'style="background:#d62d20;color:#fff"':''}>${+d.slice(8)}</span></div>`).join('');
   h+='<div class="adl">ganz-<br>tägig</div>'+its.map(it=>`<div class="ad">${it.hol.map(n=>`<div class="mh"><span data-wf>${esc(n)}</span></div>`).join('')}${it.allday.map(o=>`<div class="me" ${evAttr(o)} style="${evStyle(o.e)}"><span data-wf>${esc(o.e.title)}</span></div>`).join('')}</div>`).join('');
   h+=`<div class="hours" style="height:${Hh}px">${Array.from({length:(b-a)/60+1},(_,i)=>`<i style="top:${i*HH}px">${p2(a/60+i)}</i>`).join('')}</div>`;
   h+=its.map(it=>{
@@ -1598,10 +1605,10 @@ function viewLei(){
   const pk=S.v==='noten'&&ui.modal&&['leipick','leifix','leimenu','leifld','leigr'].includes(ui.modal.t);
   const head=`<div class="hd2 hdr"><select data-f="lei.cls" aria-label="Klasse">${act.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(classLabel(x))}</option>`).join('')}</select></div>
   <div class="seg full hdr" style="margin-bottom:12px">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['opt','Optionen']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div>`;
-  if(S.v==='tal')return head+leiTallies(c,L);
+  if(S.v==='tal')return `<div class="leiw">${head}${leiTallies(c,L)}</div>`;
   if(S.v==='abw')return head+leiAbw(c,L);
   if(S.v==='opt')return head+leiOpt(c,L);
-  return `<div class="${pk?'pkon':''}">${head}${leiNoten(c,L)}</div>`;
+  return `<div class="leiw ${pk?'pkon':''}">${head}${leiNoten(c,L)}</div>`;
 }
 const CW=66,CW_NM=117;
 const keyOf=x=>x.t==='g'?pd(x.d).getTime():(x.c||0);
@@ -1637,8 +1644,7 @@ function leiNoten(c,L){
   const hint=!L.tree.ch.length?`<div class="card" style="margin-bottom:10px"><div><b>So fängst du an</b></div><div class="muted" style="margin-top:4px">Tippe auf „Endnote“ und lege eine Note oder einen Ordner an (zum Beispiel „mündlich“ oder „1. Quartal“). Ordner rechnen den Durchschnitt aus dem, was in ihnen liegt. Oder nimm eine Vorlage:</div>
     <div class="row" style="margin-top:8px"><button class="btn sec small" data-a="leitpl" data-v="hj">2 Halbjahre, je 2 Quartale</button><button class="btn sec small" data-a="leitpl" data-v="simple">mündlich + schriftlich</button></div>${db.lei.tpls.length?`<div class="row" style="margin-top:8px"><select id="lt_use" class="sp" style="height:var(--fh)">${db.lei.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><button class="btn sec small" data-a="leituse">Meine Vorlage verwenden</button></div>`:''}</div>`:'';
   return hint+`<div class="gwrap"><table class="gt" style="width:${CW_NM+CW*cols.length}px"><colgroup><col style="width:${CW_NM}px">${cols.map(()=>`<col style="width:${CW}px">`).join('')}</colgroup><thead>${head}</thead>
-  <tbody>${st.map(s=>`<tr><td class="nm">${nmCell(s)}</td>${cols.map(x=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table></div>
-  <div class="muted" style="margin-top:10px">Tippe auf einen Ordnernamen für das Menü (Note oder Ordner hinzufügen, bearbeiten). ▷ und ▽ klappen den Ordner auf und zu. Neue Noten stehen links. Leere Noten zählen nicht. Tippe auf ein Ordnerergebnis, um statt des Durchschnitts eine feste Note einzutragen (🔒).${c.kurs?' Oberstufe: Punkte groß, Note klein.':''}</div>`;
+  <tbody>${st.map(s=>`<tr><td class="nm">${nmCell(s)}</td>${cols.map(x=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function leiTallies(c,L){
   const st=[...c.students].sort(byStud);
@@ -1647,8 +1653,7 @@ function leiTallies(c,L){
   if(!st.length)return top+`<div class="card muted">Diese Klasse hat noch keine Lernenden.</div>`;
   return top+`<div class="gwrap"><table class="gt" style="width:${CW_NM+130*L.tallies.length}px"><colgroup><col style="width:${CW_NM}px">${L.tallies.map(()=>'<col style="width:130px">').join('')}</colgroup><thead><tr><th class="nm"></th>${L.tallies.map(t=>`<th><button data-a="leitallyedit" data-id="${t.id}">${esc(t.name||'(ohne Name)')}</button></th>`).join('')}</tr></thead>
   <tbody>${st.map(s=>`<tr><td class="nm">${nmCell(s)}</td>${L.tallies.map(t=>`<td class="tc"><div class="tcc"><button data-a="leitm" data-id="${t.id}" data-v="${s.id}" aria-label="eins weniger">−</button><b>${(t.c||{})[s.id]||0}</b><button data-a="leitp" data-id="${t.id}" data-v="${s.id}" aria-label="eins mehr">+</button></div></td>`).join('')}</tr>`).join('')}
-  <tr><td class="nm"></td>${L.tallies.map(t=>`<td style="padding:6px 4px"><button class="btn danger small" style="width:100%" data-a="leitallydel" data-id="${t.id}">Liste löschen …</button></td>`).join('')}</tr></tbody></table></div>
-  <div class="muted" style="margin-top:10px">Die Summe steht bei der Person im Reiter Klassen.</div>`;
+  <tr><td class="nm"></td>${L.tallies.map(t=>`<td style="padding:6px 4px"><button class="btn danger small" style="width:100%" data-a="leitallydel" data-id="${t.id}">Liste löschen …</button></td>`).join('')}</tr></tbody></table></div>`;
 }
 function leiAbw(c,L){
   const S=LS(),st=[...c.students].sort(byStud),d=S.d,h=hourOn(L,c,d,false),abs=h?h.abs:{};
@@ -1767,7 +1772,7 @@ function render(){
   if(NZ.state!=='off'&&!(ui.tab==='funk'&&ui.fn==='noise'))nzStop();
   const gw0=document.querySelector('.gwrap'),gx=gw0?gw0.scrollLeft:0,gy=gw0?gw0.scrollTop:0;
   const y0=$('#sc').scrollTop,ov0=document.querySelector('.overlay'),o0=ov0?ov0.scrollTop:0;
-  document.body.className='t-'+ui.tab;
+  document.body.className='t-'+ui.tab+(ui.tab==='lei'&&['noten','tal'].includes(LS().v)?' lei-fix':'')+(ui.tab==='lei'&&ui.modal&&['leipick','leifix','leimenu','leifld','leigr'].includes(ui.modal.t)?' lei-pk':'');
   let html;
   try{html=({funk:viewFunk,kl:viewKl,pl:viewPl,cal:viewCal,lei:viewLei,set:viewSet})[ui.tab]()+modalHtml()}
   catch(err){ui.modal=null;ui.classId=null;html=`<div class="card err"><b>Anzeigefehler</b><div class="muted" style="margin-top:6px">${esc(err&&err.message)}</div><div class="muted">Bitte tippe unten auf einen Reiter, um weiterzumachen.</div></div>`}
