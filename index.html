@@ -174,7 +174,7 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 @media(max-width:700px){.nzsl{grid-template-columns:1fr;gap:0}}
 .nz.side{padding-right:356px}
 .overlay.side{background:transparent;pointer-events:none;overflow:hidden;padding:0}
-.overlay.side .sheet{pointer-events:auto;position:absolute;top:0;right:0;bottom:0;width:340px;max-width:none;margin:0;border-radius:16px 0 0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:-6px 0 24px rgba(30,15,50,.25);padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.overlay.side .sheet{pointer-events:auto;position:absolute;top:0;right:0;bottom:0;width:340px;max-width:none;margin:0;border-radius:16px 0 0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:-6px 0 24px rgba(30,15,50,.25);padding-top:calc(env(safe-area-inset-top,0px) + 34px)}
 @media(max-width:700px){.nz.side{padding-right:0;padding-bottom:42vh}.nz.side .nzph{display:none}.nz.side .lamp{width:min(14vw,9vh)}.nz.side .nzlight{padding:12px 14px;gap:8px}.overlay.side .sheet{top:auto;left:0;right:0;width:auto;max-height:40vh;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(30,15,50,.25)}}
 .nzs{display:block;margin:12px 0}
 .nzs>span:first-child{display:block;margin-bottom:2px}
@@ -268,7 +268,7 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 @media(max-width:700px){.hol{grid-template-columns:1fr 1fr}.hol .nm{grid-column:1/-1}.hol .btn{grid-column:1/-1}}
 .cb{display:flex;align-items:center;gap:12px;min-height:44px}
 .cb input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)}
-.overlay{position:fixed;inset:0;background:rgba(30,15,50,.6);z-index:50;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px}
+.overlay{position:fixed;inset:0;background:rgba(30,15,50,.6);z-index:50;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 36px) 16px 24px}
 .sheet{max-width:560px;margin:0 auto;background:var(--card);border-radius:16px;padding:16px}
 .sheet h2{margin-bottom:8px}
 .sheet.wide{max-width:920px;min-height:55vh;padding:22px;margin-top:4vh}
@@ -345,7 +345,7 @@ body.t-lei{--acc:#6a45ab;--acc2:#ece6f8;--bg:#f0ebf8}
 .phd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.phd h2{margin:0;min-width:0}.pnav{display:flex;gap:8px}
 .gpp4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gpp4 .pb{min-height:50px;font-size:18px}
 .gpn .pb.z,.gpp4 .pb.z{grid-column:2}
-.overlay.pk .sheet{width:276px;padding:14px 12px 16px}
+.overlay.pk .sheet{width:276px;padding:calc(env(safe-area-inset-top,0px) + 34px) 12px 16px}
 .overlay.pk .gpick{padding:0}.overlay.pk .gpn{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
 .overlay.pk .phd h2{font-size:19px;flex:1;min-width:0}
 .pnav .btn{min-width:44px;padding:0 10px;font-size:22px}
@@ -505,7 +505,7 @@ function normDb(d){
    const bc=sid(l.byClass);
    const gnorm=g=>({id:String(g.id||uid()),t:'g',title:String(g.title||''),d:validDate(g.d)?g.d:today(),w:num(g.w,0,1000,1),k:g.k==='s'?'s':g.k==='p'?'p':'n',v:Object.fromEntries(Object.entries(sid(g.v)).filter(([k,v])=>(typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))||v==='h'||v==='n'||v==='a'))});
    const fnorm=f=>({id:String(f.id||uid()),t:'f',man:!!f.man,c:Math.max(0,+f.c||0),name:String(f.name||''),w:num(f.w,0,1000,1),ov:Object.fromEntries(Object.entries(sid(f.ov)).filter(([k,v])=>typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))),ch:arr(f.ch).filter(x=>x&&typeof x==='object').map(x=>x.t==='g'?gnorm(x):fnorm(x))});
-   b.lei.tpls=arr(l.tpls).map(t=>{t=sid(t);return{id:String(t.id||uid()),name:String(t.name||'Vorlage'),ch:arr(t.ch).filter(x=>x&&typeof x==='object').map(fnorm)}});
+   b.lei.tpls=arr(l.tpls).map(t=>{t=sid(t);return{id:String(t.id||uid()),name:String(t.name||'Vorlage'),man:t.man===undefined?null:!!t.man,ch:arr(t.ch).filter(x=>x&&typeof x==='object').map(fnorm)}});
    const ff=(f,id)=>f.id===id?f:f.ch.reduce((r,x)=>r||(x.t==='f'?ff(x,id):null),null);
    Object.keys(bc).forEach(cid=>{const o=sid(bc[cid]);
      const root=o.tree&&typeof o.tree==='object'?fnorm(o.tree):fnorm({ch:arr(o.cats)});root.id='root';root.name='Endnote';
@@ -1366,7 +1366,7 @@ function modalHtml(){
     ${m.src?`<div class="muted" style="margin:10px 0 4px">Haken gesetzt = übernehmen. Klassen bis 10 rücken eine Stufe hoch und behalten ihren Buchstaben. Alle 10er werden zu einer großen EF zusammengelegt. Diese EF läuft als eine Klasse weiter zur Q1 und Q2 und kommt danach gemeinsam ins Abi-Archiv. Kurse der Oberstufe legst du selbst an. Sie werden unverändert in die nächste Stufe übernommen. Du kannst jeden Namen ändern oder den Haken entfernen.</div>${rows||'<div class="muted">In diesem Schuljahr gibt es keine Klassen.</div>'}`:''}`:''}
     <div class="row" style="margin-top:14px"><button class="btn" data-a="donewy">Anlegen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
   }
-  return `<div class="overlay${m.t==='noise'?' side':''}${m.t==='leipick'||m.t==='leifix'?' side pk':''}" data-a="ovl"><div class="sheet${m.t==='cell'?' wide':''}">${h}</div></div>`;
+  return `<div class="overlay${m.t==='noise'?' side':''}${['leipick','leifix','leimenu','leifld','leigr'].includes(m.t)?' side pk':''}" data-a="ovl"><div class="sheet${m.t==='cell'?' wide':''}">${h}</div></div>`;
 }
 
 /* ---------- Kalender ---------- */
@@ -1595,7 +1595,7 @@ function viewLei(){
   const c=act.find(x=>x.id===S.cid)||act[0];S.cid=c.id;
   const L=leiOf(c.id);
   if(!S.d)S.d=today();
-  const pk=S.v==='noten'&&ui.modal&&(ui.modal.t==='leipick'||ui.modal.t==='leifix');
+  const pk=S.v==='noten'&&ui.modal&&['leipick','leifix','leimenu','leifld','leigr'].includes(ui.modal.t);
   const head=`<div class="hd2 hdr"><select data-f="lei.cls" aria-label="Klasse">${act.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(classLabel(x))}</option>`).join('')}</select></div>
   <div class="seg full hdr" style="margin-bottom:12px">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['opt','Optionen']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(S.v==='tal')return head+leiTallies(c,L);
@@ -1617,7 +1617,7 @@ function leiNoten(c,L){
   const abAt=(d,sid)=>{const h=L.hours.find(z=>z.d===d);return h?h.abs[sid]:''};
   const vdep=n=>n.t==='g'||!open.includes(n.id)?1:1+Math.max(1,...n.ch.map(vdep));
   const H=vdep(L.tree),rows=Array.from({length:H},()=>[]),cols=[];
-  const wl=x=>`<small>⚖ ${String(x.w).replace('.',',')}</small>`;
+  const wl=x=>`<small>×${String(x.w).replace('.',',')}</small>`;
   const build=(n,d)=>{
     const dc=Math.min(d,4),nm=n.id==='root'?'Endnote':(n.name||'(ohne Name)'),wg=n.id==='root'?'':wl(n);
     if(n.t==='g'){rows[d].push(`<th class="gh" rowspan="${H-d}"><button data-a="leigedit" data-id="${n.id}"><span class="hn" data-wf>${n.title?esc(n.title):shortD(n.d)}</span>${wl(n)}</button></th>`);cols.push({g:n});return 1}
@@ -1691,7 +1691,7 @@ function folderOpts(L,sel,excl){
   (function w(f,d){if(ex.has(f.id))return;out.push(`<option value="${f.id}"${f.id===sel?' selected':''}>${'  '.repeat(d)}${esc(f.id==='root'?'Endnote':(f.name||'(ohne Name)'))}</option>`);f.ch.forEach(x=>{if(x.t==='f')w(x,d+1)})})(L.tree,0);
   return out.join('');
 }
-const mvRow=(L,id)=>{const f=findIt(L.tree,id);if(!f||!f.parent)return '';return `<div class="muted" style="margin-top:12px">Reihenfolge in „${esc(f.parent.id==='root'?'Endnote':f.parent.name)}“</div><div class="row" style="margin-top:6px"><button class="btn sec small" data-a="leimv" data-v="-1">‹ Nach links</button><button class="btn sec small" data-a="leimv" data-v="1">Nach rechts ›</button>${f.parent.man?'<button class="btn sec small" data-a="leiauto">Automatisch</button>':''}</div>${f.parent.man?'<div class="muted" style="margin-top:4px;font-size:13px">Die Reihenfolge ist von dir festgelegt. „Automatisch“ sortiert wieder nach Datum, neueste links.</div>':''}`};
+const mvRow=(L,id)=>{const f=findIt(L.tree,id);if(!f||!f.parent)return '';return `<div class="muted" style="margin-top:12px">Reihenfolge in „${esc(f.parent.id==='root'?'Endnote':f.parent.name)}“</div><div class="row" style="margin-top:6px"><button class="btn sec small" data-a="leimv" data-v="-1">‹ Nach links</button><button class="btn sec small" data-a="leimv" data-v="1">Nach rechts ›</button></div>`};
 function leiModal(m){
   const y=curYear(),S=LS(),c=classById(y,S.cid),L=c?leiOf(c.id):null;
   if(!c)return '<h2>Fehler</h2>';
@@ -1708,12 +1708,12 @@ function leiModal(m){
   if(m.t==='leifix'){
     const f=findIt(L.tree,m.fid);if(!f)return '<h2>Fehler</h2>';
     const fo=f.item,s=stOf(m.sid);if(!s)return '<h2>Fehler</h2>';
-    const fixed=fo.ov[s.id]!=null||m.fixed,cv=nodeVal(c,fo,s.id,true);
-    const calc=cv==null?'noch keine Noten eingetragen':(c.kurs?`Durchschnitt ${fN(cv,1)} P`:`Durchschnitt ${fN(cv,2)} → Note ${roundNote(cv)}`);
+    const fixed=fo.ov[s.id]!=null,cv=nodeVal(c,fo,s.id,true);
+    const calc=cv==null?'noch keine Noten':(c.kurs?`Ø ${fN(cv,1)} P`:`Ø ${fN(cv,2)} → Note ${roundNote(cv)}`);
     return `${phd(sname(s))}<div class="muted">${esc(fo.id==='root'?'Endnote':fo.name)}</div>
-    <div class="seg full" style="margin:10px 0"><button data-a="leimode" data-v="calc" class="${fixed?'':'on'}">Berechnet</button><button data-a="leimode" data-v="fix" class="${fixed?'on':''}">Fester Wert 🔒</button></div>
-    <div class="muted">${fixed?'Dieser Wert gilt statt des Durchschnitts. Berechnet wäre: ':'Aus den Einträgen im Ordner: '}${calc}</div>
-    ${fixed?`<div class="gpick" style="margin-top:10px">${pickHtml(fo.ov[s.id],c.kurs?'p':'n')}</div>${pfoot}`:`<div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`}`;
+    <div class="muted" style="margin-top:6px">${fixed?'<b>🔒 Fester Wert</b> · ':''}Berechnet: ${calc}</div>
+    <div class="gpick" style="margin-top:10px">${pickHtml(fo.ov[s.id],c.kurs?'p':'n')}</div>
+    <div class="row" style="margin-top:12px"><button class="btn sec small" data-a="leicalc">Berechnen</button><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`;
   }
   if(m.t==='leimenu'){const f=findIt(L.tree,m.parent);if(!f)return '<h2>Fehler</h2>';const nm=f.item.id==='root'?'Endnote':f.item.name;
     return `<h2>📁 ${esc(nm)}</h2>
@@ -2204,9 +2204,9 @@ function act(a,b){
   }
   else if(a==='leipick'){ui.modal={t:'leipick',gid:id,sid:v};render()}
   else if(a==='leifix'){ui.modal={t:'leifix',fid:id,sid:v,fixed:false};render()}
-  else if(a==='leimode'){
-    const L=leiOf(LS().cid),m=ui.modal,f=findIt(L.tree,m.fid);if(!f)return;
-    if(v==='calc'){delete f.item.ov[m.sid];m.fixed=false;save()}else m.fixed=true;render()
+  else if(a==='leicalc'){
+    const L=leiOf(LS().cid),m=ui.modal,f=m&&findIt(L.tree,m.fid);if(!f)return;
+    delete f.item.ov[m.sid];save();render()
   }
   else if(a==='leival'||a==='leiskip'||a==='leiprev'){
     const S=LS(),c=classById(y,S.cid),L=leiOf(c.id),m=ui.modal;if(!m)return;
@@ -2239,11 +2239,6 @@ function act(a,b){
     const arr=ordCh(f.parent).slice(),i=arr.indexOf(f.item),j=i+(+v);if(j<0||j>=arr.length)return;
     [arr[i],arr[j]]=[arr[j],arr[i]];f.parent.ch=arr;f.parent.man=true;save();render()
   }
-  else if(a==='leiauto'){
-    const S=LS(),L=leiOf(S.cid),m=ui.modal,f=m&&m.id&&findIt(L.tree,m.id);if(!f||!f.parent)return;
-    if(m.t==='leigr')leiGrRead();else if(m.t==='leifld')leiFldRead();
-    f.parent.man=false;save();render()
-  }
   else if(a==='leiab'){
     const S=LS(),c=classById(y,S.cid),L=leiOf(c.id),m=ui.modal,f=m&&findIt(L.tree,m.gid);if(!f)return;
     const h=hourOn(L,c,f.item.d,true);if(v)h.abs[m.sid]=v;else delete h.abs[m.sid];save();
@@ -2261,23 +2256,20 @@ function act(a,b){
     const S=LS(),L=leiOf(S.cid),name=($('#lt_tpl').value||'').trim();
     if(!name){alert('Bitte gib der Vorlage einen Namen.');return}
     if(!L.tree.ch.some(x=>x.t==='f')){alert('Diese Klasse hat noch keine Ordner.');return}
-    const ex=db.lei.tpls.find(t=>t.name===name),ch=stripF(L.tree).ch;
-    if(ex){if(!confirm('Eine Vorlage „'+name+'“ gibt es schon. Ersetzen?'))return;ex.ch=ch}else db.lei.tpls.push({id:uid(),name,ch});
+    const ex=db.lei.tpls.find(t=>t.name===name),ch=stripF(L.tree).ch,man=!!L.tree.man;
+    if(ex){if(!confirm('Eine Vorlage „'+name+'“ gibt es schon. Ersetzen?'))return;ex.ch=ch;ex.man=man}else db.lei.tpls.push({id:uid(),name,man,ch});
     save();render()
   }
   else if(a==='leituse'){
     const S=LS(),L=leiOf(S.cid),t=db.lei.tpls.find(x=>x.id===($('#lt_use')||{}).value);if(!t)return;
     if(countG(L.tree)&&!confirm('Hier vorhandene Ordner und Noten werden ersetzt. Fortfahren?'))return;
-    L.tree.ch=stripF({id:'x',name:'',w:1,c:0,ch:t.ch}).ch;L.tree.ov={};L.open=['root'];save();render()
+    L.tree.ch=stripF({id:'x',name:'',w:1,c:0,ch:t.ch}).ch;L.tree.ov={};
+    L.tree.man=t.man!=null?!!t.man:!ordCh({man:false,ch:L.tree.ch}).every((x,i)=>x===L.tree.ch[i]);
+    L.open=['root'];save();render()
   }
   else if(a==='leitdel'){
     const t=db.lei.tpls.find(x=>x.id===($('#lt_use')||{}).value);if(!t)return;
     if(confirm('Vorlage „'+t.name+'“ löschen? Die Klassen behalten ihre Ordner.')){db.lei.tpls=db.lei.tpls.filter(x=>x!==t);save();render()}
-  }
-  else if(a==='leicopy'){
-    const S=LS(),L=leiOf(S.cid),src=db.lei.byClass[$('#leicopy').value];if(!src)return;
-    if(countG(L.tree)&&!confirm('Hier vorhandene Ordner und Noten werden ersetzt. Fortfahren?'))return;
-    L.tree.ch=stripF(src.tree).ch;L.tree.ov={};L.open=['root'];save();render()
   }
   else if(a==='leitallynew'){ui.modal={t:'leitally',id:'',name:''};render()}
   else if(a==='leitallyedit'){const t=leiOf(LS().cid).tallies.find(x=>x.id===id);if(t){ui.modal={t:'leitally',id,name:t.name};render()}}
