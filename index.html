@@ -512,7 +512,7 @@ function normDb(d){
    b.cal={showPlan:cl.showPlan!==false,showHol:cl.showHol!==false,events:(Array.isArray(cl.events)?cl.events:[]).map(e=>({id:String(e.id||uid()),title:String(e.title||''),d:validDate(e.d)?e.d:'',to:validDate(e.to)?e.to:'',t1:tm(e.t1),t2:tm(e.t2),all:!!e.all,place:String(e.place||''),note:String(e.note||''),cat:CATS.some(c=>c.id===e.cat)?e.cat:'so',cid:String(e.cid||''),rep:REPS.some(r=>r[0]===e.rep)?e.rep:'none',until:validDate(e.until)?e.until:'',skip:Array.isArray(e.skip)?e.skip.filter(validDate):[]})).filter(e=>e.d)};}
   {const l=d.lei&&typeof d.lei==='object'?d.lei:{},num=(x,a,z,df)=>{x=+x;return isFinite(x)?Math.min(z,Math.max(a,x)):df},arr=a=>Array.isArray(a)?a:[],sid=x=>x&&typeof x==='object'?x:{};
    const nodes=a=>arr(a).map(n=>({id:String(n.id||uid()),name:String(n.name||''),w:num(n.w,0,1000,1),ch:nodes(n.ch)}));
-   const sm=sid(l.smi);b.lei={smi:{h:Math.round(num(sm.h,0,15,11)),n:Math.round(num(sm.n,0,15,8)),a:Math.round(num(sm.a,0,15,2))},tie:l.tie==='better'?'better':'worse',cid:String(l.cid||''),v:['noten','tal','abw','opt'].includes(l.v)?l.v:'noten',byClass:{}};
+   const sm=sid(l.smi);b.lei={smi:{h:Math.round(num(sm.h,0,15,11)),n:Math.round(num(sm.n,0,15,8)),a:Math.round(num(sm.a,0,15,2))},tie:l.tie==='better'?'better':'worse',auto:l.auto!==false,cid:String(l.cid||''),v:['noten','tal','abw','opt'].includes(l.v)?l.v:'noten',byClass:{}};
    const bc=sid(l.byClass);
    const gnorm=g=>({id:String(g.id||uid()),t:'g',title:String(g.title||''),d:validDate(g.d)?g.d:today(),w:num(g.w,0,1000,1),k:g.k==='s'?'s':g.k==='p'?'p':'n',v:Object.fromEntries(Object.entries(sid(g.v)).filter(([k,v])=>(typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))||v==='h'||v==='n'||v==='a'))});
    const fnorm=f=>({id:String(f.id||uid()),t:'f',man:!!f.man,c:Math.max(0,+f.c||0),name:String(f.name||''),w:num(f.w,0,1000,1),ov:Object.fromEntries(Object.entries(sid(f.ov)).filter(([k,v])=>typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))),ch:arr(f.ch).filter(x=>x&&typeof x==='object').map(x=>x.t==='g'?gnorm(x):fnorm(x))});
@@ -1683,6 +1683,9 @@ function leiOpt(c,L){
   <div class="fgrid" style="margin-top:8px"><label class="full">Name der Vorlage<input id="lt_tpl" placeholder="z. B. Musik Unterstufe" autocomplete="off"></label></div>
   <div class="row" style="margin-top:8px"><button class="btn" data-a="leitsave">Ordner dieser Klasse speichern</button></div>
   ${db.lei.tpls.length?`<div class="muted" style="margin-top:16px">Gespeicherte Vorlagen:</div><div class="row" style="margin-top:6px"><select id="lt_use" class="sp" style="height:var(--fh)">${db.lei.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button class="btn sec" data-a="leituse">In dieser Klasse verwenden</button><button class="btn danger small" data-a="leitdel">Vorlage löschen …</button></div>`:''}</div>
+  <div class="sect" style="margin-top:0">Noteneingabe</div><div class="card"><div class="muted">Nach dem Antippen einer Note:</div>
+  <div class="seg" style="margin-top:6px"><button data-a="leiauto" data-v="1" class="${db.lei.auto!==false?'on':''}">springt zur nächsten Person</button><button data-a="leiauto" data-v="0" class="${db.lei.auto===false?'on':''}">bleibt bei der Person</button></div>
+  <div class="muted" style="margin-top:8px">Mit dem Finger auf der Kachel nach unten wischen: nächste Person. Nach oben wischen: vorherige Person.</div></div>
   <div class="sect">Berechnung</div><div class="card"><div class="muted">Smileys zählen wie diese Note:</div>
   <div class="fgrid"><label>😊 freuen${smiSel('h')}</label><label>😐 neutral${smiSel('n')}</label><label>😠 ärgerlich${smiSel('a')}</label></div>
   <div class="muted" style="margin-top:12px">Bei einem Durchschnitt von genau x,5 (zum Beispiel 2,5):</div>
@@ -2234,7 +2237,13 @@ function act(a,b){
     const st=[...c.students].sort(byStud),i=st.findIndex(x=>x.id===m.sid);
     if(a==='leival'&&v==='')render();
     else if(a==='leiprev'){if(i>0){m.sid=st[i-1].id;m.fixed=false}render()}
+    else if(a==='leival'&&db.lei.auto===false)render();
     else{const nx=st[i+1];if(nx){m.sid=nx.id;m.fixed=false;render()}else{ui.modal=null;render()}}
+  }
+  else if(a==='leinav'){
+    const S=LS(),c=classById(y,S.cid),m=ui.modal;if(!m||!c)return;
+    const st=[...c.students].sort(byStud),i=st.findIndex(x=>x.id===m.sid),nx=st[i+(+v)];
+    if(nx){m.sid=nx.id;m.fixed=false;render()}
   }
   else if(a==='leinote'){ui.modal={t:'leinote'};render()}
   else if(a==='leinotesave'){
@@ -2261,6 +2270,7 @@ function act(a,b){
     if(v){const st=[...c.students].sort(byStud),i=st.findIndex(x=>x.id===m.sid),nx=st[i+1];if(nx){m.sid=nx.id}else ui.modal=null}
     render()
   }
+  else if(a==='leiauto'){db.lei.auto=v==='1';save();render()}
   else if(a==='leitie'){db.lei.tie=v;save();render()}
   else if(a==='leitpl'){
     const S=LS(),L=leiOf(S.cid),t0=Date.now();let ci=0;const F=n=>({id:uid(),t:'f',c:t0+(ci++),name:n,w:1,ov:{},ch:[]});
@@ -2461,6 +2471,15 @@ function act(a,b){
 /* Zeitfelder im Termin: vor dem Antippen leer, beim Antippen steht 10:00 */
 document.addEventListener('pointerdown',e=>{const el=e.target;if(el&&el.matches&&el.matches('#ev_t1,#ev_t2')&&!el.value)el.value='10:00'},true);
 document.addEventListener('focusin',e=>{const el=e.target;if(el&&el.matches&&el.matches('#ev_t1,#ev_t2')&&!el.value)el.value='10:00'});
+(function(){let t0=null;
+document.addEventListener('touchstart',e=>{const p=e.target.closest&&e.target.closest('.pnl');t0=null;if(!p||e.touches.length!==1)return;
+  if(innerWidth<=700&&!e.target.closest('.phd'))return;t0={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;t0=null;
+  if(Math.abs(dy)<45||Math.abs(dy)<Math.abs(dx)*1.5)return;
+  const b=document.createElement('button');b.dataset.a='leinav';b.dataset.v=dy<0?'-1':'1';
+  // Wischen nach unten = nächste Person (Inhalt wandert nach unten), nach oben = vorherige
+  b.dataset.v=dy>0?'1':'-1';act('leinav',b)},{passive:true});
+})();
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-t]');
   if(t){if(t.dataset.t==='kl'&&ui.tab==='kl')ui.klv='klassen';if((t.dataset.t==='funk'&&ui.tab==='funk')||(ui.fn==='noise'&&t.dataset.t!=='funk'))ui.fn=null;if(t.dataset.t==='cal')ui.cal={v:'month',d:today()};ui.tab=t.dataset.t;ui.classId=null;ui.sp=null;ui.dupNote=false;ui.modal=null;render();scTop();return}
