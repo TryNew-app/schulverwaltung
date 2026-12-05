@@ -351,7 +351,7 @@ body.lei-fix .leiw.pkon{display:grid;grid-template-columns:minmax(0,1fr) 276px;g
 .pnl{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 12px 16px;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
 .pnl h2{margin-bottom:8px}
 .pnl .gpick{padding:0}.pnl .gpn{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
-.pnl .phd h2{font-size:19px;flex:1;min-width:0;margin:0}
+.pnl{padding:10px 10px 12px}.pnl .gpp4{gap:6px}.pnl .gpp4 .pb{min-height:42px;font-size:16px}.pnl .gpn{gap:6px}.pnl .gpn .pb{min-height:42px}.pnl .seg.col button{min-height:42px;padding-top:2px;padding-bottom:2px;font-size:15px}.pnl .muted{margin:0}.pnl .phd h2{font-size:19px;flex:1;min-width:0;margin:0}
 .pnav .btn{min-width:44px;padding:0 10px;font-size:22px}
 .seg.col{flex-direction:column}.seg.col button{text-align:left;padding-left:16px;font-size:15px}
 .gwrap{max-height:max(320px,calc(100dvh - 300px))}
@@ -1309,7 +1309,7 @@ function modalHtml(){
   else if(m.t==='cellmenu'){
     const c=classById(y,m.cid),sl=db.settings.slots.find(s=>s.id===m.sid);
     h=`<h2>${esc(c?classLabel(c):'')}</h2><div class="muted">${WDL[m.wd-1]}${sl?' · '+esc(sl.from)+'–'+esc(sl.to):''}</div>
-    <div class="col" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="btn" data-a="cellseat">Sitzplan</button><button class="btn mid" data-a="cellclass">zur Klasse</button><button class="btn sec" data-a="celledit">Stundenplan bearbeiten</button></div>
+    <div class="col" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="btn" data-a="cellseat">Sitzplan</button><button class="btn mid" data-a="cellclass">zur Klasse</button><button class="btn mid" data-a="celllei">Leistungen</button><button class="btn sec" data-a="celledit">Stundenplan bearbeiten</button></div>
     <div style="display:flex;justify-content:center;margin-top:22px"><button class="btn sec" style="width:50%" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='cell'){
     const v=y.plans.find(p=>p.id===ui.planVer),wt=db.settings.ab?(ui.planWt||weekType(today())):'A';
@@ -2360,6 +2360,10 @@ function act(a,b){
   else if(a==='cellclass'){
     const cid=ui.modal.cid;ui.modal=null;if(!classById(y,cid)){render();return}
     ui.tab='kl';ui.klv='klassen';ui.classId=cid;ui.dupNote=false;ui.sp=null;render();scTop();
+  }
+  else if(a==='celllei'){
+    const cid=ui.modal.cid;ui.modal=null;if(!classById(y,cid)){render();return}
+    LS().cid=cid;db.lei.cid=cid;ui.tab='lei';ui.noGS=true;save();render();scTop();
   }
   else if(a==='cellseat'){
     const cid=ui.modal.cid,c=classById(y,cid);ui.modal=null;if(!c){render();return}
