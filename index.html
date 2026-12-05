@@ -23,7 +23,7 @@ html{color-scheme:light}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
 #sc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-#hd{flex:none;background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 10px}
+#hd{flex:none;background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 40px) 16px 10px}
 .hin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
 .hin h1{font-size:22px;margin:0;font-weight:700}
 .hin .sp{flex:1;min-width:0}
@@ -406,7 +406,7 @@ body.lei-fix #sc{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .tcc button{flex:none;width:42px;min-height:44px;border:1.5px solid var(--acc);border-radius:10px;background:#fff;color:var(--acc);font:inherit;font-size:22px;font-weight:600;padding:0}
 .tcc b{min-width:26px;font-size:19px}
 .hd2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.hd2 select{height:var(--fh);flex:1 1 150px;min-width:0}
+.hd2 select{height:var(--fh);flex:0 1 200px;min-width:0}.hd2 .seg{flex:1 1 330px}
 
 </style>
 </head>
@@ -1603,8 +1603,8 @@ function viewLei(){
   const L=leiOf(c.id);
   if(!S.d)S.d=today();
   const pk=S.v==='noten'&&ui.modal&&['leipick','leifix','leimenu','leifld','leigr'].includes(ui.modal.t);
-  const head=`<div class="hd2 hdr"><select data-f="lei.cls" aria-label="Klasse">${act.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(classLabel(x))}</option>`).join('')}</select></div>
-  <div class="seg full hdr" style="margin-bottom:12px">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['opt','Optionen']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div>`;
+  const head=`<div class="hd2 hdr"><select data-f="lei.cls" aria-label="Klasse">${act.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(classLabel(x))}</option>`).join('')}</select>
+  <div class="seg full">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['opt','Optionen']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div></div>`;
   if(S.v==='tal')return `<div class="leiw">${head}${leiTallies(c,L)}</div>`;
   if(S.v==='abw')return head+leiAbw(c,L);
   if(S.v==='opt')return head+leiOpt(c,L);
