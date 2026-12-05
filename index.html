@@ -22,6 +22,8 @@ body.t-set{--acc:#3d2a5c;--acc2:#ece8f3;--bg:#efedf3}
 html{color-scheme:light}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;background:#2d2347;color:#fff;border-radius:14px;padding:6px 8px 6px 16px;display:none;align-items:center;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+#toast.on{display:flex}#toast button{font:inherit;font-weight:600;min-height:42px;border:0;border-radius:10px;background:#fff;color:var(--acc);padding:0 16px}
 #sc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #hd{flex:none;background:var(--acc);color:#fff;margin:calc(env(safe-area-inset-top,0px) + 28px) 12px 6px;padding:10px 16px;border-radius:16px}
 .hin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
@@ -410,6 +412,7 @@ body.lei-fix .leiw.pkon{grid-template-columns:minmax(0,1fr);grid-template-rows:a
 .tcc button{flex:none;width:42px;min-height:44px;border:1.5px solid var(--acc);border-radius:10px;background:#fff;color:var(--acc);font:inherit;font-size:22px;font-weight:600;padding:0}
 .tcc b{min-width:26px;font-size:19px}
 .hd2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.hd2 .pdfb{flex:none;height:var(--fh);padding:0 16px;min-height:42px}.pdfl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pdfl .chip{min-height:42px;padding:0 12px;font-size:15px}.pdfl .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .hd2 select{height:var(--fh);flex:0 1 200px;min-width:0}.hd2 .seg{flex:1 1 330px}
 
 </style>
@@ -1534,13 +1537,17 @@ const noteOf=p=>p===0?6:(17-p)/3;
 const ptOfNote=n=>Math.max(0,Math.min(15,Math.round(17-3*n)));
 const SMI=[['h','😊'],['n','😐'],['a','😠']];
 const fN=(x,d)=>x.toFixed(d).replace('.',',');
-const LS=()=>ui.lei||(ui.lei={cid:db.lei.cid||null,v:db.lei.v||'noten',d:'',gd:''});
+const LS=()=>ui.lei||(ui.lei={cid:db.lei.cid||null,v:db.lei.v||'noten',d:'',gd:'',ov:true});
 const mkRoot=()=>({id:'root',t:'f',c:0,name:'Endnote',w:1,ov:{},ch:[]});
 function leiOf(cid){
   const B=db.lei.byClass;
   if(!B[cid]){B[cid]={open:['root'],tree:mkRoot(),tallies:[],hours:[]};save()}
   return B[cid];
 }
+let undoT=null;
+function showUndo(txt,u){ui.undo=u;let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}
+  t.innerHTML='<span>'+esc(txt)+'</span><button data-a="leiundo">Rückgängig</button>';t.classList.add('on');clearTimeout(undoT);undoT=setTimeout(hideUndo,15000)}
+function hideUndo(){ui.undo=null;const t=document.getElementById('toast');if(t)t.classList.remove('on')}
 function findIt(f,id,par=null){
   if(f.id===id)return{item:f,parent:par};
   for(const x of f.ch){if(x.id===id)return{item:x,parent:f};if(x.t==='f'){const r=findIt(x,id,f);if(r)return r}}
@@ -1605,12 +1612,16 @@ function viewLei(){
   const S=LS(),y=curYear();if(!y)return noYear();
   const act=y.classes.filter(c=>active(c,db.prefs.hj)).sort(byName);
   if(!act.length)return `<div class="card muted">In diesem Halbjahr gibt es noch keine Klasse.</div>`;
-  const c=act.find(x=>x.id===S.cid)||act[0];S.cid=c.id;
+  if(S.ov||!act.some(x=>x.id===S.cid)){
+    const groups=groupBySubject(act),showHead=showHeads(groups);
+    return `<div class="muted">Tippe auf eine Klasse, um Noten, Strichlisten und Anwesenheit zu sehen.</div>`+groups.map(g=>(showHead?`<div class="fgh">${esc(g.name)}</div>`:'')+`<div class="tiles">${g.list.map(c=>{const L=db.lei.byClass[c.id],n=L?countG(L.tree):0;return `<button class="tile" data-a="leicls" data-id="${c.id}"><span class="tn fit">${esc(c.name)}</span><span class="muted">${c.students.length} Lernende${c.kurs?' · Kurs '+c.stufe:''}</span><span class="muted">${n?n+' Note'+(n===1?'':'n'):'noch keine Noten'}</span></button>`}).join('')}</div>`).join('');
+  }
+  const c=act.find(x=>x.id===S.cid);
   const L=leiOf(c.id);
   if(!S.d)S.d=today();
   const pk=S.v==='noten'&&ui.modal&&PNL.includes(ui.modal.t);
-  const head=`<div class="hd2 hdr"><select data-f="lei.cls" aria-label="Klasse">${act.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(classLabel(x))}</option>`).join('')}</select>
-  <div class="seg full">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['opt','Optionen']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div></div>`;
+  const head=`<div class="hd2 hdr"><button class="btn sec pdfb" data-a="leiover" aria-label="Alle Klassen">‹ Klassen</button><select data-f="lei.cls" aria-label="Klasse">${act.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(classLabel(x))}</option>`).join('')}</select>
+  <div class="seg full">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['opt','Optionen']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div>${S.v==='noten'?`<button class="btn sec pdfb" data-a="leipdf" aria-label="Notenliste als PDF">PDF</button>`:''}</div>`;
   if(S.v==='tal')return `<div class="leiw">${head}${leiTallies(c,L)}</div>`;
   if(S.v==='abw')return head+leiAbw(c,L);
   if(S.v==='opt')return head+leiOpt(c,L);
@@ -1653,6 +1664,100 @@ function leiNoten(c,L){
     <div class="row" style="margin-top:8px"><button class="btn sec small" data-a="leitpl" data-v="hj">2 Halbjahre, je 2 Quartale</button><button class="btn sec small" data-a="leitpl" data-v="simple">mündlich + schriftlich</button></div>${db.lei.tpls.length?`<div class="row" style="margin-top:8px"><select id="lt_use" class="sp" style="height:var(--fh)">${db.lei.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><button class="btn sec small" data-a="leituse">Meine Vorlage verwenden</button></div>`:''}</div>`:'';
   return hint+`<div class="gwrap"><table class="gt" style="width:${CW_NM+CW*cols.length}px"><colgroup><col style="width:${CW_NM}px">${cols.map(()=>`<col style="width:${CW}px">`).join('')}</colgroup><thead>${head}</thead>
   <tbody>${st.map(s=>`<tr class="${s.id===hl?'hl':''}"><td class="nm" data-a="leirow" data-id="${s.id}">${nmCell(s)}</td>${cols.map(x=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function pdfTree(L){
+  const open=L.open;
+  const build=(n,path)=>{
+    const nm=n.id==='root'?'Endnote':(n.name||'(ohne Name)');
+    if(n.t==='g')return{leaf:true,key:n.id,label:n.title||shortD(n.d),path:[...path,n.title||shortD(n.d)].join(' › '),g:n,w:n.w};
+    if(!open.includes(n.id))return{leaf:true,key:'r:'+n.id,label:nm,path:[...path,nm].join(' › '),res:n,w:n.w,root:n.id==='root'};
+    const p2=[...path,nm];
+    return{label:nm,w:n.w,root:n.id==='root',kids:[{leaf:true,key:'r:'+n.id,label:'',path:p2.join(' › ')+' (Ergebnis)',res:n,w:n.w,blank:true},...ordCh(n).map(x=>build(x,p2))]};
+  };
+  return build(L.tree,[]);
+}
+function pdfLeaves(t,a=[]){if(t.leaf)a.push(t);else t.kids.forEach(k=>pdfLeaves(k,a));return a}
+function pdfPlain(html){const d=document.createElement('div');d.innerHTML=html;const b=d.querySelector('b'),sm=d.querySelector('small');return{big:b?b.textContent:'',small:sm?sm.textContent:''}}
+function pdfMake(c,L,m){
+  const st=[...c.students].sort(byStud).filter(x=>!m.offS[x.id]);
+  const prune=t=>{if(t.leaf)return m.offC[t.key]?null:t;const k=t.kids.map(prune).filter(Boolean);return k.length?{...t,kids:k}:null};
+  const tree=prune(pdfTree(L));if(!tree||!st.length)return;
+  const lv=pdfLeaves(tree),F='-apple-system,system-ui,Helvetica,Arial,sans-serif';
+  const depth=t=>t.leaf?1:1+Math.max(...t.kids.map(depth)),H=depth(tree);
+  const cv0=document.createElement('canvas'),x0=cv0.getContext('2d');x0.font='600 16px '+F;
+  const CWp=70,hh=44,rh=38,top=44;
+  const nmW=Math.min(300,Math.max(120,...st.map(s=>x0.measureText(s.last+', '+s.first).width+20)));
+  const W=nmW+CWp*lv.length,Ht=top+H*hh+st.length*rh;
+  const land=W/Ht>=1,pwp=land?842:595,php=land?595:842,K=2339/842; // Pixel pro Punkt (200 dpi)
+  const PW=Math.round(pwp*K),PH=Math.round(php*K),mg=36*K;
+  const sc=Math.min((PW-2*mg)/W,(PH-2*mg)/Ht,2.2);
+  const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='middle';x.textAlign='center';
+  x.save();x.translate(mg,mg);x.scale(sc,sc);
+  const hc=['#4d2f8a','#6b49b0','#8f78cc','#b9aae3','#ddd5f3'],tx=['#fff','#fff','#fff','#2d2347','#2d2347'],fc=['#e6def6','#eee8f9','#f4f0fb','#f4f0fb','#f4f0fb'];
+  const fit=(t,w,px,wt)=>{let f=px;x.font=wt+' '+f+'px '+F;while(f>7&&x.measureText(t).width>w-6){f-=.5;x.font=wt+' '+f+'px '+F}};
+  // Titel
+  x.textAlign='left';x.fillStyle='#2d2347';x.font='700 20px '+F;
+  x.fillText((subjName(c.subject)?subjName(c.subject)+' · ':'')+c.name+(c.kurs?' (Kurs)':''),0,top/2-4);
+  x.textAlign='right';x.font='400 13px '+F;x.fillStyle='#6b6480';x.fillText('Stand '+fmt(today()),W,top/2-4);x.textAlign='center';
+  const ln='#cfc6e6';
+  // Kopf
+  const cx={};let xi=nmW;lv.forEach(l=>{cx[l.key]=xi;xi+=CWp});
+  const hdr=(t,d)=>{
+    const lvs=pdfLeaves(t),x1=cx[lvs[0].key],w=lvs.length*CWp,dc=Math.min(d,4);
+    const hgt=t.leaf?(H-d)*hh:hh;
+    x.fillStyle=t.leaf&&!t.res?'#fff':hc[dc];x.fillRect(x1,top+d*hh,w,hgt);x.strokeStyle=ln;x.lineWidth=1;x.strokeRect(x1,top+d*hh,w,hgt);
+    const lab=t.leaf?t.label:'📁 '+t.label,col=t.leaf&&!t.res?'#2d2347':tx[dc];
+    if(lab||t.leaf&&!t.blank){x.fillStyle=col;const ww=String(t.w).replace('.',',');
+      const mw=t.root&&!t.leaf?'':'×'+ww;
+      const cy=top+d*hh+(t.leaf?Math.min(hgt,hh):hh)/2;
+      fit(lab,w,13,'700');x.fillText(lab,x1+w/2,cy-(mw?7:0));
+      if(mw){x.font='400 10px '+F;x.fillText(mw,x1+w/2,cy+9)}}
+    if(!t.leaf)t.kids.forEach(k=>hdr(k,d+1));
+  };
+  hdr(tree,0);
+  // Namensfeld
+  x.fillStyle='#fff';x.fillRect(0,top,nmW,H*hh);x.strokeStyle=ln;x.strokeRect(0,top,nmW,H*hh);x.fillStyle='#2d2347';
+  x.font='400 12px '+F;x.fillText(c.name,nmW/2,top+H*hh/2);
+  // Zeilen
+  const abAt=(d,sid)=>{const h=L.hours.find(z=>z.d===d);return h?h.abs[sid]:''};
+  st.forEach((s,i)=>{
+    const y=top+H*hh+i*rh;
+    x.fillStyle='#fff';x.fillRect(0,y,nmW,rh);x.strokeStyle=ln;x.strokeRect(0,y,nmW,rh);
+    x.textAlign='left';x.fillStyle='#2d2347';fit(s.last+', '+s.first,nmW-8,16,'600');x.fillText(s.last+', '+s.first,8,y+rh/2);x.textAlign='center';
+    lv.forEach(l=>{
+      const x1=cx[l.key];let html;
+      if(l.g){const v=l.g.v[s.id];html=v==null?(abAt(l.g.d,s.id)?`<small>${abAt(l.g.d,s.id)==='u'?'unent.':'abw.'}</small>`:''):gDisp(v,c,l.g.k)}
+      else html=folderCell(c,l.res,s.id);
+      const r=pdfPlain(html);
+      x.fillStyle=l.g?'#fff':fc[Math.min(3,Math.max(0,0))];if(!l.g)x.fillStyle=l.root||l.res.id==='root'?fc[0]:fc[1];
+      x.fillRect(x1,y,CWp,rh);x.strokeStyle=ln;x.strokeRect(x1,y,CWp,rh);
+      x.fillStyle='#2d2347';
+      if(r.big){x.font='700 17px '+F;x.fillText(r.big,x1+CWp/2,y+rh/2-(r.small?5:0));if(r.small){x.font='400 10px '+F;x.fillStyle='#6b6480';x.fillText(r.small.replace('🔒','').trim()||'fest',x1+CWp/2,y+rh/2+10)}}
+      else if(r.small){x.font='400 11px '+F;x.fillStyle='#6b6480';x.fillText(r.small,x1+CWp/2,y+rh/2)}
+      else{x.font='400 14px '+F;x.fillStyle='#b0a8c4';x.fillText('–',x1+CWp/2,y+rh/2)}
+    });
+  });
+  x.restore();
+  // PDF zusammenbauen
+  const b64=cv.toDataURL('image/jpeg',.92).split(',')[1],bin=atob(b64),jpg=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=u=>{const a=typeof u==='string'?enc.encode(u):u;parts.push(a);len+=a.length};
+  const obj=(n,body)=>{offs[n]=len;put(n+' 0 obj\n'+body+'\nendobj\n')};
+  put('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pwp} ${php}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`);
+  const cs=`q ${pwp} 0 0 ${php} 0 0 cm /Im0 Do Q`;obj(4,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  offs[5]=len;put(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${PW} /Height ${PH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);put(jpg);put('\nendstream\nendobj\n');
+  const xr=len;put('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)put(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  const blob=new Blob(parts,{type:'application/pdf'});
+  sharePdf(blob,'Notenliste-'+String(c.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'-')+'.pdf');
+}
+async function sharePdf(bl,name){
+  const f=new File([bl],name,{type:'application/pdf'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(err){if(err&&err.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
 function leiTallies(c,L){
   const st=[...c.students].sort(byStud);
@@ -1749,6 +1854,16 @@ function leiModal(m){
     <div class="row" style="margin-top:16px"><button class="btn" data-a="leifsave">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button>${m.id?'<div class="sp"></div><button class="btn danger small" data-a="leifdel">Löschen …</button>':''}</div>`;
   if(m.t==='leitally')return `<h2>${m.id?'Strichliste umbenennen':'Neue Strichliste'}</h2><label class="full">Name<input id="lt_name" value="${esc(m.name)}" placeholder="z. B. Hausaufgaben vergessen" autocomplete="off"></label>
     <div class="row" style="margin-top:16px"><button class="btn" data-a="leitallysave">Speichern</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+  if(m.t==='leipdf'){
+    const st=[...c.students].sort(byStud),lv=pdfLeaves(pdfTree(L));
+    const nS=st.filter(x=>!m.offS[x.id]).length,nC=lv.filter(x=>!m.offC[x.key]).length;
+    return `<h2>Notenliste als PDF</h2><div class="muted">Die Ordner erscheinen so, wie sie gerade auf- oder zugeklappt sind. Tippe etwas an, um es wegzulassen.</div>
+    <div class="row" style="margin-top:12px"><b class="sp">Personen (${nS} von ${st.length})</b><button class="btn sec small" data-a="leipdfall" data-v="s">${nS?'Alle abwählen':'Alle auswählen'}</button></div>
+    <div class="pdfl">${st.map(x=>`<button class="chip ${m.offS[x.id]?'':'on'}" data-a="leipdfs" data-id="${x.id}">${esc((x.first?x.first.split(' ')[0]+' ':'')+x.last)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:16px"><b class="sp">Noten und Ordner (${nC} von ${lv.length})</b><button class="btn sec small" data-a="leipdfall" data-v="c">${nC?'Alle abwählen':'Alle auswählen'}</button></div>
+    <div class="pdfl">${lv.map(x=>`<button class="chip ${m.offC[x.key]?'':'on'}" data-a="leipdfc" data-id="${x.key}">${esc(x.path)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:18px"><button class="btn" data-a="leipdfmake"${nS&&nC?'':' disabled'}>PDF erstellen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+  }
   if(m.t==='leinote'){
     const st=[...c.students].sort(byStud);
     return `<h2>Bemerkung</h2><div class="fgrid"><label class="full">Person<select id="ln_s" style="height:var(--fh)">${st.map(s=>`<option value="${s.id}">${esc(s.last+', '+s.first)}</option>`).join('')}</select></label>
@@ -1785,7 +1900,7 @@ function render(){
   if(NZ.state!=='off'&&!(ui.tab==='funk'&&ui.fn==='noise'))nzStop();
   const gw0=document.querySelector('.gwrap'),gx=gw0?gw0.scrollLeft:0,gy=gw0?gw0.scrollTop:0;
   const y0=$('#sc').scrollTop,ov0=document.querySelector('.overlay'),o0=ov0?ov0.scrollTop:0;
-  document.body.className='t-'+ui.tab+(ui.tab==='lei'&&['noten','tal'].includes(LS().v)?' lei-fix':'');
+  document.body.className='t-'+ui.tab+(ui.tab==='lei'&&!LS().ov&&['noten','tal'].includes(LS().v)?' lei-fix':'');
   let html;
   try{html=({funk:viewFunk,kl:viewKl,pl:viewPl,cal:viewCal,lei:viewLei,set:viewSet})[ui.tab]()+modalHtml()}
   catch(err){ui.modal=null;ui.classId=null;html=`<div class="card err"><b>Anzeigefehler</b><div class="muted" style="margin-top:6px">${esc(err&&err.message)}</div><div class="muted">Bitte tippe unten auf einen Reiter, um weiterzumachen.</div></div>`}
@@ -2203,7 +2318,7 @@ function act(a,b){
   }
   else if(a==='leigdel'){
     const m=ui.modal,L=leiOf(LS().cid),f=findIt(L.tree,m.id);
-    if(f&&confirm('Diese Note mit allen Einträgen löschen?')){f.parent.ch=f.parent.ch.filter(x=>x!==f.item);ui.modal=null;save();render()}
+    if(f&&confirm('Diese Note mit allen Einträgen löschen?')){const idx=f.parent.ch.indexOf(f.item);f.parent.ch=f.parent.ch.filter(x=>x!==f.item);ui.modal=null;save();render();showUndo('Note gelöscht.',{k:'it',cid:LS().cid,pid:f.parent.id,idx,item:f.item})}
   }
   else if(a==='leifnew'){const S=LS(),L=leiOf(S.cid);ui.modal={t:'leifld',id:'',parent:(ui.modal&&ui.modal.parent)||'root',name:'',w:1};render()}
   else if(a==='leifedit'){const f=findIt(leiOf(LS().cid).tree,id);if(f)ui.modal={t:'leifld',id,parent:f.parent?f.parent.id:'root',name:f.item.name,w:f.item.w};render()}
@@ -2219,7 +2334,13 @@ function act(a,b){
   else if(a==='leifdel'){
     const m=ui.modal,L=leiOf(LS().cid),f=findIt(L.tree,m.id);if(!f||!f.parent)return;
     const n=countG(f.item);
-    if(confirm('Ordner „'+f.item.name+'“ löschen?'+(n?' Darin liegen '+n+' Note'+(n===1?'':'n')+', die ebenfalls gelöscht werden.':''))){f.parent.ch=f.parent.ch.filter(x=>x!==f.item);ui.modal=null;save();render()}
+    if(confirm('Ordner „'+f.item.name+'“ löschen?'+(n?' Darin liegen '+n+' Note'+(n===1?'':'n')+', die ebenfalls gelöscht werden.':''))){const idx=f.parent.ch.indexOf(f.item);f.parent.ch=f.parent.ch.filter(x=>x!==f.item);ui.modal=null;save();render();showUndo('Ordner gelöscht.',{k:'it',cid:LS().cid,pid:f.parent.id,idx,item:f.item})}
+  }
+  else if(a==='leiundo'){
+    const u=ui.undo;hideUndo();if(!u)return;const L=leiOf(u.cid);
+    if(u.k==='tal'){L.tallies.splice(Math.min(u.idx,L.tallies.length),0,u.item)}
+    else{const f=findIt(L.tree,u.pid),p=f?f.item:L.tree;p.ch.splice(Math.min(u.idx,p.ch.length),0,u.item)}
+    save();render()
   }
   else if(a==='leipick'){ui.modal={t:'leipick',gid:id,sid:v};render()}
   else if(a==='leifix'){ui.modal={t:'leifix',fid:id,sid:v,fixed:false};render()}
@@ -2270,6 +2391,16 @@ function act(a,b){
     if(v){const st=[...c.students].sort(byStud),i=st.findIndex(x=>x.id===m.sid),nx=st[i+1];if(nx){m.sid=nx.id}else ui.modal=null}
     render()
   }
+  else if(a==='leicls'){const S=LS();S.cid=id;db.lei.cid=id;S.ov=false;ui.noGS=true;save();render();scTop()}
+  else if(a==='leiover'){const S=LS();S.ov=true;ui.modal=null;render();scTop()}
+  else if(a==='leipdf'){ui.modal={t:'leipdf',offC:{},offS:{}};render()}
+  else if(a==='leipdfs'){const m=ui.modal;if(m.offS[id])delete m.offS[id];else m.offS[id]=1;render()}
+  else if(a==='leipdfc'){const m=ui.modal;if(m.offC[id])delete m.offC[id];else m.offC[id]=1;render()}
+  else if(a==='leipdfall'){const S=LS(),c=classById(y,S.cid),L=leiOf(c.id),m=ui.modal;
+    if(v==='s'){const any=c.students.some(x=>!m.offS[x.id]);m.offS={};if(any)c.students.forEach(x=>m.offS[x.id]=1)}
+    else{const lv=pdfLeaves(pdfTree(L)),any=lv.some(x=>!m.offC[x.key]);m.offC={};if(any)lv.forEach(x=>m.offC[x.key]=1)}
+    render()}
+  else if(a==='leipdfmake'){const S=LS(),c=classById(y,S.cid),m=ui.modal;if(!c)return;pdfMake(c,leiOf(c.id),m);ui.modal=null;render()}
   else if(a==='leiauto'){db.lei.auto=v==='1';save();render()}
   else if(a==='leitie'){db.lei.tie=v;save();render()}
   else if(a==='leitpl'){
@@ -2306,7 +2437,7 @@ function act(a,b){
   }
   else if(a==='leitallydel'){
     const L=leiOf(LS().cid),t=L.tallies.find(x=>x.id===id);
-    if(t&&confirm('Strichliste „'+t.name+'“ mit allen Zählungen löschen?')){L.tallies=L.tallies.filter(x=>x!==t);save();render()}
+    if(t&&confirm('Strichliste „'+t.name+'“ mit allen Zählungen löschen?')){const idx=L.tallies.indexOf(t);L.tallies=L.tallies.filter(x=>x!==t);save();render();showUndo('Strichliste gelöscht.',{k:'tal',cid:LS().cid,idx,item:t})}
   }
   else if(a==='leitp'||a==='leitm'){
     const L=leiOf(LS().cid),t=L.tallies.find(x=>x.id===id);if(!t)return;t.c=t.c||{};
@@ -2375,7 +2506,7 @@ function act(a,b){
   }
   else if(a==='celllei'){
     const cid=ui.modal.cid;ui.modal=null;if(!classById(y,cid)){render();return}
-    LS().cid=cid;db.lei.cid=cid;ui.tab='lei';ui.noGS=true;save();render();scTop();
+    LS().cid=cid;LS().ov=false;db.lei.cid=cid;ui.tab='lei';ui.noGS=true;save();render();scTop();
   }
   else if(a==='cellseat'){
     const cid=ui.modal.cid,c=classById(y,cid);ui.modal=null;if(!c){render();return}
@@ -2482,7 +2613,7 @@ document.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[
 })();
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-t]');
-  if(t){if(t.dataset.t==='kl'&&ui.tab==='kl')ui.klv='klassen';if((t.dataset.t==='funk'&&ui.tab==='funk')||(ui.fn==='noise'&&t.dataset.t!=='funk'))ui.fn=null;if(t.dataset.t==='cal')ui.cal={v:'month',d:today()};ui.tab=t.dataset.t;ui.classId=null;ui.sp=null;ui.dupNote=false;ui.modal=null;render();scTop();return}
+  if(t){if(t.dataset.t==='kl'&&ui.tab==='kl')ui.klv='klassen';if((t.dataset.t==='funk'&&ui.tab==='funk')||(ui.fn==='noise'&&t.dataset.t!=='funk'))ui.fn=null;if(t.dataset.t==='cal')ui.cal={v:'month',d:today()};if(t.dataset.t==='lei')LS().ov=true;ui.tab=t.dataset.t;ui.classId=null;ui.sp=null;ui.dupNote=false;ui.modal=null;render();scTop();return}
   const b=ev.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='ovl'&&ev.target!==b)return;
   act(b.dataset.a,b);
