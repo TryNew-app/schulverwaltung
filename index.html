@@ -1309,7 +1309,7 @@ function modalHtml(){
   else if(m.t==='cellmenu'){
     const c=classById(y,m.cid),sl=db.settings.slots.find(s=>s.id===m.sid);
     h=`<h2>${esc(c?classLabel(c):'')}</h2><div class="muted">${WDL[m.wd-1]}${sl?' · '+esc(sl.from)+'–'+esc(sl.to):''}</div>
-    <div class="col" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="btn" data-a="cellseat">Sitzplan</button><button class="btn mid" data-a="cellclass">zur Klasse</button><button class="btn mid" data-a="celllei">Leistungen</button><button class="btn sec" data-a="celledit">Stundenplan bearbeiten</button></div>
+    <div class="col" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="btn" data-a="cellseat">Sitzplan</button><button class="btn mid" data-a="celllei">Leistungen</button><button class="btn mid" data-a="cellclass">zur Klasse</button><button class="btn sec" data-a="celledit">Stundenplan bearbeiten</button></div>
     <div style="display:flex;justify-content:center;margin-top:22px"><button class="btn sec" style="width:50%" data-a="closemodal">Abbrechen</button></div>`;
   }else if(m.t==='cell'){
     const v=y.plans.find(p=>p.id===ui.planVer),wt=db.settings.ab?(ui.planWt||weekType(today())):'A';
@@ -1774,7 +1774,9 @@ function leiReveal(){
   const w=document.querySelector('.gwrap'),td=document.querySelector('.gt td.act');if(!w||!td)return;
   const wr=w.getBoundingClientRect(),r=td.getBoundingClientRect(),th=w.querySelector('thead').getBoundingClientRect().height,L0=wr.left+CW_NM,T0=wr.top+th;
   if(r.left<L0)w.scrollLeft-=L0-r.left;else if(r.right>wr.right)w.scrollLeft+=r.right-wr.right;
-  if(r.top<T0)w.scrollTop-=T0-r.top;else if(r.bottom>wr.bottom)w.scrollTop+=r.bottom-wr.bottom;
+  const tr=td.parentElement,nx=tr.nextElementSibling,pv=tr.previousElementSibling;
+  const top=(pv?pv.getBoundingClientRect().top:r.top),bot=(nx?nx.getBoundingClientRect().bottom:r.bottom);
+  if(top<T0)w.scrollTop-=T0-top;else if(bot>wr.bottom)w.scrollTop+=bot-wr.bottom;
 }
 function render(){
   if(NZ.state!=='off'&&!(ui.tab==='funk'&&ui.fn==='noise'))nzStop();
@@ -1845,7 +1847,7 @@ function applyField(el,commit){
   else if(f==='pref.gsize'){const n=Math.floor(+el.value);if(n>=1&&n<=30){db.prefs.groupSize=n;save();if(commit)render()}}
   else if(f==='pref.max'){const n=Math.floor(+el.value);if(n>=1){db.prefs.lastMax=n;save()}}
   else if(f==='cls.subject'&&y&&commit){const c=classById(y,ui.classId);if(c){c.subject=el.value;ui.dupNote=false;save();render()}}
-  else if(f==='lei.cls'&&commit){const S=LS();S.cid=el.value;db.lei.cid=S.cid;ui.noGS=true;save();render()}
+  else if(f==='lei.cls'&&commit){if(ui.modal&&PNL.includes(ui.modal.t))ui.modal=null;const S=LS();S.cid=el.value;db.lei.cid=S.cid;ui.noGS=true;save();render()}
   else if(f==='lei.d'&&commit){if(validDate(el.value)){LS().d=el.value;render()}}
   else if(f==='lei.smi'&&commit){db.lei.smi[el.dataset.k]=Math.max(0,Math.min(15,Math.round(+el.value)));save()}
   else if(f==='room.name'){const {r}=spCtx();if(r){r.name=el.value;save()}}
@@ -2173,7 +2175,7 @@ function act(a,b){
   }
   else if(a==='evdelone'){const m=ui.modal,e=db.cal.events.find(z=>z.id===m.ev.id);if(e)e.skip.push(m.occ);ui.modal=null;save();render()}
   else if(a==='evdelall'){const m=ui.modal;if(confirm('Die ganze Serie wirklich löschen?')){db.cal.events=db.cal.events.filter(z=>z.id!==m.ev.id);ui.modal=null;save();render()}}
-  else if(a==='leiv'){const S=LS();S.v=v;db.lei.v=v;ui.noGS=true;save();render();scTop()}
+  else if(a==='leiv'){if(ui.modal&&PNL.includes(ui.modal.t))ui.modal=null;const S=LS();S.v=v;db.lei.v=v;ui.noGS=true;save();render();scTop()}
   else if(a==='leitog'){const L=leiOf(LS().cid);L.open=L.open.includes(id)?L.open.filter(x=>x!==id):[...L.open,id];save();render()}
   else if(a==='leid'){const S=LS();S.d=v==='0'?today():addD(S.d||today(),+v);render()}
   else if(a==='leiabs'){
