@@ -405,7 +405,7 @@ body.lei-fix .leiw.pkon{grid-template-columns:minmax(0,1fr);grid-template-rows:a
 .gt td>button b,.gt td b{font-size:17px;line-height:1.15;display:block}.gt td small{display:block;font-size:11px;color:var(--mute);line-height:1.2}
 .gt .nm{position:sticky;left:0;z-index:2;background:#fff;text-align:left;padding:4px 6px;font-size:14px;line-height:1.25}
 .gt th.nm{background:#fff}
-.gt .nm .l{display:block;width:104px}.gt .nm .l>*{display:block;white-space:nowrap;overflow:hidden}
+.gt .nm .nn{display:inline-block;width:22px;margin-right:4px;text-align:right;color:var(--muted,#7a7290);font-size:13px;vertical-align:middle}.gt .nm .l{display:inline-block;vertical-align:middle;width:92px}.ab .nn{flex:none;color:#7a7290;font-size:13px;margin-right:6px}.gt td button{position:relative}.gt td .ntm{position:absolute;top:2px;right:3px;width:0;height:0;border-style:solid;border-width:0 11px 11px 0;border-color:transparent #e0912f transparent transparent;pointer-events:none}.gt .nm .l>*{display:block;white-space:nowrap;overflow:hidden}
 .gt td.fc0{background:#e9e2f6;box-shadow:inset 3px 0 0 #5b3a99}.gt td.fc1{background:#efe9f9;box-shadow:inset 3px 0 0 #7c5cc0}.gt td.fc2{background:#f4f0fb;box-shadow:inset 3px 0 0 #a08ad6}.gt td.fc3,.gt td.fc4{background:#f9f7fd;box-shadow:inset 3px 0 0 #c4b6e8}
 .gt td.tc{width:110px}
 .tcc{display:flex;align-items:center;justify-content:center;gap:0}
@@ -517,7 +517,7 @@ function normDb(d){
    const nodes=a=>arr(a).map(n=>({id:String(n.id||uid()),name:String(n.name||''),w:num(n.w,0,1000,1),ch:nodes(n.ch)}));
    const sm=sid(l.smi);b.lei={smi:{h:Math.round(num(sm.h,0,15,11)),n:Math.round(num(sm.n,0,15,8)),a:Math.round(num(sm.a,0,15,2))},tie:l.tie==='better'?'better':'worse',auto:l.auto!==false,cid:String(l.cid||''),v:['noten','tal','abw','opt'].includes(l.v)?l.v:'noten',byClass:{}};
    const bc=sid(l.byClass);
-   const gnorm=g=>({id:String(g.id||uid()),t:'g',title:String(g.title||''),d:validDate(g.d)?g.d:today(),w:num(g.w,0,1000,1),k:g.k==='s'?'s':g.k==='p'?'p':'n',v:Object.fromEntries(Object.entries(sid(g.v)).filter(([k,v])=>(typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))||v==='h'||v==='n'||v==='a'))});
+   const gnorm=g=>({id:String(g.id||uid()),t:'g',title:String(g.title||''),d:validDate(g.d)?g.d:today(),w:num(g.w,0,1000,1),k:g.k==='s'?'s':g.k==='p'?'p':'n',v:Object.fromEntries(Object.entries(sid(g.v)).filter(([k,v])=>(typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))||v==='h'||v==='n'||v==='a')),nt:Object.fromEntries(Object.entries(sid(g.nt)).filter(([k,v])=>v&&typeof v.t==='string'&&v.t.trim()).map(([k,v])=>[k,{t:String(v.t).slice(0,2000),d:validDate(v.d)?v.d:today()}]))});
    const fnorm=f=>({id:String(f.id||uid()),t:'f',man:!!f.man,c:Math.max(0,+f.c||0),name:String(f.name||''),w:num(f.w,0,1000,1),ov:Object.fromEntries(Object.entries(sid(f.ov)).filter(([k,v])=>typeof v==='number'&&v>=0&&v<=15&&v===Math.round(v))),ch:arr(f.ch).filter(x=>x&&typeof x==='object').map(x=>x.t==='g'?gnorm(x):fnorm(x))});
    b.lei.tpls=arr(l.tpls).map(t=>{t=sid(t);return{id:String(t.id||uid()),name:String(t.name||'Vorlage'),man:t.man===undefined?null:!!t.man,ch:arr(t.ch).filter(x=>x&&typeof x==='object').map(fnorm)}});
    const ff=(f,id)=>f.id===id?f:f.ch.reduce((r,x)=>r||(x.t==='f'?ff(x,id):null),null);
@@ -1604,10 +1604,12 @@ function leiStats(c,sid){
   let e=0,u=0;
   L.hours.forEach(h=>{const a=h.abs[sid];if(a==='e')e++;else if(a==='u')u++});
   const parts=L.tallies.filter(t=>(t.c||{})[sid]).map(t=>t.c[sid]+'× '+t.name);
+  const ns=[];(function w(f){f.ch.forEach(x=>{if(x.t==='g'){const n=(x.nt||{})[sid];if(n)ns.push({d:n.d,s:fmt(n.d)+' · '+(x.title||('Note vom '+shortD(x.d)))+': '+n.t})}else w(x)})})(L.tree);
+  ns.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).forEach(n=>parts.push(n.s));
   if(e+u)parts.unshift('Fehlt: '+(e+u)+(u?' (davon '+u+' unentschuldigt)':''));
   return parts.length?parts:null;
 }
-const nmCell=s=>`<span class="l"><b data-wf>${esc(s.last)}</b><span data-wf>${esc(s.first)}</span></span>`;
+const nmCell=(s,n)=>`${n?`<span class="nn">${n}</span>`:''}<span class="l"><b data-wf>${esc(s.last)}</b><span data-wf>${esc(s.first)}</span></span>`;
 function viewLei(){
   const S=LS(),y=curYear();if(!y)return noYear();
   const act=y.classes.filter(c=>active(c,db.prefs.hj)).sort(byName);
@@ -1627,7 +1629,7 @@ function viewLei(){
   if(S.v==='opt')return head+leiOpt(c,L);
   return `<div class="leiw ${pk?'pkon':''}">${head}${leiNoten(c,L)}${pk?`<aside class="pnl">${leiModal(ui.modal)}</aside>`:''}</div>`;
 }
-const CW=66,CW_NM=117;
+const CW=66,CW_NM=131;
 const keyOf=x=>x.t==='g'?pd(x.d).getTime():(x.c||0);
 const ordCh=f=>f.man?f.ch:f.ch.map((x,i)=>[x,i]).sort((a,b)=>keyOf(b[0])-keyOf(a[0])||b[1]-a[1]).map(z=>z[0]);
 const addIt=(par,it)=>{if(par.man)par.ch.unshift(it);else par.ch.push(it)};
@@ -1658,12 +1660,12 @@ function leiNoten(c,L){
   build(L.tree,0);
   const head=rows.map((r,i)=>`<tr>${i===0?`<th class="nm" rowspan="${H}"><span class="cnm">${subjName(c.subject)?`<b data-wf>${esc(subjName(c.subject))}</b>`:''}<span data-wf>${esc(c.name)}</span></span></th>`:''}${r.join('')}</tr>`).join('');
   const cell=(x,s)=>x.g
- ?`<td class="${actOf(x.g.id,s.id)}"><button data-a="leipick" data-id="${x.g.id}" data-v="${s.id}">${x.g.v[s.id]==null?(abAt(x.g.d,s.id)?`<small>${abAt(x.g.d,s.id)==='u'?'unent.':'abw.'}</small>`:'<span class="muted">–</span>'):gDisp(x.g.v[s.id],c,x.g.k)}</button></td>`
+ ?`<td class="${actOf(x.g.id,s.id)}"><button data-a="leipick" data-id="${x.g.id}" data-v="${s.id}">${x.g.v[s.id]==null?(abAt(x.g.d,s.id)?`<small>${abAt(x.g.d,s.id)==='u'?'unent.':'abw.'}</small>`:'<span class="muted">–</span>'):gDisp(x.g.v[s.id],c,x.g.k)}${(x.g.nt||{})[s.id]?'<i class="ntm" title="Notiz"></i>':''}</button></td>`
  :`<td class="fc${x.dc}${actOf(x.res.id,s.id)?' act':''}"><button data-a="leifix" data-id="${x.res.id}" data-v="${s.id}">${folderCell(c,x.res,s.id)}</button></td>`;
   const hint=!L.tree.ch.length?`<div class="card" style="margin-bottom:10px"><div><b>So fängst du an</b></div><div class="muted" style="margin-top:4px">Tippe auf „Endnote“ und lege eine Note oder einen Ordner an (zum Beispiel „mündlich“ oder „1. Quartal“). Ordner rechnen den Durchschnitt aus dem, was in ihnen liegt. Oder nimm eine Vorlage:</div>
     <div class="row" style="margin-top:8px"><button class="btn sec small" data-a="leitpl" data-v="hj">2 Halbjahre, je 2 Quartale</button><button class="btn sec small" data-a="leitpl" data-v="simple">mündlich + schriftlich</button></div>${db.lei.tpls.length?`<div class="row" style="margin-top:8px"><select id="lt_use" class="sp" style="height:var(--fh)">${db.lei.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><button class="btn sec small" data-a="leituse">Meine Vorlage verwenden</button></div>`:''}</div>`:'';
   return hint+`<div class="gwrap"><table class="gt" style="width:${CW_NM+CW*cols.length}px"><colgroup><col style="width:${CW_NM}px">${cols.map(()=>`<col style="width:${CW}px">`).join('')}</colgroup><thead>${head}</thead>
-  <tbody>${st.map(s=>`<tr class="${s.id===hl?'hl':''}"><td class="nm" data-a="leirow" data-id="${s.id}">${nmCell(s)}</td>${cols.map(x=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  <tbody>${st.map((s,i)=>`<tr class="${s.id===hl?'hl':''}"><td class="nm" data-a="leirow" data-id="${s.id}">${nmCell(s,i+1)}</td>${cols.map(x=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function pdfTree(L){
   const open=L.open;
@@ -1679,14 +1681,14 @@ function pdfTree(L){
 function pdfLeaves(t,a=[]){if(t.leaf)a.push(t);else t.kids.forEach(k=>pdfLeaves(k,a));return a}
 function pdfPlain(html){const d=document.createElement('div');d.innerHTML=html;const b=d.querySelector('b'),sm=d.querySelector('small');return{big:b?b.textContent:'',small:sm?sm.textContent:''}}
 function pdfMake(c,L,m){
-  const st=[...c.students].sort(byStud).filter(x=>!m.offS[x.id]);
+  const all=[...c.students].sort(byStud),st=all.filter(x=>!m.offS[x.id]),nW=26;
   const prune=t=>{if(t.leaf)return m.offC[t.key]?null:t;const k=t.kids.map(prune).filter(Boolean);return k.length?{...t,kids:k}:null};
   const tree=prune(pdfTree(L));if(!tree||!st.length)return;
   const lv=pdfLeaves(tree),F='-apple-system,system-ui,Helvetica,Arial,sans-serif';
   const depth=t=>t.leaf?1:1+Math.max(...t.kids.map(depth)),H=depth(tree);
   const cv0=document.createElement('canvas'),x0=cv0.getContext('2d');x0.font='600 16px '+F;
   const CWp=70,hh=44,rh=38,top=44;
-  const nmW=Math.min(300,Math.max(120,...st.map(s=>x0.measureText(s.last+', '+s.first).width+20)));
+  const nmW=Math.min(300,Math.max(120,...st.map(s=>x0.measureText(s.last+', '+s.first).width+20+nW)));
   const W=nmW+CWp*lv.length,Ht=top+H*hh+st.length*rh;
   const land=W/Ht>=1,pwp=land?842:595,php=land?595:842,K=2339/842; // Pixel pro Punkt (200 dpi)
   const PW=Math.round(pwp*K),PH=Math.round(php*K),mg=36*K;
@@ -1724,18 +1726,19 @@ function pdfMake(c,L,m){
   st.forEach((s,i)=>{
     const y=top+H*hh+i*rh;
     x.fillStyle='#fff';x.fillRect(0,y,nmW,rh);x.strokeStyle=ln;x.strokeRect(0,y,nmW,rh);
-    x.textAlign='left';x.fillStyle='#2d2347';fit(s.last+', '+s.first,nmW-8,16,'600');x.fillText(s.last+', '+s.first,8,y+rh/2);x.textAlign='center';
+    x.textAlign='left';x.fillStyle='#2d2347';fit(s.last+', '+s.first,nmW-8-nW,16,'600');x.fillText(s.last+', '+s.first,8+nW,y+rh/2);x.fillStyle='#7a7290';x.font='400 12px '+F;x.textAlign='right';x.fillText(String(all.indexOf(s)+1),nW-2,y+rh/2);x.textAlign='center';
     lv.forEach(l=>{
       const x1=cx[l.key];let html;
       if(l.g){const v=l.g.v[s.id];html=v==null?(abAt(l.g.d,s.id)?`<small>${abAt(l.g.d,s.id)==='u'?'unent.':'abw.'}</small>`:''):gDisp(v,c,l.g.k)}
       else html=folderCell(c,l.res,s.id);
-      const r=pdfPlain(html);
+      const r=pdfPlain(html);const hasNt=l.g&&(l.g.nt||{})[s.id];
       x.fillStyle=l.g?'#fff':fc[Math.min(3,Math.max(0,0))];if(!l.g)x.fillStyle=l.root||l.res.id==='root'?fc[0]:fc[1];
       x.fillRect(x1,y,CWp,rh);x.strokeStyle=ln;x.strokeRect(x1,y,CWp,rh);
       x.fillStyle='#2d2347';
       if(r.big){x.font='700 17px '+F;x.fillText(r.big,x1+CWp/2,y+rh/2-(r.small?5:0));if(r.small){x.font='400 10px '+F;x.fillStyle='#6b6480';x.fillText(r.small.replace('🔒','').trim()||'fest',x1+CWp/2,y+rh/2+10)}}
       else if(r.small){x.font='400 11px '+F;x.fillStyle='#6b6480';x.fillText(r.small,x1+CWp/2,y+rh/2)}
       else{x.font='400 14px '+F;x.fillStyle='#b0a8c4';x.fillText('–',x1+CWp/2,y+rh/2)}
+      if(hasNt){x.fillStyle='#e0912f';x.beginPath();x.moveTo(x1+CWp-12,y+1);x.lineTo(x1+CWp-1,y+1);x.lineTo(x1+CWp-1,y+12);x.closePath();x.fill()}
     });
   });
   x.restore();
@@ -1765,7 +1768,7 @@ function leiTallies(c,L){
   if(!L.tallies.length)return top+`<div class="card muted">Noch keine Strichliste. Lege zum Beispiel „Hausaufgaben vergessen“ an.</div>`;
   if(!st.length)return top+`<div class="card muted">Diese Klasse hat noch keine Lernenden.</div>`;
   return top+`<div class="gwrap"><table class="gt" style="width:${CW_NM+130*L.tallies.length}px"><colgroup><col style="width:${CW_NM}px">${L.tallies.map(()=>'<col style="width:130px">').join('')}</colgroup><thead><tr><th class="nm"></th>${L.tallies.map(t=>`<th><button data-a="leitallyedit" data-id="${t.id}">${esc(t.name||'(ohne Name)')}</button></th>`).join('')}</tr></thead>
-  <tbody>${st.map(s=>`<tr><td class="nm">${nmCell(s)}</td>${L.tallies.map(t=>`<td class="tc"><div class="tcc"><button data-a="leitm" data-id="${t.id}" data-v="${s.id}" aria-label="eins weniger">−</button><b>${(t.c||{})[s.id]||0}</b><button data-a="leitp" data-id="${t.id}" data-v="${s.id}" aria-label="eins mehr">+</button></div></td>`).join('')}</tr>`).join('')}
+  <tbody>${st.map((s,i)=>`<tr><td class="nm">${nmCell(s,i+1)}</td>${L.tallies.map(t=>`<td class="tc"><div class="tcc"><button data-a="leitm" data-id="${t.id}" data-v="${s.id}" aria-label="eins weniger">−</button><b>${(t.c||{})[s.id]||0}</b><button data-a="leitp" data-id="${t.id}" data-v="${s.id}" aria-label="eins mehr">+</button></div></td>`).join('')}</tr>`).join('')}
   <tr><td class="nm"></td>${L.tallies.map(t=>`<td style="padding:6px 4px"><button class="btn danger small" style="width:100%" data-a="leitallydel" data-id="${t.id}">Liste löschen …</button></td>`).join('')}</tr></tbody></table></div>`;
 }
 function leiAbw(c,L){
@@ -1776,7 +1779,7 @@ function leiAbw(c,L){
   return `<div class="row" style="margin-bottom:6px"><button class="btn sec small" data-a="leid" data-v="-1" aria-label="Vortag">‹</button><span class="dw sp" style="margin-top:0"><input type="date" data-f="lei.d" value="${d}"></span><button class="btn sec small" data-a="leid" data-v="1" aria-label="Folgetag">›</button><button class="btn sec small" data-a="leid" data-v="0">Heute</button></div>
   <div class="muted">${sl?'Laut Stundenplan: '+esc(sl):'Laut Stundenplan hat die Klasse an diesem Tag keine Stunde.'}</div>
   <div class="sect">Anwesenheit</div><div class="card"><div class="muted">${st.length?'Alle sind anwesend, bis du jemanden antippst. Antippen: abwesend. Noch einmal: unentschuldigt. Noch einmal: wieder anwesend.':'Diese Klasse hat noch keine Lernenden.'}${ne+nu?` <b>Fehlt: ${ne+nu}${nu?' (davon '+nu+' unentschuldigt)':''}</b>`:''}</div>
-  <div class="abg">${st.map(s=>{const a=abs[s.id];return `<button class="ab${a?' '+a:''}" data-a="leiabs" data-id="${s.id}">${nmCell(s)}${a?`<i>${a==='u'?'unentsch.':'abwesend'}</i>`:''}</button>`}).join('')}</div></div>
+  <div class="abg">${st.map((s,i)=>{const a=abs[s.id];return `<button class="ab${a?' '+a:''}" data-a="leiabs" data-id="${s.id}">${nmCell(s,i+1)}${a?`<i>${a==='u'?'unentsch.':'abwesend'}</i>`:''}</button>`}).join('')}</div></div>
   <div class="sect">Bemerkungen</div><div class="card"><div class="muted">Eine Bemerkung erscheint auch bei der Person im Reiter Klassen.</div>
   ${bems.map(b=>{const s=c.students.find(x=>x.id===b.sid);return `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp"><b>${s?esc(s.last+', '+s.first):'?'}</b>: ${esc(b.t)}</span><button class="btn danger small" data-a="leibemdel" data-id="${b.id}">Entfernen</button></div>`}).join('')}
   <div style="margin-top:10px"><button class="btn sec small" data-a="leinote">+ Bemerkung zu einer Person</button></div></div>`;
@@ -1804,7 +1807,7 @@ function pickHtml(cur,kind){
   return `<div class="gpn">${[1,2,3,4,5].map(n=>[n+'+',''+n,n+'-'].map(t=>pb(PTN.indexOf(t),t)).join('')).join('')}${pb(0,'6',1)}</div>`;
 }
 const phd=name=>`<div class="phd"><h2><span data-wf style="display:block;white-space:nowrap;overflow:hidden">${name}</span></h2><div class="pnav"><button class="btn sec small" data-a="leiprev" aria-label="Zurück">‹</button><button class="btn sec small" data-a="leiskip" aria-label="Weiter">›</button></div></div>`;
-const pfoot=`<div class="row" style="margin-top:12px"><button class="btn sec small" data-a="leival" data-v="">Wert löschen</button><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`;
+const pfoot=has=>`<div class="row" style="margin-top:12px"><button class="btn sec small" data-a="leival" data-v="">Löschen</button><div class="sp"></div><button class="btn sec small ntb${has?' has':''}" data-a="leinotiz">${has?'Notiz ✎':'Notiz'}</button><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`;
 const wSel=(id,val)=>{const o=Array.from({length:21},(_,i)=>i);if(!o.includes(val))o.push(val);o.sort((a,b)=>a-b);return `<select id="${id}" style="height:var(--fh)">${o.map(x=>`<option value="${x}"${x===val?' selected':''}>${String(x).replace('.',',')}${x===0?' (zählt nicht)':''}</option>`).join('')}</select>`};
 const descIds=f=>{const r=new Set();(function c(x){r.add(x.id);x.ch.forEach(y=>{if(y.t==='f')c(y)})})(f);return r};
 function folderOpts(L,sel,excl){
@@ -1824,7 +1827,15 @@ function leiModal(m){
     const ab=(hourOn(L,c,g.d,false)||{abs:{}}).abs[s.id]||'';
     return `${phd(sname(s))}<div class="muted">${esc(g.title||shortD(g.d))} · Gewicht ${String(g.w).replace('.',',')}</div>
     <div class="seg full col" style="margin-top:8px"><button data-a="leiab" data-v="" class="${ab?'':'on'}">anwesend</button><button data-a="leiab" data-v="e" class="${ab==='e'?'on':''}">abwesend</button><button data-a="leiab" data-v="u" class="${ab==='u'?'on':''}">unentschuldigt</button></div>
-    <div class="gpick" style="margin-top:10px">${pickHtml(g.v[s.id],g.k)}</div>${pfoot}`;
+    <div class="gpick" style="margin-top:10px">${pickHtml(g.v[s.id],g.k)}</div>${pfoot(!!(g.nt||{})[s.id])}`;
+  }
+  if(m.t==='leinotiz'){
+    const b=m.back,f=findIt(L.tree,b.gid);if(!f)return '<h2>Fehler</h2>';
+    const g=f.item,s=stOf(b.sid),n=(g.nt||{})[b.sid];if(!s)return '<h2>Fehler</h2>';
+    return `<h2>Notiz</h2><div class="muted">${sname(s)} · ${esc(g.title||shortD(g.d))}${n?' · '+esc(fmt(n.d)):''}</div>
+    <textarea id="lnt" rows="5" placeholder="z. B. Aufgabe 3 nicht bearbeitet" style="width:100%;margin-top:10px;font:inherit;font-size:17px;padding:10px;border:1.5px solid var(--line);border-radius:10px;min-height:120px">${esc(n?n.t:'')}</textarea>
+    <div class="muted" style="margin-top:6px">Die Notiz erscheint mit Datum bei der Person im Reiter Klassen.</div>
+    <div class="row" style="margin-top:14px"><button class="btn" data-a="leinotizsave">Speichern</button><button class="btn sec" data-a="leinotizx">Abbrechen</button>${n?'<div class="sp"></div><button class="btn sec" data-a="leinotizdel">Notiz löschen</button>':''}</div>`;
   }
   if(m.t==='leifix'){
     const f=findIt(L.tree,m.fid);if(!f)return '<h2>Fehler</h2>';
@@ -2393,6 +2404,13 @@ function act(a,b){
   }
   else if(a==='leicls'){const S=LS();S.cid=id;db.lei.cid=id;S.ov=false;ui.noGS=true;save();render();scTop()}
   else if(a==='leiover'){const S=LS();S.ov=true;ui.modal=null;render();scTop()}
+  else if(a==='leinotiz'){ui.modal={t:'leinotiz',back:ui.modal};render();setTimeout(()=>{const e=$('#lnt');if(e)e.focus()},50)}
+  else if(a==='leinotizx'){ui.modal=ui.modal.back;render()}
+  else if(a==='leinotizsave'||a==='leinotizdel'){
+    const m=ui.modal,b=m.back,S=LS(),c=classById(y,S.cid),L=leiOf(c.id),f=findIt(L.tree,b.gid);
+    if(f){const g=f.item;g.nt=g.nt||{};const t=a==='leinotizdel'?'':($('#lnt').value||'').trim(),o=g.nt[b.sid];
+      if(t)g.nt[b.sid]={t:t.slice(0,2000),d:o?o.d:today()};else delete g.nt[b.sid];save()}
+    ui.modal=b;render()}
   else if(a==='leipdf'){ui.modal={t:'leipdf',offC:{},offS:{}};render()}
   else if(a==='leipdfs'){const m=ui.modal;if(m.offS[id])delete m.offS[id];else m.offS[id]=1;render()}
   else if(a==='leipdfc'){const m=ui.modal;if(m.offC[id])delete m.offC[id];else m.offC[id]=1;render()}
