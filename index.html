@@ -1005,7 +1005,7 @@ const pLetter=q=>{const c=(q.last||q.first||'#').trim().charAt(0).normalize('NFD
 const pId=k=>k==='#'?'x':k;
 function filterPupils(){
   const q=(ui.pq||'').trim().toLowerCase();
-  document.querySelectorAll('.prow').forEach(r=>{r.hidden=!!q&&!r.dataset.q.includes(q)});
+  const ws=q.split(/\s+/).filter(Boolean);document.querySelectorAll('.prow').forEach(r=>{r.hidden=!!ws.length&&!ws.every(w=>r.dataset.q.includes(w))});
   document.querySelectorAll('.pgrp').forEach(g=>{
     const any=!!g.querySelector('.prow:not([hidden])'),k=g.dataset.l;
     g.hidden=!any;const h=$('#pl-'+pId(k));if(h)h.hidden=!any;
@@ -1019,7 +1019,7 @@ function viewPupils(){
     const inf=pupilInfo(p),by={};
     p.hist.forEach(h=>{(by[h.y]=by[h.y]||{sy:h.sy,c:[]});if(!by[h.y].c.includes(h.c))by[h.y].c.push(h.c)});
     const yrs=Object.keys(by).sort((a,b)=>by[b].sy-by[a].sy).map(y=>`${esc(y)}: ${by[y].c.map(esc).join(', ')}`).join(' · ');
-    const key=(p.last+' '+p.first+' '+entTxt(p.notes)+' '+entTxt(p.specials)+(p.left?' schule verlassen':'')).toLowerCase();
+    const key=(p.last+' '+p.first+' '+entTxt(p.notes)+' '+entTxt(p.specials)+(p.left?' schule verlassen '+p.left.c+' '+p.left.y:'')+' '+p.hist.map(h=>h.c+' '+h.y+((stageOf(h.c)||{}).g?' jahrgang '+stageOf(h.c).g+' stufe '+stageOf(h.c).g:'')).join(' ')+(inf.ein?' einschulung '+inf.ein+' abi '+inf.abi:'')).toLowerCase();
     return `<div class="prow" data-q="${esc(key)}"><div class="sn"><b>${esc(p.last)}</b>${p.first?', '+esc(p.first):''}</div>${p.left?`<div class="muted"><b>Schule verlassen</b> nach Klasse ${esc(p.left.c)} (${esc(p.left.y)})${p.left.d?', '+fmt(p.left.d):''}</div>`:''}${p.specials.length?`<div class="muted"><b>Besonderheiten:</b> ${esc(entTxt(p.specials))}</div>`:''}${p.notes.length?`<div class="muted">Bemerkungen: ${esc(entTxt(p.notes))}</div>`:''}
       ${inf.ein?`<div class="muted">Einschulung ${inf.ein}${p.left?'':' · Abi '+inf.abi}</div>`:''}${yrs?`<div class="muted">${yrs}</div>`:''}</div>`;
   };
@@ -1027,7 +1027,7 @@ function viewPupils(){
   const keys=Object.keys(g).sort((a,b)=>a==='#'?1:b==='#'?-1:a.localeCompare(b));
   return klNav()+`<div class="muted">Hier landen alle Lernenden, die du einer Klasse hinzufügst. Sie bleiben im Archiv, auch wenn du sie aus der Klasse oder die Klasse löschst.</div>
   <div class="muted" style="margin:6px 0">${list.length} Einträge. Einschulung = Beginn der Klasse 5, Abi = voraussichtliches Jahr. Beides wird aus den Klassen berechnet.</div>
-  <div class="pstick"><div class="card"><input id="pq" type="search" placeholder="Name suchen" value="${esc(ui.pq||'')}" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+  <div class="pstick"><div class="card"><div class="row" style="flex-wrap:nowrap"><input id="pq" class="sp" type="search" placeholder="Name, Klasse oder Jahrgang" value="${esc(ui.pq||'')}" autocomplete="off" autocorrect="off" spellcheck="false" style="min-width:0"><button class="btn sec" data-a="pqclear">Löschen</button></div></div>
   <div class="pl">${keys.map(k=>`<button data-a="pjump" data-v="${pId(k)}" data-l="${k}">${k}</button>`).join('')}</div></div>
   ${list.length?keys.map(k=>`<div class="sect" id="pl-${pId(k)}" style="margin:14px 0 6px">${k}</div><div class="card pgrp" data-l="${k}">${g[k].map(row).join('')}</div>`).join(''):`<div class="card muted">Noch niemand. Sobald du Lernende einer Klasse hinzufügst, erscheinen sie hier.</div>`}
   <div style="height:65vh" aria-hidden="true"></div>`;
@@ -1567,11 +1567,12 @@ function nodeVal(c,f,sid,calcOnly){
   f.ch.forEach(x=>{if(!(x.w>0))return;let r;if(x.t==='g'){const p=gPts(x,sid);r=p==null?null:leiDom(c,p)}else r=nodeVal(c,x,sid);if(r!=null){sum+=r*x.w;w+=x.w}});
   return w?sum/w:null;
 }
+function ptRound(v){const x=17-3*v,f=Math.floor(x+1e-9),r=x-f;let p=r>0.5+1e-9?f+1:(Math.abs(r-0.5)<1e-9?(db.lei.tie==='better'?f+1:f):f);return Math.max(0,Math.min(15,p))}
 function roundNote(v){const f=Math.floor(v+1e-9),r=v-f;const up=r>0.5+1e-9||(Math.abs(r-0.5)<1e-9&&db.lei.tie==='worse');return Math.max(1,Math.min(6,f+(up?1:0)))}
 function resCell(c,v){
   if(v==null)return '<span class="muted">–</span>';
   if(c.kurs){const P=Math.max(0,Math.min(15,Math.round(v)));return `<b>${P}</b><small>${PTN[P]}</small>`}
-  return `<b>${roundNote(v)}</b><small>${fN(v,2)}</small>`;
+  return `<b>${PTN[ptRound(v)]}</b><small>${fN(v,2)}</small>`;
 }
 function folderCell(c,f,sid){
   const p=f.ov[sid];
@@ -1842,7 +1843,7 @@ function leiModal(m){
     const f=findIt(L.tree,m.fid);if(!f)return '<h2>Fehler</h2>';
     const fo=f.item,s=stOf(m.sid);if(!s)return '<h2>Fehler</h2>';
     const fixed=fo.ov[s.id]!=null,cv=nodeVal(c,fo,s.id,true);
-    const calc=cv==null?'noch keine Noten':(c.kurs?`Ø ${fN(cv,1)} P`:`Ø ${fN(cv,2)} → Note ${roundNote(cv)}`);
+    const calc=cv==null?'noch keine Noten':(c.kurs?`Ø ${fN(cv,1)} P`:`Ø ${fN(cv,2)} → Note ${PTN[ptRound(cv)]}`);
     return `${phd(sname(s))}<div class="muted">${esc(fo.id==='root'?'Endnote':fo.name)}</div>
     <div class="muted" style="margin-top:6px">${fixed?'<b>🔒 Fester Wert</b> · ':''}Berechnet: ${calc}</div>
     <div class="gpick" style="margin-top:10px">${pickHtml(fo.ov[s.id],c.kurs?'p':'n')}</div>
@@ -2405,6 +2406,7 @@ function act(a,b){
   }
   else if(a==='leicls'){const S=LS();S.cid=id;db.lei.cid=id;S.ov=false;ui.noGS=true;save();render();scTop()}
   else if(a==='leiover'){const S=LS();S.ov=true;ui.modal=null;render();scTop()}
+  else if(a==='pqclear'){ui.pq='';const e=$('#pq');if(e)e.value='';filterPupils()}
   else if(a==='leinotiz'){ui.modal={t:'leinotiz',back:ui.modal};render();setTimeout(()=>{const e=$('#lnt');if(e)e.focus()},50)}
   else if(a==='leinotizx'){ui.modal=ui.modal.back;render()}
   else if(a==='leinotizsave'||a==='leinotizdel'){
