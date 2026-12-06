@@ -267,7 +267,7 @@ nav button.on{background:var(--acc);color:#fff;font-weight:600}
 .slot.break .st{color:var(--mute);font-weight:500}
 .slot .w{flex:1 1 100%;color:var(--danger);font-size:14px}
 .hol{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
-@media(max-width:700px){.hol{grid-template-columns:1fr 1fr}.hol .nm{grid-column:1/-1}.hol .btn{grid-column:1/-1}}
+@media(max-width:700px){.pdft~.btn{padding:0 10px;font-size:15px}.hol{grid-template-columns:1fr 1fr}.hol .nm{grid-column:1/-1}.hol .btn{grid-column:1/-1}}
 .cb{display:flex;align-items:center;gap:12px;min-height:44px}
 .cb input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--acc)}
 .overlay{position:fixed;inset:0;background:rgba(30,15,50,.6);z-index:50;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 36px) 16px 24px}
@@ -353,6 +353,7 @@ body.lei-fix .leiw.pkon{display:grid;grid-template-columns:minmax(0,1fr) 276px;g
 .pnl{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 12px 16px;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
 .pnl h2{margin-bottom:8px}
 .pnl .gpick{padding:0}.pnl .gpn{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.pft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.pft .pb{min-height:42px;font-size:16px;padding:0 4px}.pft .pb.fin{background:var(--acc);color:#fff}.pft .pb.has{background:#fff4dc;border-color:#e0912f;color:#8a5200}
 .pnl{padding:10px 10px 12px}.pnl .gpp4{gap:6px}.pnl .gpp4 .pb{min-height:42px;font-size:16px}.pnl .gpn{gap:6px}.pnl .gpn .pb{min-height:42px}.pnl .seg.col button{min-height:42px;padding-top:2px;padding-bottom:2px;font-size:15px}.pnl .muted{margin:0}.pnl .phd h2{font-size:19px;flex:1;min-width:0;margin:0}
 .pnav .btn{min-width:44px;padding:0 10px;font-size:22px}
 .seg.col{flex-direction:column}.seg.col button{text-align:left;padding-left:16px;font-size:15px}
@@ -412,7 +413,7 @@ body.lei-fix .leiw.pkon{grid-template-columns:minmax(0,1fr);grid-template-rows:a
 .tcc button{flex:none;width:42px;min-height:44px;border:1.5px solid var(--acc);border-radius:10px;background:#fff;color:var(--acc);font:inherit;font-size:22px;font-weight:600;padding:0}
 .tcc b{min-width:26px;font-size:19px}
 .hd2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.hd2 .pdfb{flex:none;height:var(--fh);padding:0 16px;min-height:42px}.pdfl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pdfl .chip{min-height:42px;padding:0 12px;font-size:15px}.pdfl .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hd2 .hcn{flex:none;font-size:17px;color:var(--acc)}.hd2 .pdfb{flex:none;height:var(--fh);padding:0 16px;min-height:42px}.pdft{margin:0;font-size:18px;line-height:1.2;min-width:0}.pdfl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pdfl .chip{min-height:42px;padding:0 12px;font-size:15px}.pdfl .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .hd2 select{height:var(--fh);flex:0 1 200px;min-width:0}.hd2 .seg{flex:1 1 330px}
 
 </style>
@@ -1078,7 +1079,7 @@ function viewClass(y,c){
     <label class="muted">Bemerkung<input id="nn" autocomplete="off"></label>
     <button class="btn" data-a="addst">Hinzufügen</button></div>
     <div style="margin-top:10px"><button class="btn sec small" data-a="bulk">Mehrere auf einmal einfügen</button></div></div>
-  ${st.length?`<div class="card">${st.map((s,i)=>`<button class="srow" data-a="editst" data-id="${s.id}"><span class="no">${i+1}</span><span class="sn"><b>${esc(s.last)}</b>${s.first?', '+esc(s.first):''}</span>${(s.specials.length||s.notes.length||leiStats(c,s.id))?`<span class="sb">${s.notes.length?`<span class="sbn">${esc(entTxt(s.notes))}</span>`:''}${s.specials.length?`<b class="sbs">★ ${esc(entTxt(s.specials))}</b>`:''}${(()=>{const p=leiStats(c,s.id);return p?`<span class="sbt">${esc(p.join(' / '))}</span>`:''})()}</span>`:''}</button>`).join('')}</div>`:`<div class="card muted">Noch keine Lernenden.</div>`}
+  ${st.length?`<div class="card">${st.map((s,i)=>`<button class="srow" data-a="editst" data-id="${s.id}"><span class="no">${i+1}</span><span class="sn"><b>${esc(s.last)}</b>${s.first?', '+esc(s.first):''}</span>${(s.specials.length||s.notes.length)?`<span class="sb">${s.notes.length?`<span class="sbn">${esc(entTxt(s.notes))}</span>`:''}${s.specials.length?`<b class="sbs">★ ${esc(entTxt(s.specials))}</b>`:''}</span>`:''}</button>`).join('')}</div>`:`<div class="card muted">Noch keine Lernenden.</div>`}
   <div class="row" style="margin-top:16px"><button class="btn danger small" data-a="delcls">Klasse löschen</button></div>`;
 }
 
@@ -1604,7 +1605,7 @@ function leiStats(c,sid){
   let e=0,u=0;
   L.hours.forEach(h=>{const a=h.abs[sid];if(a==='e')e++;else if(a==='u')u++});
   const parts=L.tallies.filter(t=>(t.c||{})[sid]).map(t=>t.c[sid]+'× '+t.name);
-  const ns=[];(function w(f){f.ch.forEach(x=>{if(x.t==='g'){const n=(x.nt||{})[sid];if(n)ns.push({d:n.d,s:fmt(n.d)+' · '+(x.title||('Note vom '+shortD(x.d)))+': '+n.t})}else w(x)})})(L.tree);
+  const ns=[];(function w(f){f.ch.forEach(x=>{if(x.t==='g'){const n=(x.nt||{})[sid];if(n)ns.push({d:x.d,s:fmt(x.d)+(x.title?' · '+x.title:'')+': '+n.t})}else w(x)})})(L.tree);
   ns.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).forEach(n=>parts.push(n.s));
   if(e+u)parts.unshift('Fehlt: '+(e+u)+(u?' (davon '+u+' unentschuldigt)':''));
   return parts.length?parts:null;
@@ -1622,7 +1623,7 @@ function viewLei(){
   const L=leiOf(c.id);
   if(!S.d)S.d=today();
   const pk=S.v==='noten'&&ui.modal&&PNL.includes(ui.modal.t);
-  const head=`<div class="hd2 hdr"><button class="btn sec pdfb" data-a="leiover" aria-label="Alle Klassen">‹ Klassen</button><select data-f="lei.cls" aria-label="Klasse">${act.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(classLabel(x))}</option>`).join('')}</select>
+  const head=`<div class="hd2 hdr"><button class="btn sec pdfb" data-a="leiover" aria-label="Alle Klassen">‹ Klassen</button><b class="hcn">${esc(classLabel(c))}</b>
   <div class="seg full">${[['noten','Noten'],['tal','Strichlisten'],['abw','Anwesenheit'],['opt','Optionen']].map(([k,n])=>`<button data-a="leiv" data-v="${k}" class="${S.v===k?'on':''}">${n}</button>`).join('')}</div>${S.v==='noten'?`<button class="btn sec pdfb" data-a="leipdf" aria-label="Notenliste als PDF">PDF</button>`:''}</div>`;
   if(S.v==='tal')return `<div class="leiw">${head}${leiTallies(c,L)}</div>`;
   if(S.v==='abw')return head+leiAbw(c,L);
@@ -1807,7 +1808,7 @@ function pickHtml(cur,kind){
   return `<div class="gpn">${[1,2,3,4,5].map(n=>[n+'+',''+n,n+'-'].map(t=>pb(PTN.indexOf(t),t)).join('')).join('')}${pb(0,'6',1)}</div>`;
 }
 const phd=name=>`<div class="phd"><h2><span data-wf style="display:block;white-space:nowrap;overflow:hidden">${name}</span></h2><div class="pnav"><button class="btn sec small" data-a="leiprev" aria-label="Zurück">‹</button><button class="btn sec small" data-a="leiskip" aria-label="Weiter">›</button></div></div>`;
-const pfoot=has=>`<div class="row" style="margin-top:12px"><button class="btn sec small" data-a="leival" data-v="">Löschen</button><div class="sp"></div><button class="btn sec small ntb${has?' has':''}" data-a="leinotiz">${has?'Notiz ✎':'Notiz'}</button><div class="sp"></div><button class="btn" data-a="closemodal">Fertig</button></div>`;
+const pfoot=has=>`<div class="pft"><button class="pb" data-a="leival" data-v="">Löschen</button><button class="pb${has?' has':''}" data-a="leinotiz">${has?'Notiz ✎':'Notiz'}</button><button class="pb fin" data-a="closemodal">Fertig</button></div>`;
 const wSel=(id,val)=>{const o=Array.from({length:21},(_,i)=>i);if(!o.includes(val))o.push(val);o.sort((a,b)=>a-b);return `<select id="${id}" style="height:var(--fh)">${o.map(x=>`<option value="${x}"${x===val?' selected':''}>${String(x).replace('.',',')}${x===0?' (zählt nicht)':''}</option>`).join('')}</select>`};
 const descIds=f=>{const r=new Set();(function c(x){r.add(x.id);x.ch.forEach(y=>{if(y.t==='f')c(y)})})(f);return r};
 function folderOpts(L,sel,excl){
@@ -1868,12 +1869,12 @@ function leiModal(m){
   if(m.t==='leipdf'){
     const st=[...c.students].sort(byStud),lv=pdfLeaves(pdfTree(L));
     const nS=st.filter(x=>!m.offS[x.id]).length,nC=lv.filter(x=>!m.offC[x.key]).length;
-    return `<h2>Notenliste als PDF</h2><div class="muted">Die Ordner erscheinen so, wie sie gerade auf- oder zugeklappt sind. Tippe etwas an, um es wegzulassen.</div>
+    return `<div class="row" style="flex-wrap:nowrap;align-items:center"><h2 class="sp pdft">Notenliste als PDF</h2><button class="btn" data-a="leipdfmake"${nS&&nC?'':' disabled'}>PDF erstellen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div><div class="muted" style="margin-top:8px">Die Ordner erscheinen so, wie sie gerade auf- oder zugeklappt sind. Tippe etwas an, um es wegzulassen.</div>
     <div class="row" style="margin-top:12px"><b class="sp">Personen (${nS} von ${st.length})</b><button class="btn sec small" data-a="leipdfall" data-v="s">${nS?'Alle abwählen':'Alle auswählen'}</button></div>
     <div class="pdfl">${st.map(x=>`<button class="chip ${m.offS[x.id]?'':'on'}" data-a="leipdfs" data-id="${x.id}">${esc((x.first?x.first.split(' ')[0]+' ':'')+x.last)}</button>`).join('')}</div>
     <div class="row" style="margin-top:16px"><b class="sp">Noten und Ordner (${nC} von ${lv.length})</b><button class="btn sec small" data-a="leipdfall" data-v="c">${nC?'Alle abwählen':'Alle auswählen'}</button></div>
     <div class="pdfl">${lv.map(x=>`<button class="chip ${m.offC[x.key]?'':'on'}" data-a="leipdfc" data-id="${x.key}">${esc(x.path)}</button>`).join('')}</div>
-    <div class="row" style="margin-top:18px"><button class="btn" data-a="leipdfmake"${nS&&nC?'':' disabled'}>PDF erstellen</button><button class="btn sec" data-a="closemodal">Abbrechen</button></div>`;
+`;
   }
   if(m.t==='leinote'){
     const st=[...c.students].sort(byStud);
